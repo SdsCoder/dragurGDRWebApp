@@ -299,6 +299,7 @@ await E(()=>act(()=>{S.spi=MAX.spi;S.cfg.spells.push(normSp({id:'am',cat:'inc',n
  const a=await E(()=>({m:menteE(),fx:S.fx.map(f=>[f.name,f.r]),spi:MAX.spi-S.spi,cast:castdlg.open}));ok(a.m===m0+2&&JSON.stringify(a.fx)==='[["Armatura Mentale",3]]'&&a.spi===2&&!a.cast,'Armatura Mentale 2 PS, d4=3: Mente +2 per 3 round '+JSON.stringify(a));
  for(let i=0;i<3;i++){await click('[data-cmd="turn"]');await click('#cmd-ok');}
  ok(await E(()=>menteE())===m0&&await E(()=>!S.fx.length),'dopo 3 Fine turno: Armatura Mentale finita, Mente torna '+m0);}
+ok(await E(()=>{const im=document.createElement('img');document.body.appendChild(im);const ev=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});im.dispatchEvent(ev);im.remove();const ta=document.createElement('textarea');document.body.appendChild(ta);const ev2=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});ta.dispatchEvent(ev2);ta.remove();return ev.defaultPrevented&&!ev2.defaultPrevented}),'tenere premuto un\'immagine non apre il menu del browser (nei campi di testo sì)');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)

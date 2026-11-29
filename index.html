@@ -773,6 +773,7 @@ header.who{position:relative;padding-right:42px}
 .schema-svg{touch-action:manipulation}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .schema-svg{width:100%;height:auto;display:block;overflow:visible}
 .schema .fig{color:var(--bronze)}
 .schema .fig path,.schema .fig circle,.schema .fig ellipse,.schema .fig rect{fill:currentColor;stroke:var(--sheet);stroke-width:1.6;stroke-linejoin:round}
@@ -1611,6 +1612,9 @@ $("cast").onclick=()=>{
 };
 
 /* avviso breve in basso, sopra la barra di Vigore e Spirito */
+/* tenere premuto un'immagine (personaggi, figura, ritratti) non apre il menu del browser "Copia/Scarica immagine" */
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea,[contenteditable]"))e.preventDefault()});
+document.addEventListener("dragstart",e=>{if(e.target.tagName==="IMG")e.preventDefault()});
 function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}
   el.textContent=t;el.classList.remove("on");void el.offsetWidth;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2800)}
 /* ---------- Barra dei comandi: ogni comando mostra cosa cambierà e si applica solo con Conferma ---------- */
