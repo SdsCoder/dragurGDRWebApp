@@ -255,6 +255,19 @@ ok(await E(()=>{const k=n=>spKind(SPELLCAT.find(x=>x.name===n));return k('Passo 
 await E(()=>closeDlg($('upgdlg')||upg));
 await inv('upgrade');
 
+// 14. schermata di lancio
+cur='Schermata di lancio';await load('Nefastor');await E(()=>document.querySelector('.dk[data-sec="sec-spells"]').click());
+await E(()=>document.querySelectorAll('.sp-h')[2].click());
+ok(await E(()=>$('castdlg').open&&$('cs-n').textContent==='Rivelare'&&document.querySelectorAll('#cs-sel [data-cs]').length===5),'tocco su una voce: schermata aperta su quella voce, selettore con tutte');
+await click('#cs-sel [data-cs]');ok(await E(()=>$('cs-n').textContent==='Palla di Fuoco'),'selettore: cambia voce e dettagli');
+await click('#cs-ps [data-o="1"]');ok(await E(()=>/2d6/.test($('cs-eff').textContent)),'selettore PS: cambia l\'effetto mostrato');
+await E(()=>document.querySelectorAll('#cs-sel [data-cs]')[2].click());const sv=await E(()=>S.spi);
+await click('#cast');ok(await E(()=>$('cast').classList.contains('arm')&&S.spi===MAX.spi),'senza dadi: primo tocco = Conferma, nulla speso');
+await click('#cast');await p.waitForTimeout(100);ok(await E(()=>S.spi===MAX.spi-1&&!$('castdlg').open),'secondo tocco: lanciato e schermata chiusa');
+await E(()=>document.querySelectorAll('.sp-h')[2].click());await click('#cast');await click('#cs-x');await p.waitForTimeout(80);
+ok(await E(()=>S.spi===MAX.spi-1),'uscire dopo il primo tocco non lancia nulla');
+await inv('schermata di lancio');
+
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
 for(const W of [390,320]){cur='Testi lunghi '+W+'px';await p.setViewportSize({width:W,height:844});await load('Nefastor');
  const L='Rfgjgdeugddsusrutsuttudutssutustustutsxyzqwertyuioplkjhgfdsa';
