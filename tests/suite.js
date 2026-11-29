@@ -285,6 +285,7 @@ cur='Testi uniformi';
 ok(await E(()=>{const all=[...SPELLCAT,...CATALOG,...spellsOf()].map(x=>JSON.stringify(x)).join();return !/[’❖➢➔●]|Modicatore|identicare|\binigge|apropriati|Personagio|\d metri|\dPS\b/.test(all)}),'testi: niente simboli misti, refusi del PDF o unità diverse');
 ok(await E(()=>{const r=rich('Intro:\n• uno\n• due\nFine');return /<ul class="bl"><li>uno<\/li><li>due<\/li><\/ul>/.test(r)&&/<b>Intro:<\/b>/.test(r)}),'testi: elenchi puntati e etichette in grassetto');
 ok(await E(()=>{const s0={id:'q',cat:'inc',name:'X',tipo:'a/b',note:'Nota: ➔ prova',desc:'Testo:',levels:[{ps:1,text:'Malus -2 per 1 Round, 6 metri'}]};normSp(s0);return s0.note==='• prova'&&s0.desc==='Testo.'&&s0.levels[0].text==='Malus −2 per 1 round, 6 m'&&s0.tipo==='a / b'}),'testi: normalizzazione di note, meno, unità, round');
+ok(await E(()=>{const pe0=S.pe;$('pe-n').value='50000';$('pe-n').dispatchEvent(new Event('input'));const cut=$('pe-n').value==='10000';$('pe-n').value='10001';$('pe-form').requestSubmit();const no=S.pe===pe0;$('pe-n').value='10000';$('pe-form').requestSubmit();return cut&&no&&S.pe===pe0+10000}),'PE: massimo 10.000 per volta');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
