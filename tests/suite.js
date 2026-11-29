@@ -234,6 +234,21 @@ await click('[data-cmd="session"]');await click('#cmd-ok');ok(await E(()=>S.vers
 ok(await E(()=>{const b=$('cmdbar').getBoundingClientRect(),c=$('gm-btn').getBoundingClientRect();return [...$('cmdbar').querySelectorAll('button span')].every(sp=>{const r=sp.getBoundingClientRect();return r.bottom<=c.top||r.right<=c.left||r.left>=c.right})}),'il pulsante rotondo non copre le scritte della barra');
 await inv('barra comandi');
 
+// 13. Upgrade: ogni spesa di PE si conferma; tipi del catalogo
+cur='Upgrade';await load('Nefastor');await E(()=>act(()=>{S.pe=600}));
+await E(()=>{$('upg-b').click();ui.upgTab='inc';renderUpg()});
+const nmU=await E(()=>document.querySelector('[data-learns]').dataset.learns);
+await p.evaluate(n=>document.querySelector(`[data-learns="${n}"]`).click(),nmU);
+ok(await E(()=>$('cmddlg').open&&S.pe===600),'Impara: chiede conferma e non spende ancora');await click('#cmd-no');
+ok(await p.evaluate(n=>S.pe===600&&!spellsOf().some(s=>s.name===n),nmU),'Annulla: nessun PE speso');
+await p.evaluate(n=>document.querySelector(`[data-learns="${n}"]`).click(),nmU);await click('#cmd-ok');
+ok(await p.evaluate(n=>S.pe===450&&spellsOf().some(s=>s.name===n),nmU),'Conferma: imparato per 150 PE');
+await E(()=>{ui.upgTab='stat';renderUpg()});await click('[data-buy="Intelletto"]');ok(await E(()=>$('cmddlg').open&&S.pe===450),'Livello caratteristica: chiede conferma');await click('#cmd-ok');
+ok(await E(()=>S.pe<450),'Livello confermato: PE spesi');
+ok(await E(()=>{const k=n=>spKind(SPELLCAT.find(x=>x.name===n));return k('Passo del Vento')==='uti'&&k('Sguardo Profondo')==='per'&&k('Cerchio di Protezione')==='dif'&&k('Palla di Fuoco')==='off'&&k('Sfinimento')==='mal'}),'catalogo: tipi riconosciuti correttamente');
+await E(()=>closeDlg($('upgdlg')||upg));
+await inv('upgrade');
+
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
 for(const W of [390,320]){cur='Testi lunghi '+W+'px';await p.setViewportSize({width:W,height:844});await load('Nefastor');
  const L='Rfgjgdeugddsusrutsuttudutssutustustutsxyzqwertyuioplkjhgfdsa';
