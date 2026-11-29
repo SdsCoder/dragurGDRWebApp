@@ -182,7 +182,7 @@ details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
 /* dadi del tiro: sagome arcane; il dado scelto prende il colore dell'effetto dell'incantesimo */
 .rl-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:10px 6px;padding:6px 0}.rl-fs.many{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
 .rdie{position:relative;height:50px;padding:0;border:0;background:transparent;isolation:isolate;color:var(--bronze);-webkit-tap-highlight-color:transparent;min-height:0}.rl-fs.many .rdie{height:42px}
-#rolldlg .rdie,#rolldlg .rdie:hover,#rolldlg .rdie:focus,#stonedlg .rdie,#stonedlg .rdie:hover,#stonedlg .rdie:focus{border:0;background:transparent;box-shadow:none;outline-offset:2px}
+#rolldlg .rdie,#rolldlg .rdie:hover,#rolldlg .rdie:focus,#sleepdlg .rdie,#sleepdlg .rdie:hover,#sleepdlg .rdie:focus,#stonedlg .rdie,#stonedlg .rdie:hover,#stonedlg .rdie:focus{border:0;background:transparent;box-shadow:none;outline-offset:2px}
 .rdie svg{border:0;background:transparent;border-radius:0}.rdie>svg.dface{position:relative;z-index:1;width:100%;height:100%;overflow:visible;display:block;pointer-events:none}
 .rdie canvas,.rdie svg.ring{position:absolute;pointer-events:none}.rdie canvas.back,.rdie svg.ring{z-index:0}.rdie canvas.front{z-index:2}
 .rdie .bd{fill:var(--sheet)}.rdie .ou{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.rdie .in{fill:none;stroke:currentColor;stroke-width:.6;stroke-opacity:.6;stroke-linejoin:round}
@@ -428,6 +428,7 @@ dialog h3[tabindex="-1"]:focus{outline:none}.dm-l{font-size:13px;color:var(--mut
 #log li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
 .lx{flex:none;width:28px;min-height:28px;padding:0;border-color:var(--line);color:var(--muted);font-size:16px;line-height:1}
 .lx:hover{background:var(--danger);color:var(--sheet);border-color:var(--danger)}
+.zz-dice{grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.zz-dice .rdie{height:60px}.zz-left{margin:6px 0;font:600 15px var(--f-body);color:var(--bronze)}.zz-list{display:grid;gap:6px}.zz-r{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed var(--line);padding:4px 0}.zz-r small{display:block;color:var(--muted);font-size:12px}
 .st-dice{grid-template-columns:repeat(4,1fr);gap:12px 8px;margin-top:10px}.st-dice .rdie{height:62px}
 .rbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .rbtns button{min-height:48px;font:20px var(--f-num)}
@@ -1163,6 +1164,13 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
   <p class="rl-tot" id="rl-tot"></p></div>
   <div class="dlg-ft rl-ft"><button type="button" class="pri" id="rl-ok">Fatto</button></div>
 </dialog>
+<dialog id="sleepdlg" aria-labelledby="zz-t">
+  <div class="dlg-h"><h3 id="zz-t">Dormi · riposo lungo</h3><button type="button" id="zz-x">Annulla</button></div>
+  <p class="note" id="zz-sub"></p>
+  <div class="rl-fs zz-dice" id="zz-dice"></div>
+  <div id="zz-as" hidden><p class="zz-left" id="zz-left"></p><div class="zz-list" id="zz-list"></div><p class="note">I punti recuperati si assegnano a scelta alle caratteristiche con DTM spesi.</p></div>
+  <div class="dlg-ft rl-ft"><button type="button" class="pri" id="zz-ok">Fatto</button></div>
+</dialog>
 <dialog id="stonedlg" aria-labelledby="st-t">
   <div class="dlg-h"><h3 id="st-t">Pelle di Pietra</h3><button id="st-x">Annulla</button></div>
   <div id="stone-c"></div>
@@ -1657,7 +1665,7 @@ function renderBars(){
 })();
 
 /* ---------- Caratteristiche ---------- */
-function renderStats(){{const k=gKeys();$("rest-n").textContent=`Riposo: + MOD Tenacia al Vigore, +1 Spirito, azzera i DTM. Dormi (riposo lungo): + MOD Tenacia al Vigore, + MOD ${k[0]} + MOD ${k[1]} allo Spirito, azzera i DTM.`+(keySt()?` Spirito massimo = 5 + MOD ${k[0]} + MOD ${k[1]} (max 15).`:"");
+function renderStats(){{const k=gKeys();$("rest-n").textContent=`Riposo (breve): +1 Vigore, +1 Spirito. Dormi (riposo lungo): + MOD Tenacia al Vigore, + MOD ${k[0]} + MOD ${k[1]} allo Spirito, e recuperi 1d4${isYoung()?"+1":""} DTM da assegnare.`+(keySt()?` Spirito massimo = 5 + MOD ${k[0]} + MOD ${k[1]} (max 15).`:"");
   $("rest-slow").hidden=!S.spiOut;$("rest-slow").textContent=`Spirito esaurito: al prossimo Dormi recuperi solo la MOD più alta tra ${k[0]} e ${k[1]} (+${gSlow()}).`}
   $("stats").innerHTML=STATS.map(([n])=>{
     const p=pipsOf(n),d=dtmOf(n),free=p-d,mod=modOf(n);
@@ -1853,15 +1861,37 @@ $("pe-form").onsubmit=e=>{e.preventDefault();const raw=$("pe-n").value.trim().re
 $("editlvl").onclick=()=>{ui.editLvl=!ui.editLvl;$("editlvl").setAttribute("aria-pressed",ui.editLvl);$("editlvl").textContent=ui.editLvl?"Fine modifica":"Modifica livelli";renderStats()};
 const gV=()=>Math.max(0,modOf("Tenacia")),gKeys=()=>keySt()||["Intelletto","Volontà"],gS=()=>Math.max(0,modOf(gKeys()[0])+modOf(gKeys()[1]));
 /* testo per il registro: quali DTM tornano disponibili (da chiamare prima di azzerarli) */
-let dtmLast="";const dtmGrab=()=>{const u=Object.entries(S.dtmv||{}).filter(([,v])=>v>0);dtmLast=u.length?`DTM ripristinati: ${u.map(([n,v])=>`${n} ${v}`).join(", ")} (MOD di nuovo piene).`:"DTM: nessuno speso.";S.dtmv={}};
-const dtmTxt=()=>dtmLast;
-$("rest").onclick=()=>act(()=>{const b=S.vig,g=Math.min(MAX.vig-S.vig,gV());S.vig+=g;const bs=S.spi,gs=Math.min(MAX.spi-S.spi,1);S.spi+=gs;dtmGrab();
-  log(`Riposo: Vigore ${b} → ${S.vig} (+${g}, MOD Tenacia ${gV()}${g<gV()?", fermato al massimo":""}). Spirito ${bs} → ${S.spi} (+${gs}${gs<1?", già al massimo":""}). ${dtmTxt()}`)});
+/* ERS, riposo breve: +1 Vigore e +1 Spirito; i DTM non si recuperano */
+$("rest").onclick=()=>act(()=>{const b=S.vig,g=Math.min(MAX.vig-S.vig,1);S.vig+=g;const bs=S.spi,gs=Math.min(MAX.spi-S.spi,1);S.spi+=gs;
+  log(`Riposo breve: Vigore ${b} → ${S.vig} (+${g}${g<1?", già al massimo":""}). Spirito ${bs} → ${S.spi} (+${gs}${gs<1?", già al massimo":""}). DTM invariati.`)});
 /* ERS: chi ha esaurito lo Spirito recupera, al riposo lungo successivo, solo la MOD più alta delle due */
 const gSlow=()=>Math.max(0,...gKeys().map(modOf));
-$("sleep").onclick=()=>act(()=>{const bv=S.vig,v=Math.min(MAX.vig-S.vig,gV());S.vig+=v;const slow=!!S.spiOut,want=slow?gSlow():gS(),bs=S.spi,g=Math.min(MAX.spi-S.spi,want);S.spi+=g;dtmGrab();S.spiOut=false;
+/* ERS, riposo lungo: Vigore + MOD Tenacia, Spirito + MOD chiave (recupero lento se esaurito), DTM: 1d4 (giovani 1d4+1) da assegnare */
+const isYoung=()=>/giovan/i.test(S.cfg.race||"");
+function doSleep(asg,roll){const bv=S.vig,v=Math.min(MAX.vig-S.vig,gV());S.vig+=v;const slow=!!S.spiOut,want=slow?gSlow():gS(),bs=S.spi,g=Math.min(MAX.spi-S.spi,want);S.spi+=g;S.spiOut=false;
   const k=gKeys(),why=slow?`recupero lento: Spirito esaurito, solo la MOD più alta (${k.map(n=>n+" "+sign(modOf(n))).join(", ")})`:`MOD ${k[0]} ${sign(modOf(k[0]))} + ${k[1]} ${sign(modOf(k[1]))}`;
-  log(`Dormito: Vigore ${bv} → ${S.vig} (+${v}, MOD Tenacia). Spirito ${bs} → ${S.spi} (+${g}, ${why}${g<want?", fermato al massimo":""}). ${dtmTxt()}`)});
+  let dt="DTM: nessuno speso.";if(asg){const u=Object.entries(asg).filter(([,x])=>x>0);u.forEach(([n,x])=>{S.dtmv[n]=Math.max(0,(S.dtmv[n]||0)-x)});
+    dt=`DTM: tiro ${roll.txt} = ${roll.n}${u.length?`, recuperati ${u.map(([n,x])=>`${n} +${x}`).join(", ")}`:", nessuno assegnato"}.`}
+  log(`Dormito (riposo lungo): Vigore ${bv} → ${S.vig} (+${v}, MOD Tenacia). Spirito ${bs} → ${S.spi} (+${g}, ${why}${g<want?", fermato al massimo":""}). ${dt}`)}
+const zdlg=$("sleepdlg");let zz=null;
+$("sleep").onclick=()=>{const spent=STATN.filter(n=>dtmOf(n)>0);if(!spent.length){act(()=>doSleep(null));return}
+  const yg=isYoung();zz={spent,yg,die:null,asg:Object.fromEntries(spent.map(n=>[n,0]))};
+  $("zz-sub").textContent=`Vigore +${Math.min(MAX.vig-S.vig,gV())}, Spirito +${Math.min(MAX.spi-S.spi,S.spiOut?gSlow():gS())}. Poi recuperi DTM: tira 1d4${yg?" +1 (giovane)":""} e tocca il risultato.`;
+  $("zz-dice").innerHTML=[1,2,3,4].map(i=>`<button type="button" class="rdie" data-z="${i}" data-s="4" data-k="uti" aria-pressed="false" aria-label="${i}">${dface(4,i)}</button>`).join("");
+  drawSleep();openDlg(zdlg)};
+function drawSleep(){if(!zz)return;const n=zz.die==null?0:zz.die+(zz.yg?1:0),used=Object.values(zz.asg).reduce((a,b)=>a+b,0),left=n-used;
+  $("zz-dice").querySelectorAll("[data-z]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.z===zz.die));
+  $("zz-as").hidden=zz.die==null;$("zz-left").textContent=zz.die==null?"":left>0?`Da assegnare: ${left} ${left===1?"punto":"punti"}`:"Tutti i punti assegnati";
+  $("zz-list").innerHTML=zz.spent.map(s=>{const sp=dtmOf(s),x=zz.asg[s];return `<div class="zz-r"><span><b>${s}</b><small>DTM spesi ${sp}</small></span><div class="stepper" role="group" aria-label="${s}"><button type="button" data-zm="${s}" ${x<=0?"disabled":""} aria-label="${s} meno uno">−</button><output>${x}</output><button type="button" data-zp="${s}" ${x>=sp||left<=0?"disabled":""} aria-label="${s} più uno">+</button></div></div>`}).join("");
+  $("zz-ok").disabled=zz.die==null}
+$("zz-dice").onclick=e=>{const b=e.target.closest("[data-z]");if(!b||!zz)return;zz.die=+b.dataset.z;zz.spent.forEach(n=>zz.asg[n]=0);
+  /* proposta iniziale: i punti vanno in ordine alle caratteristiche con più DTM spesi */
+  let left=zz.die+(zz.yg?1:0);[...zz.spent].sort((a,c)=>dtmOf(c)-dtmOf(a)).forEach(n=>{const x=Math.min(left,dtmOf(n));zz.asg[n]=x;left-=x});
+  b.classList.remove("roll");void b.offsetWidth;b.classList.add("roll");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}drawSleep()};
+$("zz-list").onclick=e=>{const m=e.target.closest("[data-zm]"),pl=e.target.closest("[data-zp]");if(!zz)return;if(m)zz.asg[m.dataset.zm]--;if(pl)zz.asg[pl.dataset.zp]++;drawSleep()};
+$("zz-ok").onclick=()=>{if(!zz||zz.die==null)return;const z=zz;zz=null;act(()=>doSleep(z.asg,{txt:`1d4${z.yg?"+1":""} (${z.die}${z.yg?"+1":""})`,n:z.die+(z.yg?1:0)}));closeDlg(zdlg)};
+$("zz-x").onclick=()=>closeDlg(zdlg);
+zdlg.addEventListener("close",()=>{if(zz){zz=null;toast("Dormi annullato: nulla è cambiato.")}});
 
 /* ---------- Difesa ---------- */
 const FIG={"Testa":["head",61,31,24],"Torso":["torso",60,38,26],"Braccio destro":["arm",57,28,24],"Braccio sinistro":["arm",57,28,24,1],"Gamba destra":["leg",56,26,20],"Gamba sinistra":["leg",56,26,20,1]};
