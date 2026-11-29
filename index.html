@@ -178,20 +178,20 @@ details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
 .rl-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:10px 6px;padding:6px 0}.rl-fs.many{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
 .rdie{position:relative;height:50px;padding:0;border:0;background:transparent;isolation:isolate;color:var(--bronze);-webkit-tap-highlight-color:transparent;min-height:0}.rl-fs.many .rdie{height:42px}
 #rolldlg .rdie,#rolldlg .rdie:hover,#rolldlg .rdie:focus{border:0;background:transparent;box-shadow:none;outline-offset:2px}
-.rdie svg{border:0;background:transparent;border-radius:0}.rdie>svg.dv{position:relative;z-index:1;width:100%;height:100%;overflow:visible;display:block;pointer-events:none}
+.rdie svg{border:0;background:transparent;border-radius:0}.rdie>svg.dface{position:relative;z-index:1;width:100%;height:100%;overflow:visible;display:block;pointer-events:none}
 .rdie canvas,.rdie svg.ring{position:absolute;pointer-events:none}.rdie canvas.back,.rdie svg.ring{z-index:0}.rdie canvas.front{z-index:2}
 .rdie .bd{fill:var(--sheet)}.rdie .ou{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.rdie .in{fill:none;stroke:currentColor;stroke-width:.6;stroke-opacity:.6;stroke-linejoin:round}
 .rdie .nd{fill:var(--sheet);stroke:currentColor;stroke-width:1}
 .rdie .n{font:400 19px "IM Fell English",serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}.rdie .pip{fill:var(--ink)}
 .rdie[aria-pressed="true"]{color:var(--fx,var(--ink))}.rdie[aria-pressed="true"] .ou{stroke-width:2}.rdie[aria-pressed="true"] .nd{stroke-width:1.3}
-.rdie[aria-pressed="true"] svg.dv{filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 55%,transparent))}
+.rdie[aria-pressed="true"] svg.dface{filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 55%,transparent))}
 .rdie[data-k="off"]{--fx:var(--fx-off)}.rdie[data-k="dif"]{--fx:var(--fx-dif)}.rdie[data-k="uti"]{--fx:var(--fx-uti)}.rdie[data-k="mal"]{--fx:var(--fx-mal)}
-.rdie.roll svg.dv{animation:droll .5s cubic-bezier(.3,1.3,.5,1)}
+.rdie.roll svg.dface{animation:droll .5s cubic-bezier(.3,1.3,.5,1)}
 @keyframes droll{0%{transform:rotate(-60deg) scale(.75)}60%{transform:rotate(10deg) scale(1.05)}100%{transform:none}}
 .rdie svg.ring polygon{fill:none;stroke:hsl(205 80% 42%);stroke-width:1.8;transform-box:view-box;transform-origin:24px 24px;opacity:0;animation:dring 2.6s cubic-bezier(.25,.1,.35,1) infinite}
 .rdie svg.ring :nth-child(2){animation-delay:1.3s}.rdie svg.ring{filter:drop-shadow(0 0 3px hsl(205 90% 45%))}
 @keyframes dring{0%{transform:scale(.3);opacity:0}40%{opacity:1}100%{transform:scale(1.6);opacity:0}}
-@media (prefers-reduced-motion:reduce){.rdie.roll svg.dv,.rdie svg.ring *{animation:none}}
+@media (prefers-reduced-motion:reduce){.rdie.roll svg.dface,.rdie svg.ring *{animation:none}}
 .rl-tabs{display:flex;gap:6px;margin:2px 0 6px}.rl-tabs button{flex:1;min-height:36px;font-size:14px}.rl-tabs button[aria-pressed="true"]{border-color:var(--bronze);background:var(--bronze-soft);color:var(--ink)}
 .rl-totg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.rl-totg button{min-height:42px;padding:0;font:600 16px var(--f-num);border-radius:8px}.rl-totg button[aria-pressed="true"]{background:var(--fx,var(--bronze));border-color:var(--fx,var(--bronze));color:var(--sheet)}
 .rl-tot{margin:8px 0 0;text-align:center;font:18px var(--f-num);min-height:1.4em}.rl-tot b{font-size:24px;color:var(--bronze)}
@@ -1485,7 +1485,7 @@ const dpts=f=>dsh(f).o.split(' ').map(p=>p.split(',').map(Number));
 function dface(f,n){const s=dsh(f),[x,y]=s.c,P=dpts(f),cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;
   const inner=P.map(([a,b])=>`${(cx+(a-cx)*.8).toFixed(1)},${(cy+(b-cy)*.8).toFixed(1)}`).join(' ');
   const mark=s.pip?PIP[n].map(([a,b])=>`<circle class="pip" cx="${24+(a-2)*8}" cy="${24+(b-2)*8}" r="2.6"/>`).join(''):`<text class="n" x="${x}" y="${y}"${n>99?' style="font-size:14px"':''}>${n}</text>`;
-  return `<svg class="dv" viewBox="0 0 48 48" aria-hidden="true"><polygon class="bd" points="${s.o}"/><polygon class="in" points="${inner}"/><polygon class="ou" points="${s.o}"/>${P.map(([a,b])=>`<circle class="nd" cx="${a}" cy="${b}" r="1.7"/>`).join('')}${mark}</svg>`}
+  return `<svg class="dface" viewBox="0 0 48 48" aria-hidden="true"><polygon class="bd" points="${s.o}"/><polygon class="in" points="${inner}"/><polygon class="ou" points="${s.o}"/>${P.map(([a,b])=>`<circle class="nd" cx="${a}" cy="${b}" r="1.7"/>`).join('')}${mark}</svg>`}
 /* tipo d'effetto dal tipo d'incantesimo: attacco, difesa, utilità (anche percezione e cura), maledizione */
 const fxKind=sp=>({off:"off",dif:"dif",mal:"mal"})[spKind(sp)]||"uti";
 /* ---- motore degli effetti: anima solo i dadi scelti e si ferma da solo quando non ce ne sono ---- */
@@ -1504,7 +1504,7 @@ const DFX=(()=>{const live=[],TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),CS=
       if(L.k==="off"){if(avg>20)L.q=Math.max(.3,L.q-dt*.5);else if(avg<15)L.q=Math.min(1,L.q+dt*.1);
         /* onda A: 30 scintille sottili ogni 0,2 s fino a 1,3 volte il dado; onda B: una scintilla per vertice ogni 2,2 s */
         const WV=[{n:30,size:.35,dur:1.5,every:.2,off:0,mx:1.3},{vx:1,size:2.2,dur:1.45,every:2.2,off:.45,mx:1.24}];
-        if(!L.nx){L.nx=WV.map(w=>t+w.off);L.V=dpts(L.f).map(([x,y])=>{const X=(x-24)/48*W,Y=(y-24)/48*H;return [Math.atan2(Y,X),Math.hypot(X,Y)]})}
+        if(!L.nx){L.nx=WV.map(w=>t+w.off);L.V=dpts(L.f).map(([x,y])=>{const S=Math.min(W,H),X=(x-24)/48*S,Y=(y-24)/48*S;return [Math.atan2(Y,X),Math.hypot(X,Y)]})}
         const get=()=>L.pool.pop()||{};
         WV.forEach((w,i)=>{if(t>=L.nx[i]){L.nx[i]+=w.every;if(w.vx)L.V.forEach(([a,d])=>{const s=get();s.a=a;s.u=0;s.dur=w.dur;s.size=w.size*sc;s.mx=d*w.mx;L.p.push(s)});
           else{const n=Math.round(w.n*L.q),o=rnd(0,TAU);for(let j=0;j<n;j++){const s=get();s.a=o+j/n*TAU+rnd(-.04,.04);s.u=0;s.dur=w.dur;s.size=w.size*sc*rnd(.85,1.15);s.mx=R*w.mx*rnd(.92,1.08);L.p.push(s)}}}});
@@ -1518,7 +1518,7 @@ const DFX=(()=>{const live=[],TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),CS=
         for(const s of L.p){s.age+=dt;s.y-=s.vy*dt;s.x+=Math.sin(t*1.5+s.ph)*R*.08*dt}L.p=L.p.filter(s=>s.y>-R*1.5);
         for(const s of L.p){const g=s.front?fr:b,born=Math.min(1,s.age/.35),fade=Math.min(1,(s.y+R*1.5)/(R*.9)),al=born*fade,tw=.55+.45*Math.sin(t*9+s.ph),sz=s.s*(.6+.4*born)*(.8+.5*tw);g.fillStyle=`hsla(48,100%,${80+15*tw}%,${al})`;g.shadowColor="hsla(48,100%,75%,.9)";g.shadowBlur=(4+6*tw)*sc;star(g,s.x,s.y,sz,s.ph+t*.8);g.shadowBlur=0}}
       if(L.k==="mal"){/* buco nero dentro il dado: alone nero-cremisi sul bordo e materia risucchiata */
-        const br=.5+.5*Math.sin(t*1.6),P=dpts(L.f).map(([x,y])=>[(x-24)/48*W,(y-24)/48*H]),path=k=>{b.beginPath();P.forEach(([x,y],i)=>{i?b.lineTo(x*k,y*k):b.moveTo(x*k,y*k)});b.closePath()};
+        const br=.5+.5*Math.sin(t*1.6),P=dpts(L.f).map(([x,y])=>[(x-24)/48*Math.min(W,H),(y-24)/48*Math.min(W,H)]),path=k=>{b.beginPath();P.forEach(([x,y],i)=>{i?b.lineTo(x*k,y*k):b.moveTo(x*k,y*k)});b.closePath()};
         b.lineJoin="round";path(1.08);b.strokeStyle=`rgba(0,0,0,${.75+.2*br})`;b.lineWidth=9*sc;b.shadowColor=`rgba(170,10,45,${.85+.15*br})`;b.shadowBlur=(14+10*br)*sc;b.stroke();path(1.04);b.strokeStyle=`rgba(150,10,40,${.6+.3*br})`;b.lineWidth=2.5*sc;b.shadowBlur=4*sc;b.stroke();b.shadowBlur=0;
         L.acc+=26*dt;while(L.acc>1){L.acc--;L.p.push({r:R*rnd(1.25,1.55),a:rnd(0,TAU),v:0,h:rnd(0,1)<.5?rnd(330,350):rnd(265,290),w:rnd(.8,1.6)*sc})}
         for(const s of L.p){s.v+=dt*R*(2.2*(R/s.r)**2+.4);s.r-=s.v*dt}L.p=L.p.filter(s=>s.r>R*.85);

@@ -202,6 +202,7 @@ await click('#rl-tabs [data-m="1"]');await click('#rl-totg [data-t="14"]');await
 ok(await E(()=>/totale 14 \+ 3 = <b>17<\/b>/.test(S.log[0].t)),'solo il totale: 14 + 3 = 17 nel registro');
 ok(await E(()=>{const k=n=>fxKind(spellsOf().find(s=>s.name===n));return k('Pelle di Pietra')==='dif'&&k('Sfinimento')==='mal'&&k('Rivelare')==='uti'}),'tipi: Pelle di Pietra difesa, Sfinimento maledizione, Rivelare utilità');
 ok(await E(()=>{openRoll({name:'D',tipo:'Difensivo'},{ps:1,text:'1d8'},'1d8');document.querySelector('.rdie[data-f="6"]').click();const pg=document.querySelector('.rdie[data-f="6"] svg.ring polygon');const r=pg&&pg.getAttribute('points')===dsh(8).o;closeDlg($('rolldlg'));return r}),'effetto con la forma del dado (d8), non del numero della faccia');
+ok(await E(()=>{openRoll({name:'x',tipo:'Offensivo'},{ps:1,text:'1d8'},'1d8');const b=document.querySelector('.rdie'),r=b.getBoundingClientRect(),v=b.querySelector('svg.dface').getBoundingClientRect();const k=Math.abs(r.width-v.width)<1&&Math.abs(r.height-v.height)<1;closeDlg($('rolldlg'));return k}),'il disegno del dado coincide con la sua casella (nessuno stile esterno lo sposta)');
 ok(await E(()=>{openRoll({name:'M',tipo:'Maledizione'},{ps:1,text:'1d20'},'1d20');const b=document.querySelector('.rdie[data-f="17"]');b.click();const L=DFX.live.find(x=>x.el===b);const r=L&&L.f===20;closeDlg($('rolldlg'));return r}),'maledizione sul 17 del d20 usa la sagoma del d20');
 await p.waitForTimeout(100);
 await inv('tiro dei dadi');
