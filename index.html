@@ -125,7 +125,8 @@ button.pri:disabled:hover{background:var(--ink);border-color:var(--ink)}
 .icb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .icb small{position:absolute;top:-7px;right:-7px;font:600 11px var(--f-num);background:var(--bronze);color:var(--sheet);padding:0 4px;line-height:15px;min-width:9px;text-align:center}
 .icb small:empty{display:none}
-#logdlg{display:none;flex-direction:column;padding-bottom:0}#logdlg[open]{display:flex}
+/* altezza massima anche con poche righe: Annulla e Ripeti restano sempre nello stesso punto */
+#logdlg{display:none;flex-direction:column;padding-bottom:0;height:82vh}#logdlg #log{align-content:start}#logdlg[open]{display:flex}
 #logdlg #log{flex:1;overflow:auto;margin:0}
 .log-ft{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0 12px;margin-top:8px;background:var(--sheet);border-top:1px solid var(--line)}
 .log-ft button{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;font-size:15px}
@@ -173,6 +174,8 @@ details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
 .rl-big{margin:4px 0;font:22px var(--f-display);text-align:center}.rl-big b{font:600 30px var(--f-num);color:var(--bronze);margin-left:6px}
 .rl-txt{margin:0 0 8px;color:var(--muted);text-align:center;font-size:15px}.rl-txt .dc{color:var(--bronze);font-family:var(--f-num)}
 .rl-h{margin:0 0 6px;font-size:13px;color:var(--muted);text-align:center}
+.rl-opt{display:grid;gap:4px;margin-bottom:6px}.rl-hide{justify-content:flex-start;font-size:13px;color:var(--muted)}.rl-hide small{font-size:12px}
+.rl-ft{justify-content:flex-end!important;margin-top:10px}.rl-ft #rl-ok{min-width:9em}
 .rl-dice{display:grid;gap:10px}.rl-die{display:grid;gap:4px}.rl-dn{font:12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 /* dadi del tiro: sagome arcane; il dado scelto prende il colore dell'effetto dell'incantesimo */
 .rl-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:10px 6px;padding:6px 0}.rl-fs.many{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
@@ -194,7 +197,7 @@ details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
 @media (prefers-reduced-motion:reduce){.rdie.roll svg.dface,.rdie svg.ring *{animation:none}}
 .rl-tabs{display:flex;gap:6px;margin:2px 0 6px}.rl-tabs button{flex:1;min-height:36px;font-size:14px}.rl-tabs button[aria-pressed="true"]{border-color:var(--bronze);background:var(--bronze-soft);color:var(--ink)}
 .rl-totg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.rl-totg button{min-height:42px;padding:0;font:600 16px var(--f-num);border-radius:8px}.rl-totg button[aria-pressed="true"]{background:var(--fx,var(--bronze));border-color:var(--fx,var(--bronze));color:var(--sheet)}
-.rl-tot{margin:8px 0 0;text-align:center;font:18px var(--f-num);min-height:1.4em}.rl-tot b{font-size:24px;color:var(--bronze)}
+.rl-tot{margin:8px 0 0;text-align:center;font:18px var(--f-num);min-height:34px;line-height:34px}.rl-tot b{font-size:24px;color:var(--bronze)}
 
 /* Caratteristiche */
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}
@@ -998,6 +1001,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 <dialog id="setdlg" aria-labelledby="set-t">
   <div class="dlg-h"><h3 id="set-t">Impostazioni</h3><button id="set-x" autofocus>Chiudi</button></div>
   <div class="set-sec"><button type="button" class="th-b" id="th-b">Tema: Chiaro</button></div>
+  <div class="set-sec"><label class="chk"><input type="checkbox" id="set-roll"> Dopo il lancio, mostra la scelta dei dadi usciti</label></div>
   <details class="bk"><summary>Backup della scheda</summary><div class="bk-b">
     <p class="note">Salva tutta la scheda, per non perderla o per spostarla su un altro telefono.</p>
     <div class="rollrow"><button id="bk-exp-img">Esporta con immagini</button><button id="bk-exp-no">Esporta senza immagini</button></div>
@@ -1149,12 +1153,13 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
   <div class="dlg-h"><h3 id="rl-t" tabindex="-1" autofocus></h3></div>
   <p class="rl-big">Tira <b id="rl-d"></b></p>
   <p class="rl-txt" id="rl-x"></p>
-  <p class="rl-h">Tocca la faccia uscita su ogni dado (facoltativo, finisce nel Registro)</p>
-  <div class="rl-tabs" id="rl-tabs" role="group" aria-label="Modo di inserimento" hidden><button type="button" data-m="0">Dado per dado</button><button type="button" data-m="1">Solo il totale</button></div>
+  <div class="rl-opt"><p class="rl-h">Facoltativo: se vuoi, tocca la faccia uscita su ogni dado e finisce nel Registro. Altrimenti premi solo Fatto.</p>
+  <label class="chk rl-hide"><input type="checkbox" id="rl-hide"><span>Non mostrare più la scelta dei dadi<small class="chk-n">Si riattiva da Impostazioni</small></span></label></div>
+  <div class="rl-box" id="rl-box"><div class="rl-tabs" id="rl-tabs" role="group" aria-label="Modo di inserimento" hidden><button type="button" data-m="0">Dado per dado</button><button type="button" data-m="1">Solo il totale</button></div>
   <div class="rl-dice" id="rl-dice"></div>
   <div class="rl-totg" id="rl-totg" hidden></div>
-  <p class="rl-tot" id="rl-tot"></p>
-  <div class="dlg-ft"><button type="button" id="rl-x-b">Chiudi</button><button type="button" class="pri" id="rl-ok">Registra</button></div>
+  <p class="rl-tot" id="rl-tot"></p></div>
+  <div class="dlg-ft rl-ft"><button type="button" class="pri" id="rl-ok">Fatto</button></div>
 </dialog>
 <dialog id="stonedlg" aria-labelledby="st-t">
   <div class="dlg-h"><h3 id="st-t">Pelle di Pietra</h3><button id="st-x">Chiudi</button></div>
@@ -1472,7 +1477,7 @@ $("cast").onclick=()=>{
     log(`<b>${esc(sp.name)}</b>${lvl.label?` (${esc(lvl.label)})`:""} a ${p} PS${sp.self?", su di sé":""}${extra?` + Potenziamento Estensivo (${parts.join(", ")}) = ${tot} PS`:""}. Spirito ${b} → ${S.spi}.${lvl.text?` Effetto: ${esc(lvl.text)}`:""}`)});
   ui.ext=[0,0,0,0];render();
   if(/pelle di pietra/i.test(sp.name)&&{1:8,2:6,3:4}[p])openStone(p,du);
-  else{const m=DICE.exec(lvl.text||"");if(m)openRoll(sp,lvl,m[0].replace(/\s+/g," ").trim())}
+  else{const m=DICE.exec(lvl.text||"");if(m&&rollOn())openRoll(sp,lvl,m[0].replace(/\s+/g," ").trim())}
 };
 
 /* ---------- Promemoria del tiro: i dadi si tirano al tavolo, qui si registra il risultato ---------- */
@@ -1532,24 +1537,31 @@ function openRoll(sp,lvl,dice){const m=DICE.exec(dice),n=Math.max(1,Math.min(10,
   rdlg.style.setProperty("--fx",`var(--fx-${rl.fx})`);
   $("rl-dice").innerHTML=rl.v.map((_,i)=>`<div class="rl-die" role="group" aria-label="Dado ${i+1} di ${n}, d${f}">${n>1?`<span class="rl-dn">Dado ${i+1}</span>`:""}<div class="rl-fs${f>12?" many":""}">${Array.from({length:f},(_,j)=>`<button type="button" class="rdie" data-d="${i}" data-f="${j+1}" data-k="${rl.fx}" data-s="${f}" aria-pressed="false" aria-label="${j+1}">${dface(f,j+1)}</button>`).join("")}</div></div>`).join("");
   $("rl-tabs").hidden=n<3;$("rl-totg").innerHTML=n>=3?Array.from({length:n*f-n+1},(_,j)=>`<button type="button" data-t="${j+n}" aria-pressed="false">${j+n}</button>`).join(""):"";
-  drawRoll();openDlg(rdlg)}
+  $("rl-hide").checked=false;$("rl-box").style.minHeight="";drawRoll();openDlg(rdlg);
+  /* altezza massima fin da subito: misuro il modo dadi e il modo totale e tengo la più alta, così Fatto non si sposta */
+  requestAnimationFrame(()=>{if(!rl)return;const bx=$("rl-box"),m=rl.mode;let h=0;[0,1].forEach(v=>{if(v===1&&rl.n<3)return;rl.mode=v;drawRoll();h=Math.max(h,bx.scrollHeight)});rl.mode=m;drawRoll();bx.style.minHeight=h+"px"})}
 function drawRoll(){if(!rl)return;const tm=rl.mode===1;$("rl-dice").hidden=tm;$("rl-totg").hidden=!tm;
   $("rl-tabs").querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===rl.mode));
   $("rl-totg").querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===rl.tot));
   $("rl-dice").querySelectorAll("[data-d]").forEach(b=>{const on=!tm&&rl.v[+b.dataset.d]===+b.dataset.f;if((b.getAttribute("aria-pressed")==="true")!==on){b.setAttribute("aria-pressed",on);if(on)DFX.start(b);else DFX.stop(b)}});
   let done,sum;if(tm){done=rl.tot!=null;sum=(rl.tot||0)+rl.k;$("rl-tot").innerHTML=done?`${rl.tot}${rl.k?` ${rl.k>0?"+":"−"} ${Math.abs(rl.k)}`:""} = <b>${sum}</b>`:""}
   else{done=rl.v.every(x=>x!=null);sum=rl.v.reduce((a,b)=>a+(b||0),0)+rl.k;const parts=rl.v.map(x=>x==null?"?":x);$("rl-tot").innerHTML=rl.v.some(x=>x!=null)?`${parts.join(" + ")}${rl.k?` ${rl.k>0?"+":"−"} ${Math.abs(rl.k)}`:""} = <b>${done?sum:"…"}</b>`:""}
-  $("rl-ok").disabled=!done}
+  $("rl-ok").disabled=false;$("rl-ok").textContent=done?"Fatto · registra":"Fatto"}
 $("rl-dice").onclick=e=>{const b=e.target.closest("[data-d]");if(!b||!rl)return;const i=+b.dataset.d,f=+b.dataset.f;rl.v[i]=rl.v[i]===f?null:f;
   if(rl.v[i]===f){b.classList.remove("roll");void b.offsetWidth;b.classList.add("roll");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}drawRoll()};
 $("rl-tabs").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||!rl)return;rl.mode=+b.dataset.m;drawRoll()};
 $("rl-totg").onclick=e=>{const b=e.target.closest("[data-t]");if(!b||!rl)return;const v=+b.dataset.t;rl.tot=rl.tot===v?null:v;if(rl.tot!=null)try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}drawRoll()};
 rdlg.addEventListener("close",()=>DFX.stopAll());
-$("rl-x-b").onclick=()=>closeDlg(rdlg);
-$("rl-ok").onclick=()=>{if(!rl)return;const r=rl,ks=r.k?` ${r.k>0?"+":"−"} ${Math.abs(r.k)}`:"";
+/* si esce solo con Fatto: niente tasto indietro, Esc o tocco fuori */
+rdlg.addEventListener("cancel",e=>e.preventDefault());
+$("rl-ok").onclick=()=>{if(!rl){closeDlg(rdlg);return}const r=rl,ks=r.k?` ${r.k>0?"+":"−"} ${Math.abs(r.k)}`:"";
+  if($("rl-hide").checked){rollOn(false);log("Scelta dei dadi dopo il lancio disattivata (si riattiva da Impostazioni).")}
   if(r.mode===1&&r.tot!=null)act(()=>log(`<b>${esc(r.name)}</b> (${r.ps} PS): tiro ${esc(r.dice)} → totale ${r.tot}${ks} = <b>${r.tot+r.k}</b>.`));
   else if(r.mode!==1&&r.v.every(x=>x!=null)){const sum=r.v.reduce((a,b)=>a+b,0)+r.k;act(()=>log(`<b>${esc(r.name)}</b> (${r.ps} PS): tiro ${esc(r.dice)} → ${r.v.join(" + ")}${ks} = <b>${sum}</b>.`))}
-  closeDlg(rdlg)};
+  else if($("rl-hide").checked){save();drawLog()}
+  rl=null;closeDlg(rdlg)};
+/* preferenza del telefono: mostrare o no la scelta dei dadi dopo il lancio */
+const ROLLK="dragur-roll-pick";const rollOn=v=>{if(v===undefined){try{return localStorage.getItem(ROLLK)!=="0"}catch(_){return true}}try{localStorage.setItem(ROLLK,v?"1":"0")}catch(_){}const c=$("set-roll");if(c)c.checked=!!v};
 /* ---------- Pelle di Pietra: pop-up ---------- */
 const sdlg=$("stonedlg");
 const openDlg=d=>{if(d.showModal)d.showModal();else d.setAttribute("open","")};
@@ -2133,7 +2145,7 @@ if(themeV!=="light"&&themeV!=="dark")themeV=matchMedia("(prefers-color-scheme: d
 applyTheme(themeV);
 $("th-b").onclick=()=>{themeV=themeV==="dark"?"light":"dark";try{localStorage.setItem(THK,themeV)}catch(_){}applyTheme(themeV)};
 $("logbtn").onclick=()=>{drawLog();if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")};
-const setdlg=$("setdlg");$("setbtn").onclick=()=>openDlg(setdlg);$("set-x").onclick=()=>closeDlg(setdlg);
+const setdlg=$("setdlg");$("setbtn").onclick=()=>{$("set-roll").checked=rollOn();openDlg(setdlg)};$("set-roll").onchange=e=>rollOn(e.target.checked);$("set-x").onclick=()=>closeDlg(setdlg);
 $("setup-bk").onclick=()=>{openDlg(setdlg);const d=setdlg.querySelector("details.bk");if(d)d.open=true};
 $("log-x").onclick=()=>closeDlg(dlg);
 [dlg,sdlg].forEach(d=>d.addEventListener("click",e=>{if(e.target===d)closeDlg(d)}));

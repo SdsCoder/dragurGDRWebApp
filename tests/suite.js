@@ -194,7 +194,7 @@ ok(await E(()=>rl.fx==='off'&&$('rl-tabs').hidden),'Palla di Fuoco → effetto A
 await click('.rdie[data-d="0"][data-f="4"]');await click('.rdie[data-d="1"][data-f="6"]');await p.waitForTimeout(150);
 ok(await E(()=>DFX.live.length===2&&document.querySelectorAll('#rl-dice canvas').length===4),'effetto acceso solo sui 2 dadi scelti');
 ok(await E(()=>$('rl-tot').textContent.replace(/\s/g,'')==='4+6+2=12'&&!$('rl-ok').disabled),'totale 4 + 6 + 2 = 12');
-await click('.rdie[data-d="1"][data-f="6"]');ok(await E(()=>DFX.live.length===1&&$('rl-ok').disabled),'deselezione spegne l\'effetto e disattiva Registra');
+await click('.rdie[data-d="1"][data-f="6"]');ok(await E(()=>DFX.live.length===1&&!$('rl-ok').disabled&&$('rl-ok').textContent==='Fatto'),'deselezione spegne l\'effetto; Fatto resta attivo ma non registra');
 await click('.rdie[data-d="1"][data-f="2"]');await click('#rl-ok');await p.waitForTimeout(100);ok(await E(()=>/tiro 2d6 \+2 → 4 \+ 2 \+ 2 = <b>8<\/b>/.test(S.log[0].t)&&!$('rolldlg').open&&DFX.live.length===0),'Registra scrive nel registro e ferma gli effetti');
 await E(()=>{act(()=>{S.spi=MAX.spi});const sp=spellsOf().find(s=>s.name==='Palla di Fuoco');ui.open=sp.id;ui.sel[sp.id]=2;render();$('cast').click()});await p.waitForTimeout(200);
 ok(await E(()=>!$('rl-tabs').hidden),'3d6: compare "Solo il totale"');
@@ -205,6 +205,8 @@ ok(await E(()=>{openRoll({name:'D',tipo:'Difensivo'},{ps:1,text:'1d8'},'1d8');do
 ok(await E(()=>{openRoll({name:'x',tipo:'Offensivo'},{ps:1,text:'1d8'},'1d8');const b=document.querySelector('.rdie'),r=b.getBoundingClientRect(),v=b.querySelector('svg.dface').getBoundingClientRect();const k=Math.abs(r.width-v.width)<1&&Math.abs(r.height-v.height)<1;closeDlg($('rolldlg'));return k}),'il disegno del dado coincide con la sua casella (nessuno stile esterno lo sposta)');
 ok(await E(()=>{openRoll({name:'M',tipo:'Maledizione'},{ps:1,text:'1d20'},'1d20');const b=document.querySelector('.rdie[data-f="17"]');b.click();const L=DFX.live.find(x=>x.el===b);const r=L&&L.f===20;closeDlg($('rolldlg'));return r}),'maledizione sul 17 del d20 usa la sagoma del d20');
 await p.waitForTimeout(100);
+ok(await E(()=>{const sp=spellsOf().find(s=>s.name==='Palla di Fuoco');act(()=>{S.spi=MAX.spi});ui.open=sp.id;ui.sel[sp.id]=0;render();$('cast').click();const n=S.log.length;$('rolldlg').dispatchEvent(new Event('cancel',{cancelable:true}));const still=$('rolldlg').open;$('rl-ok').click();return still&&!$('rolldlg').open&&S.log.length===n}),'si esce solo con Fatto; Fatto senza dadi non registra');
+ok(await E(()=>{const sp=spellsOf().find(s=>s.name==='Palla di Fuoco');act(()=>{S.spi=MAX.spi});ui.open=sp.id;ui.sel[sp.id]=0;render();$('cast').click();$('rl-hide').checked=true;$('rl-ok').click();ui.sel[sp.id]=0;render();$('cast').click();const hidden=!$('rolldlg').open;rollOn(true);return hidden}),'"Non mostrare più" nasconde la scelta dei dadi; si riattiva');
 await inv('tiro dei dadi');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
