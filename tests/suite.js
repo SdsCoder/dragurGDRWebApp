@@ -266,6 +266,11 @@ await click('#cast');ok(await E(()=>$('cast').classList.contains('arm')&&S.spi==
 await click('#cast');await p.waitForTimeout(100);ok(await E(()=>S.spi===MAX.spi-1&&!$('castdlg').open),'secondo tocco: lanciato e schermata chiusa');
 await E(()=>document.querySelectorAll('.sp-h')[2].click());await click('#cast');await click('#cs-x');await p.waitForTimeout(80);
 ok(await E(()=>S.spi===MAX.spi-1),'uscire dopo il primo tocco non lancia nulla');
+await E(()=>{closeDlg(castdlg);openCast(spellsOf().find(s=>s.name==='Occhio della Strega').id)});await p.waitForTimeout(150);
+ok(await E(()=>!$('cs-desc').classList.contains('clip')&&$('cs-more').hidden),'descrizione corta: nessuna sfumatura, niente Leggi tutto');
+await E(()=>{act(()=>{spellsOf().find(s=>s.name==='Occhio della Strega').desc='Parola lunga '.repeat(60)});});await E(()=>{closeDlg(castdlg);openCast(spellsOf().find(s=>s.name==='Occhio della Strega').id)});await p.waitForTimeout(150);
+ok(await E(()=>$('cs-desc').classList.contains('clip')&&!$('cs-more').hidden),'descrizione lunga: sfumatura e Leggi tutto');
+await click('#cs-more');ok(await E(()=>$('cs-desc').classList.contains('full')),'Leggi tutto mostra il testo intero');await E(()=>closeDlg(castdlg));
 await inv('schermata di lancio');
 // 15. emersi dalle sessioni simulate
 cur='Sessioni simulate';
