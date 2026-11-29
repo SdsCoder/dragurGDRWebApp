@@ -1764,7 +1764,7 @@ function actSrc(){const r=[];
 const CDG=[...STATN,"Difesa","Vigore","Spirito","Peso","Altro"];
 const cdGrp=t=>{const m=/^(lvl|mod):(.+)$/.exec(t);if(m)return m[2];if(t==="corpo"||t==="mente"||t==="mag"||t.startsWith("arm:"))return "Difesa";return {vig:"Vigore",spi:"Spirito",maxw:"Peso"}[t]||"Altro"};
 /* gruppi per icona: {n, tot, neg, pos, srcs:[{s,e}]} */
-/* ERS: un anziano non può aumentare Forza, Agilità e Tenacia: quei bonus restano in elenco ma non valgono */
+/* ERS: per un anziano i bonus fisici delle condizioni restano in elenco ma non valgono (gli oggetti invece sì, regola del master) */
 const effOff=(e,k)=>{const m=/^lvl:(.+)$/.exec(e.t);return k==="cond"&&!!m&&e.v>0&&physLock(m[1])};
 function cdStats(){const m=new Map();actSrc().forEach(s=>s.eff.forEach(e=>{const g=cdGrp(e.t);if(!m.has(g))m.set(g,{n:g,tot:0,neg:false,pos:false,srcs:[]});const x=m.get(g);x.srcs.push({s,e});if(effOff(e,s.k))return;x.tot+=e.v;x.net=x.net||{};x.net[e.t]=(x.net[e.t]||0)+e.v;if(e.v<0)x.neg=true;else x.pos=true}));
   m.forEach(x=>{x.cancel=x.neg&&x.pos&&Object.values(x.net).every(v=>v===0)});
@@ -1987,7 +1987,7 @@ ui.dtip=null;
 function drawDefTip(){const t=$("def-tip"),k=ui.dtip;document.querySelectorAll("[data-dtip]").forEach(b=>b.setAttribute("aria-expanded",b.dataset.dtip===k));t.hidden=!k;if(!k)return;t.dataset.k=k;
   const c=k==="corpo",st=c?"Tenacia":"Volontà",m=modOf(st),r=resOf(st),adj=(c?S.cfg.corpoAdj:S.cfg.menteAdj)||0,bo=bonusOf(k),tot=c?corpoE():menteE();
   t.innerHTML=`<b>${c?"Resistenza Fisica":"Resistenza Mentale"}</b>: metà della MOD di ${st} (${sign(m)}), arrotondata per eccesso = ${r}`+(adj?`, ${adj>0?"+":"−"}${Math.abs(adj)} dalla scheda del master`:"")+(bo?`, ${bo>0?"+":"−"}${Math.abs(bo)} da ${esc(srcTxt(k))}`:"")+(adj||bo?` → ${tot}`:"")+`. `+
-    (c?"Si toglie da ogni danno fisico, anche quando armatura e scudo vengono ignorati.":"Protegge da danni psichici, paura e illusioni.")+(physLock(st)?"":` Sale da sola se alzi la ${st}.`)}
+    (c?"Si toglie da ogni danno fisico, anche quando armatura e scudo vengono ignorati.":"Protegge da danni psichici, paura e illusioni.")+(physLock(st)?` In età avanzata la ${st} sale solo con gli oggetti, e il ${c?"Corpo":"valore"} la segue.`:` Sale da sola se alzi la ${st}.`)}
 $("sec-def").addEventListener("click",e=>{const b=e.target.closest("[data-dtip]");if(b){ui.dtip=ui.dtip===b.dataset.dtip?null:b.dataset.dtip;drawDefTip();return}if(ui.dtip&&!e.target.closest("#def-tip")){ui.dtip=null;drawDefTip()}});
 function renderDef(){const st=S.stone,on=st.v>0;drawDefTip();
   {const sh=armE("scudo");$("dm-sh-l").hidden=!(sh>0);$("dm-sh-t").textContent=`Parato con lo scudo (−${sh})`;if(!(sh>0))$("dm-sh").checked=false}
