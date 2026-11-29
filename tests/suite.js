@@ -275,6 +275,12 @@ await E(()=>act(()=>{S.versa=true}));await click('[data-cmd="scene"]');await cli
 ok(await E(()=>S.versa===false&&/Tratto «Tenacia delle Montagne» di nuovo disponibile/.test(S.log[0].t)),'tratto «1 per scena»: Fine scena lo ricarica');
 await load('Nefastor');await E(()=>act(()=>{S.versa=true}));await click('[data-cmd="scene"]');await click('#cmd-ok');
 ok(await E(()=>S.versa===true),'tratto «1 per sessione»: Fine scena non lo ricarica');
+await load('Morkalia');
+{const r=await E(()=>{const f=()=>[pipsOf('Volontà')-dtmOf('Volontà'),dtmOf('Volontà')];act(()=>{S.dtmv={Volontà:2}});const a=f();
+  act(()=>S.cond.push({id:'m1',name:'Maledizione',eff:[{n:'Volontà',v:-2}],note:''}));const b=f();
+  act(()=>{S.cond[0].eff[0].v=-4});const c=f();act(()=>{S.cond=[]});const d=f();return [a,b,c,d]});
+ ok(JSON.stringify(r)==='[[1,2],[1,1],[1,0],[1,2]]','DTM: il malus toglie prima gli slot spesi, poi tornano spesi [liberi,spesi] '+JSON.stringify(r));}
+ok(await E(()=>{act(()=>{S.dtmv={Volontà:2};S.cond=[{id:'m2',name:'Malus',eff:[{n:'Volontà',v:-2}],note:''}]});document.querySelector('#stats .pip[data-n="Volontà"][data-a="to"]').click();const sp=dtmOf('Volontà');act(()=>{S.cond=[]});return sp===2&&dtmOf('Volontà')===3}),'DTM: si spende lo slot libero durante il malus e alla fine risultano 3 spesi');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)

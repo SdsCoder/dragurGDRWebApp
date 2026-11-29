@@ -1445,7 +1445,12 @@ const lvlOf=n=>{const lk=physLock(n);let b=0;bonSrc("lvl:"+n).forEach(([,v,k])=>
 const modFor=l=>l<5?l-5:Math.floor((l-5)/2);  /* tabella ERS: 0→−5 … 4→−1, 5-6→0, 7-8→+1 … 15→+5 */
 const modOf=n=>modFor(lvlOf(n))+bonusOf("mod:"+n);
 const pipsOf=n=>Math.max(0,modOf(n));
-const dtmOf=n=>Math.min(S.dtmv[n]||0,pipsOf(n));
+/* DTM: S.dtmv conta gli slot spesi. Un malus toglie prima gli slot già spesi, poi quelli liberi;
+   finito il malus gli slot tornano come erano (spesi restano spesi, nessun recupero gratis) */
+const lvlPos=n=>{const lk=physLock(n);let b=0;bonSrc("lvl:"+n).forEach(([,v,k])=>{if(v>0&&(k==="item"||!lk))b+=v});return Math.max(0,Math.min(LVMAX,lvlBase(n)+b))};
+const pipsTop=n=>Math.max(0,modFor(lvlPos(n))+bonSrc("mod:"+n).reduce((a,x)=>a+Math.max(0,x[1]),0));
+const dtmSt=n=>Math.min(S.dtmv[n]||0,pipsTop(n));
+const dtmOf=n=>{const p=pipsOf(n),free=Math.max(0,Math.min(p,pipsTop(n)-dtmSt(n)));return p-free};
 /* ERS: armature e amuleti indossati, arma principale e scudo equipaggiati non contano come ingombro */
 const noW=i=>!!i.eq||(i.kind==="equip"&&!!i.worn);
 const weight=()=>S.items.reduce((a,i)=>a+(noW(i)?0:(i.w||0)*(i.qty||1)),0);
@@ -1604,7 +1609,7 @@ const CMD={
     cmdOpen("Fine scena","Finiscono gli effetti della scena: quelli fino a fine scena e quelli a round ancora attivi.",L.length?L:[{m:"Nessun effetto attivo da concludere."}],()=>act(()=>{const n=S.fx.map(x=>x.name);S.fx=[];const st=S.stone.v>0;S.stone={v:0,r:0};if(rt)S.versa=false;log(`Fine scena${n.length||st?`: terminati ${[...n.map(esc),...(st?["protezione magica"]:[])].join(", ")}`:""}${rt?`. Tratto «${esc(S.cfg.trait)}» di nuovo disponibile`:""}.`)}))},
   rest(){const v=Math.min(MAX.vig,S.vig+1),p=Math.min(MAX.spi,S.spi+1);
     cmdOpen("Riposo breve","Regolamento: +1 Vigore e +1 Spirito; i DTM non si recuperano.",[`Vigore ${S.vig} → ${v}`,`Spirito ${S.spi} → ${p}`],()=>$("rest").onclick())},
-  sleep(){const v=Math.min(MAX.vig,S.vig+gV()),p=Math.min(MAX.spi,S.spi+(S.spiOut?gSlow():gS())),sp=STATN.filter(n=>dtmOf(n)>0);
+  sleep(){const v=Math.min(MAX.vig,S.vig+gV()),p=Math.min(MAX.spi,S.spi+(S.spiOut?gSlow():gS())),sp=STATN.filter(n=>dtmSt(n)>0);
     cmdOpen("Dormi · riposo lungo","Regolamento: Vigore + MOD Tenacia, Spirito + MOD chiave; DTM con 1d4"+(isYoung()?"+1":"")+".",[`Vigore ${S.vig} → ${v}`,`Spirito ${S.spi} → ${p}${S.spiOut?" (recupero lento)":""}`,sp.length?`DTM spesi in ${sp.join(", ")}: dopo la conferma tiri il d4 e li assegni`:{m:"Nessun DTM speso da recuperare."}],()=>$("sleep").onclick())},
   session(){const tr=S.cfg.trait,L=[];if(tr)L.push(S.versa?`Tratto «${esc(tr)}»: di nuovo disponibile`:{m:`Tratto «${esc(tr)}»: già disponibile`});
     L.push({m:"Le capacità «1 volta per sessione» si ricaricano al tavolo: l'app non ne tiene il conto."});
@@ -1789,9 +1794,9 @@ function renderStats(){{const k=gKeys();$("rest-n").textContent=`Riposo e Dormi 
     return `<div class="st"><div class="st-n"><b>${n}</b><span class="note num">${mod>0?`MOD ${free}/${mod} · DTM ${d}`:`MOD ${sign(mod)}`}</span>${bt?`<span class="${neg?"mal":"bon"}">${esc(bt)}${cap?" (fermato a 18)":""}</span>`:""}${zero?`<span class="zero">A 0: va ripristinata entro 1d4 round, poi conseguenze permanenti</span>`:""}</div><div class="st-l"><span class="cap">LVL</span>${lv}</div><div class="st-p">${pips}</div></div>`}).join("");
 }
 $("stats").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;const n=b.dataset.n,a=b.dataset.a;
-  if(a==="to"&&dtmOf(n)<pipsOf(n))act(()=>{S.dtmv[n]=dtmOf(n)+1;log(`${n}: 1 punto MOD → DTM (MOD ${pipsOf(n)-S.dtmv[n]}/${pipsOf(n)}, DTM ${S.dtmv[n]})`)});
-  if(a==="back"&&dtmOf(n)>0)act(()=>{S.dtmv[n]=dtmOf(n)-1;log(`${n}: 1 punto DTM → MOD (MOD ${pipsOf(n)-S.dtmv[n]}/${pipsOf(n)}, DTM ${S.dtmv[n]})`)});
-  if(a==="lv+"||a==="lv-")act(()=>{const o=lvlBase(n),om=modOf(n);S.lvl[n]=o+(a==="lv+"?1:-1);S.dtmv[n]=dtmOf(n);log(`${n}: LVL base ${o} → ${lvlBase(n)} (MOD ${sign(om)} → ${sign(modOf(n))})`)});
+  if(a==="to"&&dtmOf(n)<pipsOf(n))act(()=>{S.dtmv[n]=dtmSt(n)+1;log(`${n}: 1 punto MOD → DTM (MOD ${pipsOf(n)-dtmOf(n)}/${pipsOf(n)}, DTM ${dtmOf(n)})`)});
+  if(a==="back"&&dtmOf(n)>0)act(()=>{S.dtmv[n]=dtmSt(n)-1;log(`${n}: 1 punto DTM → MOD (MOD ${pipsOf(n)-dtmOf(n)}/${pipsOf(n)}, DTM ${dtmOf(n)})`)});
+  if(a==="lv+"||a==="lv-")act(()=>{const o=lvlBase(n),om=modOf(n);const st=dtmSt(n);S.lvl[n]=o+(a==="lv+"?1:-1);S.dtmv[n]=Math.min(st,pipsTop(n));log(`${n}: LVL base ${o} → ${lvlBase(n)} (MOD ${sign(om)} → ${sign(modOf(n))})`)});
 };
 const upg=$("upg");ui.upgTab="stat";ui.lockOpen=null;ui.spSub="inc";
 function renderUpg(){const pe=S.pe;$("upg-pe").textContent=pe?pe:"";
@@ -1963,7 +1968,7 @@ $("condform").onsubmit=e=>{e.preventDefault();const name=$("cd-name").value.trim
     if(id){const c=S.cond.find(x=>x.id===id);Object.assign(c,{name,eff,note})}else S.cond.push({id:newId(),name,eff,note});
     const ch=STATN.filter(n=>before[n][0]!==lvlOf(n)).map(n=>`${n} ${before[n][0]} → ${lvlOf(n)} (MOD ${sign(before[n][1])} → ${sign(modOf(n))})`);
     log(`Condizione ${id?"aggiornata":"aggiunta"}: <b>${esc(name)}</b>. ${ch.length?esc(ch.join("; "))+".":"Nessun valore cambiato (limiti 0–18)."}`);
-    STATN.forEach(n=>{if(S.dtmv[n])S.dtmv[n]=dtmOf(n)})})};
+    })};
 function lvCost(n){const l=lvlBase(n),m=modFor;return m(l+1)>m(l)?200:100}
 
 $("pe-form").onsubmit=e=>{e.preventDefault();const raw=$("pe-n").value.trim().replace("+","").replace("−","-"),v=Number(raw);
@@ -1987,7 +1992,7 @@ function doSleep(asg,roll){const bv=S.vig,v=Math.min(MAX.vig-S.vig,gV());S.vig+=
     dt=`DTM: tiro ${roll.txt} = ${roll.n}${u.length?`, recuperati ${u.map(([n,x])=>`${n} +${x}`).join(", ")}`:", nessuno assegnato"}.`}
   log(`Dormito (riposo lungo): Vigore ${bv} → ${S.vig} (+${v}, MOD Tenacia). Spirito ${bs} → ${S.spi} (+${g}, ${why}${g<want?", fermato al massimo":""}). ${dt}`)}
 const zdlg=$("sleepdlg");let zz=null;
-$("sleep").onclick=()=>{const spent=STATN.filter(n=>dtmOf(n)>0);if(!spent.length){act(()=>doSleep(null));return}
+$("sleep").onclick=()=>{const spent=STATN.filter(n=>dtmSt(n)>0);if(!spent.length){act(()=>doSleep(null));return}
   const yg=isYoung();zz={spent,yg,die:null,asg:Object.fromEntries(spent.map(n=>[n,0]))};
   $("zz-sub").textContent=`Vigore +${Math.min(MAX.vig-S.vig,gV())}, Spirito +${Math.min(MAX.spi-S.spi,S.spiOut?gSlow():gS())}. Poi recuperi DTM: tira 1d4${yg?" +1 (giovane)":""} e tocca il risultato.`;
   $("zz-dice").innerHTML=[1,2,3,4].map(i=>`<button type="button" class="rdie" data-z="${i}" data-s="4" data-k="uti" aria-pressed="false" aria-label="${i}">${dface(4,i)}</button>`).join("");
@@ -1995,11 +2000,11 @@ $("sleep").onclick=()=>{const spent=STATN.filter(n=>dtmOf(n)>0);if(!spent.length
 function drawSleep(){if(!zz)return;const n=zz.die==null?0:zz.die+(zz.yg?1:0),used=Object.values(zz.asg).reduce((a,b)=>a+b,0),left=n-used;
   $("zz-dice").querySelectorAll("[data-z]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.z===zz.die));
   $("zz-as").hidden=zz.die==null;$("zz-left").textContent=zz.die==null?"":left>0?`Da assegnare: ${left} ${left===1?"punto":"punti"}`:"Tutti i punti assegnati";
-  $("zz-list").innerHTML=zz.spent.map(s=>{const sp=dtmOf(s),x=zz.asg[s];return `<div class="zz-r"><span><b>${s}</b><small>DTM spesi ${sp}</small></span><div class="stepper" role="group" aria-label="${s}"><button type="button" data-zm="${s}" ${x<=0?"disabled":""} aria-label="${s} meno uno">−</button><output>${x}</output><button type="button" data-zp="${s}" ${x>=sp||left<=0?"disabled":""} aria-label="${s} più uno">+</button></div></div>`}).join("");
+  $("zz-list").innerHTML=zz.spent.map(s=>{const sp=dtmSt(s),x=zz.asg[s];return `<div class="zz-r"><span><b>${s}</b><small>DTM spesi ${sp}</small></span><div class="stepper" role="group" aria-label="${s}"><button type="button" data-zm="${s}" ${x<=0?"disabled":""} aria-label="${s} meno uno">−</button><output>${x}</output><button type="button" data-zp="${s}" ${x>=sp||left<=0?"disabled":""} aria-label="${s} più uno">+</button></div></div>`}).join("");
   $("zz-ok").disabled=zz.die==null}
 $("zz-dice").onclick=e=>{const b=e.target.closest("[data-z]");if(!b||!zz)return;zz.die=+b.dataset.z;zz.spent.forEach(n=>zz.asg[n]=0);
   /* proposta iniziale: i punti vanno in ordine alle caratteristiche con più DTM spesi */
-  let left=zz.die+(zz.yg?1:0);[...zz.spent].sort((a,c)=>dtmOf(c)-dtmOf(a)).forEach(n=>{const x=Math.min(left,dtmOf(n));zz.asg[n]=x;left-=x});
+  let left=zz.die+(zz.yg?1:0);[...zz.spent].sort((a,c)=>dtmSt(c)-dtmSt(a)).forEach(n=>{const x=Math.min(left,dtmSt(n));zz.asg[n]=x;left-=x});
   b.classList.remove("roll");void b.offsetWidth;b.classList.add("roll");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}drawSleep()};
 $("zz-list").onclick=e=>{const m=e.target.closest("[data-zm]"),pl=e.target.closest("[data-zp]");if(!zz)return;if(m)zz.asg[m.dataset.zm]--;if(pl)zz.asg[pl.dataset.zp]++;drawSleep()};
 $("zz-ok").onclick=()=>{if(!zz||zz.die==null)return;const z=zz;zz=null;act(()=>doSleep(z.asg,{txt:`1d4${z.yg?"+1":""} (${z.die}${z.yg?"+1":""})`,n:z.die+(z.yg?1:0)}));closeDlg(zdlg)};
@@ -2570,7 +2575,7 @@ $("cfgform").onsubmit=e=>{e.preventDefault();if(!draft)return;const c=draft,v=id
   c.armor=emptyArmor();document.querySelectorAll("#cf-armor [data-ar]").forEach(i=>{c.armor[i.dataset.ar]=Math.max(0,num(i.value,0))});
   const lv={};document.querySelectorAll("#cf-stats [data-st]").forEach(i=>{lv[i.dataset.st]=Math.max(1,num(i.value,5))});
   const first=!S.cfg.name;
-  act(()=>{S.cfg=c;S.lvl=lv;Object.keys(S.dtmv).forEach(n=>{S.dtmv[n]=dtmOf(n)});
+  act(()=>{S.cfg=c;S.lvl=lv;Object.keys(S.dtmv).forEach(n=>{S.dtmv[n]=dtmSt(n)});
     S.vig=first?mv:Math.min(S.vig,mv);S.spi=first?ms:Math.min(S.spi,ms);if(!c.trait)S.versa=false;
     log(first?`Personaggio creato: <b>${esc(name)}</b>.`:`Configurazione di <b>${esc(name)}</b> aggiornata.`)});
   draft=null;closeDlg(cfdlg);};
