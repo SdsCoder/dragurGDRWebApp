@@ -187,6 +187,16 @@ details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
 .cs-note summary{color:var(--muted);cursor:pointer}#cs-note-t{font-size:14px;margin-top:6px}
 .cs-eff p,.cs-desc p,#cs-note-t p,#upg-list .rt p{margin:0 0 6px}.cs-eff p:last-child,.cs-desc p:last-child,#cs-note-t p:last-child{margin-bottom:0}
 ul.bl{margin:2px 0 8px;padding-left:1.15em;list-style:none}ul.bl li{position:relative;margin:3px 0}ul.bl li::before{content:"";position:absolute;left:-.95em;top:.6em;width:.36em;height:.36em;border-radius:1px;background:var(--bronze);transform:rotate(45deg)}ul.bl:last-child{margin-bottom:0}
+#bookdlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;display:none;flex-direction:column;background:var(--paper)}#bookdlg[open]{display:flex}
+#lb-n{margin-left:auto;color:var(--muted);font:14px var(--f-num)}
+.bk-idx{display:grid;gap:8px}.bk-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;min-height:56px;border:1px solid var(--line);background:var(--sheet);color:var(--ink)}
+.bk-row .no{font:600 15px var(--f-num);color:var(--bronze);min-width:2ch}.bk-row .tt{flex:1;min-width:0}.bk-row .tt b{display:block;font-weight:600;overflow-wrap:anywhere}.bk-row .tt small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-row img{width:44px;height:44px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.bk-pg h3{font:24px/1.15 var(--f-display);margin:0 0 8px;overflow-wrap:anywhere}.bk-pg .tx{font-size:17px;line-height:1.5;overflow-wrap:anywhere}.bk-pg .tx p{margin:0 0 10px}
+.bk-im{display:block;width:100%;padding:0;border:1px solid var(--line);background:#fff;margin:0 0 12px}.bk-im img{display:block;width:100%;max-height:60vh;object-fit:contain}
+#lb-ft{display:flex;gap:8px;flex-wrap:wrap}#lb-ft button{flex:1;min-width:0}#lb-ft .arm{background:var(--danger);border-color:var(--danger);color:#fff}
+.bk-ed{display:grid;gap:10px}.bk-ed label{display:grid;gap:4px}#lb-ft #lb-prev,#lb-ft #lb-next{font-size:28px;line-height:1;flex:0 0 60px}.bk-ed textarea{min-height:40vh;font-size:16px;line-height:1.45}.bk-ed .ph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bk-ed .ph img{width:72px;height:72px;object-fit:cover;border:1px solid var(--line)}
+.bk-empty{color:var(--muted);text-align:center;padding:24px 8px}
 .cs-ft{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--paper)}.cs-ft .cast{width:100%}
 .cast.arm{background:var(--danger)!important;border-color:var(--danger)!important;color:#fff!important}
 .sp .chev::before,.sp .sp-h[aria-expanded="true"] .chev::before{transform:rotate(-45deg)}
@@ -1168,6 +1178,12 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
   <div class="dlg-ft"><button id="cr-cancel">Annulla</button><button class="pri" id="cr-ok">Salva</button></div>
 </dialog>
 
+<dialog id="bookdlg" aria-labelledby="lb-t">
+  <div class="cs-top"><button type="button" class="cs-x" id="lb-x" aria-label="Indietro">←</button><span class="cs-tt" id="lb-t">Libro</span><span class="lb-n num" id="lb-n"></span></div>
+  <div class="cs-body bk-body" id="lb-body"></div>
+  <div class="cs-ft bk-ft" id="lb-ft"></div>
+  <input type="file" id="lb-file" accept="image/*" hidden>
+</dialog>
 <dialog id="viewdlg" aria-labelledby="vw-name">
   <div class="dlg-h"><h3 id="vw-name"></h3><button id="vw-x">Chiudi</button></div>
   <img id="vw-img" alt="">
@@ -1323,10 +1339,11 @@ function normItem(i){
   if(i.cons==null)i.cons=/^razion/i.test(i.name||"");i.eq=!!i.eq;if(i.dmg==null)i.dmg="";if(i.note==null)i.note="";
   if(!["norm","equip","pot"].includes(i.kind))i.kind="norm";i.worn=i.kind==="equip"&&!!i.worn;
   i.bon=Array.isArray(i.bon)?i.bon.filter(b=>b&&b.t&&Number.isInteger(+b.v)&&+b.v).map(b=>({t:b.t,v:+b.v})):[];
+  if(Array.isArray(i.pages))i.pages=i.pages.filter(g=>g&&typeof g==="object").map(g=>({id:g.id||newId(),title:String(g.title||""),text:String(g.text||""),img:!!g.img}));else delete i.pages;
   i.dur=Number.isInteger(+i.dur)&&+i.dur>0&&i.dur!==""&&i.dur!==null?+i.dur:null;i.qty=Number.isInteger(+i.qty)&&+i.qty>0?+i.qty:1;return i}
 /* oggetti identici (non equipaggiamento) diventano una riga sola con la quantità */
-function mergeItems(){const seen=new Map(),out=[];S.items.forEach(i=>{const k=JSON.stringify([i.name.trim().toLowerCase(),i.w,i.kind,i.cons,i.eq,i.dmg,i.note,i.bon,i.dur]);const o=i.kind!=="equip"&&seen.get(k);
-  if(o)o.qty+=i.qty;else{if(i.kind!=="equip")seen.set(k,i);out.push(i)}});S.items=out}
+function mergeItems(){const seen=new Map(),out=[];S.items.forEach(i=>{const k=JSON.stringify([i.name.trim().toLowerCase(),i.w,i.kind,i.cons,i.eq,i.dmg,i.note,i.bon,i.dur]);const o=i.kind!=="equip"&&!(i.pages&&i.pages.length)&&seen.get(k);
+  if(o)o.qty+=i.qty;else{if(i.kind!=="equip"&&!(i.pages&&i.pages.length))seen.set(k,i);out.push(i)}});S.items=out}
 const ARMK=[["testa","Testa"],["torso","Torso"],["bd","Braccio destro"],["bs","Braccio sinistro"],["gd","Gamba destra"],["gs","Gamba sinistra"],["scudo","Scudo"]];
 const BON_T=[...STATN.map(n=>["lvl:"+n,"LVL "+n]),...STATN.map(n=>["mod:"+n,"MOD "+n]),["vig","Vigore massimo"],["spi","Spirito massimo"],["hv","Cura Vigore (subito)"],["hs","Ricarica Spirito (subito)"],["corpo","Corpo"],["mente","Mente"],...ARMK.map(([k,n])=>["arm:"+k,"Armatura "+n.toLowerCase()]),["maxw","Peso massimo"]];
 const bonLab=t=>(BON_T.find(x=>x[0]===t)||[0,t])[1];
@@ -2243,6 +2260,7 @@ function drawIa(){const it=iaIt();if(!it){iaId=null;if(iadlg.open)closeDlg(iadlg
   const a=[];if(it.kind==="pot"||it.cons)a.push(`<button type="button" class="pri" id="ia-use">Usa${q>1?" (ne restano "+(q-1)+")":""}</button>`);
   if(it.kind==="equip")a.push(`<button type="button" class="pri" id="ia-wear">${it.worn?"Togli":"Indossa"}</button>`);
   else a.push(`<button type="button" id="ia-eq">${it.eq?"Riponi nello zaino":"Metti addosso (pronto all'uso)"}</button>`);
+  if(isBook(it)){const n=(it.pages||[]).length;a.unshift(`<button type="button" class="pri" id="ia-book">${n?`Consulta · ${n} ${n===1?"pagina":"pagine"}`:"Aggiungi pagine"}</button>`)}
   a.push(`<button type="button" id="ia-edit">Modifica</button>`);$("ia-acts").innerHTML=a.join("")}
 $("ia-x").onclick=()=>closeDlg(iadlg);
 /* l'evento close arriva in ritardo: se nel frattempo la scheda è stata riaperta su un altro oggetto, non va azzerata */
@@ -2255,6 +2273,7 @@ $("ia-del").onclick=()=>{const b=$("ia-del");
   act(()=>{S.items=S.items.filter(i=>i.id!==it.id);log(`Rimosso: ${esc(it.name)}${it.qty>1?` ×${it.qty}`:""}${it.w!=null?` (peso ${fmt(it.w*(it.qty||1))})`:""}. Peso ${fmt(weight())} / ${maxWE()}.`)})};
 $("ia-acts").onclick=e=>{const it=iaIt();if(!it)return;const b=e.target.closest("button");if(!b)return;
   if(b.id==="ia-edit"){closeDlg(iadlg);openItem(it.id);return}
+  if(b.id==="ia-book"){closeDlg(iadlg);openBook(it.id);return}
   if(b.id==="ia-eq")return act(()=>{it.eq=!it.eq;log(`${esc(it.name)}: ${it.eq?"addosso, pronto all'uso (non conta nel peso)":"riposto nello zaino"}. Peso ${fmt(weight())} / ${maxWE()}.`)});
   if(b.id==="ia-wear")return act(()=>{it.worn=!it.worn;log(`${it.worn?"Indossato":"Tolto"}: ${esc(it.name)}${it.bon.length?` (${it.worn?"attivi":"annullati"}: ${esc(it.bon.map(bonTxt).join(", "))})`:""}.`)});
   if(b.id==="ia-use")act(()=>{const left=(it.qty||1)-1;if(left>0)it.qty=left;else S.items=S.items.filter(i=>i.id!==it.id);const ex=[];
@@ -2372,7 +2391,65 @@ function imgURL(id){if(urls[id])return Promise.resolve(urls[id]);return IDB.get(
 function dropURL(id){if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}}
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 function dataURLToBlob(d){const i=d.indexOf(",");const mime=(d.slice(0,i).match(/data:([^;]+)/)||[])[1]||"image/jpeg";const bin=atob(d.slice(i+1));const u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);return new Blob([u],{type:mime})}
-IDB.keys().then(ks=>{const keep=new Set(S.people.filter(p=>p.hasImg).map(p=>p.id));ks.forEach(k=>{if(!keep.has(k))IDB.del(k).catch(()=>{})})}).catch(()=>{});
+IDB.keys().then(ks=>{const keep=new Set([...S.people.filter(p=>p.hasImg).map(p=>p.id),...pageImgs()]);ks.forEach(k=>{if(!keep.has(k))IDB.del(k).catch(()=>{})})}).catch(()=>{});
+
+/* ---------- Libri e tomi: pagine da aggiungere e consultare (regola: il nome contiene Tomo o Libro) ---------- */
+const isBook=it=>!!it&&/\b(tom[oi]|libr[oi])\b/i.test(it.name||"");
+const pageImgs=()=>S.items.flatMap(i=>(i.pages||[]).filter(g=>g.img).map(g=>"pg-"+g.id));
+const bdlg=$("bookdlg");let bk=null;/* {id, view:"idx"|"pg"|"ed", i, draft} */
+const bkIt=()=>bk&&S.items.find(i=>i.id===bk.id);
+function openBook(id){bk={id,view:"idx",i:0,draft:null};drawBook();openDlg(bdlg)}
+/* foto grandi ridotte a 1600 px: la pagina resta leggibile e lo spazio del telefono non si riempie */
+function shrinkImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("img")),"image/jpeg",.85)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
+function bkImg(sel,key){imgURL(key).then(u=>{const im=bdlg.querySelector(sel);if(u&&im)im.src=u}).catch(()=>{})}
+function drawBook(){const it=bkIt();if(!it){if(bdlg.open)closeDlg(bdlg);return}const P=it.pages||[],B=$("lb-body"),F=$("lb-ft");
+  $("lb-t").textContent=it.name;
+  if(bk.view==="idx"){$("lb-n").textContent=P.length?`${P.length} ${P.length===1?"pagina":"pagine"}`:"";
+    B.innerHTML=P.length?`<div class="bk-idx">${P.map((g,k)=>`<button type="button" class="bk-row" data-pg="${k}"><span class="no">${k+1}</span>${g.img?`<img alt="" data-im="${g.id}">`:""}<span class="tt"><b>${esc(g.title||"Pagina "+(k+1))}</b>${g.text?`<small>${esc(g.text.replace(/\s+/g," ").slice(0,80))}</small>`:""}</span></button>`).join("")}</div>`
+      :`<p class="bk-empty">Nessuna pagina ancora. Aggiungi quello che il personaggio legge o scopre: testo, foto della pagina, o entrambi.</p>`;
+    P.forEach(g=>{if(g.img)bkImg(`[data-im="${g.id}"]`,"pg-"+g.id)});
+    F.innerHTML=`<button type="button" class="pri" id="lb-add">+ Aggiungi pagina</button>`;return}
+  if(bk.view==="pg"){const g=P[bk.i];if(!g){bk.view="idx";return drawBook()}$("lb-n").textContent=`${bk.i+1} / ${P.length}`;
+    B.innerHTML=`<article class="bk-pg">${g.title?`<h3>${esc(g.title)}</h3>`:""}${g.img?`<button type="button" class="bk-im" id="lb-zoom" aria-label="Ingrandisci l'immagine"><img alt="${esc(g.title||"Pagina")}" id="lb-pimg"></button>`:""}<div class="tx">${rich(g.text)}</div></article>`;
+    if(g.img)bkImg("#lb-pimg","pg-"+g.id);B.scrollTop=0;
+    F.innerHTML=`<button type="button" id="lb-prev" ${bk.i<=0?"disabled":""} aria-label="Pagina precedente">‹</button><button type="button" id="lb-edit">Modifica</button><button type="button" id="lb-del">Elimina</button><button type="button" id="lb-next" ${bk.i>=P.length-1?"disabled":""} aria-label="Pagina successiva">›</button>`;return}
+  /* modifica: si salva solo con Salva; uscire prima non cambia nulla */
+  const d=bk.draft;$("lb-n").textContent=d.isNew?"Nuova pagina":"Modifica";
+  B.innerHTML=`<div class="bk-ed"><label>Titolo <small class="note">(facoltativo)</small><input id="lb-ti" autocomplete="off" maxlength="80" value="${esc(d.title)}" placeholder="Es. Runa di Myrkhall"></label>
+    <label>Testo<textarea id="lb-tx" placeholder="Cosa dice la pagina…">${esc(d.text)}</textarea></label>
+    <div class="ph">${d.blob||d.img?`<img alt="" id="lb-thumb">`:""}<button type="button" id="lb-ph">${d.blob||d.img?"Cambia foto":"+ Foto della pagina"}</button>${d.blob||d.img?`<button type="button" id="lb-phx">Togli foto</button>`:""}</div><p class="err" id="lb-err"></p></div>`;
+  if(d.blob){const im=$("lb-thumb");im.src=URL.createObjectURL(d.blob)}else if(d.img)bkImg("#lb-thumb","pg-"+d.id);
+  F.innerHTML=`<button type="button" id="lb-cancel">Annulla</button><button type="button" class="pri" id="lb-save">Salva pagina</button>`}
+let bkArm=null;
+$("lb-x").onclick=()=>{if(!bk)return closeDlg(bdlg);if(bk.view==="idx")return closeDlg(bdlg);bk.view=bk.view==="ed"&&!bk.draft.isNew?"pg":"idx";bk.draft=null;drawBook()};
+bdlg.addEventListener("close",()=>{if(!bdlg.open){bk=null;clearTimeout(bkArm);bkArm=null}});
+$("lb-file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!bk||!bk.draft)return;
+  if(!/^image\//.test(f.type)){$("lb-err").textContent="Il file scelto non è un'immagine.";return}
+  try{bk.draft.blob=await shrinkImg(f);bk.draft.drop=false}catch(_){$("lb-err").textContent="Non riesco a leggere questa immagine.";return}
+  const t=$("lb-ti").value,x=$("lb-tx").value;bk.draft.title=t;bk.draft.text=x;drawBook()};
+$("lb-body").onclick=e=>{if(!bk)return;const r=e.target.closest("[data-pg]");if(r){bk.view="pg";bk.i=+r.dataset.pg;return drawBook()}
+  if(e.target.closest("#lb-zoom")){const it=bkIt(),g=it&&it.pages[bk.i];if(g)openViewer("pg-"+g.id,g.title||`${it.name} · pagina ${bk.i+1}`);return}
+  if(e.target.closest("#lb-ph")){bk.draft.title=$("lb-ti").value;bk.draft.text=$("lb-tx").value;$("lb-file").click();return}
+  if(e.target.closest("#lb-phx")){bk.draft.title=$("lb-ti").value;bk.draft.text=$("lb-tx").value;bk.draft.blob=null;bk.draft.img=false;bk.draft.drop=true;drawBook()}};
+$("lb-ft").onclick=async e=>{if(!bk)return;const b=e.target.closest("button");if(!b)return;const it=bkIt();if(!it)return;
+  if(b.id==="lb-add"){bk.draft={isNew:true,id:newId(),title:"",text:"",img:false,blob:null};bk.view="ed";drawBook();$("lb-ti").focus();return}
+  if(b.id==="lb-prev"||b.id==="lb-next"){bk.i+=b.id==="lb-next"?1:-1;return drawBook()}
+  if(b.id==="lb-edit"){const g=it.pages[bk.i];bk.draft={isNew:false,id:g.id,title:g.title,text:g.text,img:g.img,blob:null};bk.view="ed";return drawBook()}
+  if(b.id==="lb-del"){if(!bkArm){b.classList.add("arm");b.textContent="Tocca di nuovo";bkArm=setTimeout(()=>{bkArm=null;if(b.isConnected){b.classList.remove("arm");b.textContent="Elimina"}},3000);return}
+    clearTimeout(bkArm);bkArm=null;const g=it.pages[bk.i];act(()=>{const t=S.items.find(i=>i.id===it.id);t.pages=t.pages.filter(x=>x.id!==g.id);log(`${esc(it.name)}: pagina «${esc(g.title||"senza titolo")}» eliminata.`)});
+    bk.i=Math.min(bk.i,(bkIt().pages||[]).length-1);bk.view=bk.i<0?"idx":"pg";if(bk.i<0)bk.i=0;return drawBook()}
+  if(b.id==="lb-cancel"){bk.view=bk.draft.isNew?"idx":"pg";bk.draft=null;return drawBook()}
+  if(b.id==="lb-save"){const d=bk.draft,title=$("lb-ti").value.trim(),text=$("lb-tx").value.replace(/\s+$/,"");
+    if(!title&&!text&&!d.blob&&!d.img){$("lb-err").textContent="Scrivi qualcosa o aggiungi una foto.";return}
+    let img=d.img&&!d.drop;if(d.blob){try{await IDB.put("pg-"+d.id,d.blob);dropURL("pg-"+d.id);img=true}catch(_){$("lb-err").textContent="Spazio pieno: la foto non si è salvata.";return}}
+    act(()=>{const t=S.items.find(i=>i.id===it.id);if(!t)return;t.pages=t.pages||[];const pg={id:d.id,title,text,img};
+      if(d.isNew){t.pages.push(pg);bk.i=t.pages.length-1}else{const k=t.pages.findIndex(x=>x.id===d.id);if(k>=0)t.pages[k]=pg}
+      log(`${esc(t.name)}: pagina «${esc(title||"senza titolo")}» ${d.isNew?"aggiunta":"modificata"}${img?" (con foto)":""}.`)});
+    bk.view="pg";bk.draft=null;return drawBook()}};
+/* sfogliare col dito nella lettura */
+{let sx=null,sy=0;const bd=$("lb-body");bd.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ bd.addEventListener("touchend",e=>{if(sx==null||!bk||bk.view!=="pg")return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)<70||Math.abs(dy)>45)return;
+  const n=(bkIt().pages||[]).length,j=bk.i+(dx<0?1:-1);if(j>=0&&j<n){bk.i=j;drawBook()}},{passive:true})}
 
 /* ---------- Personaggi ---------- */
 const initials=n=>(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
@@ -2524,7 +2601,7 @@ $("cr-ok").onclick=()=>{if(!cr||!cr.sel)return;const im=$("cr-img"),k=im.natural
   const c=cr,type=c.blob.type==="image/png"?"image/png":"image/jpeg";
   cv.toBlob(b=>{endCrop();if(b)c.onDone(b)},type,.92)};
 const vdlg=$("viewdlg");
-function openViewer(id){const p=S.people.find(x=>x.id===id);if(!p)return;$("vw-name").textContent=p.name;$("vw-img").removeAttribute("src");$("vw-img").alt=p.name;
+function openViewer(id,name){const p=S.people.find(x=>x.id===id);if(!p&&!name)return;name=name||p.name;$("vw-name").textContent=name;$("vw-img").removeAttribute("src");$("vw-img").alt=name;
   imgURL(id).then(u=>{if(u)$("vw-img").src=u}).catch(()=>{});openDlg(vdlg)}
 $("vw-x").onclick=()=>closeDlg(vdlg);
 vdlg.addEventListener("click",e=>{if(e.target===vdlg)closeDlg(vdlg)});
@@ -2532,7 +2609,7 @@ vdlg.addEventListener("click",e=>{if(e.target===vdlg)closeDlg(vdlg)});
 /* ---------- Backup ---------- */
 const IN_ARTIFACT=/claude/i.test(location.hostname);
 async function buildBackup(withImg){const out={app:"dragur",v:2,date:new Date().toISOString(),data:S};
-  if(withImg){out.images={};for(const p of S.people)if(p.hasImg){try{const b=await IDB.get(p.id);if(b)out.images[p.id]=await blobToDataURL(b)}catch(e){}}}
+  if(withImg){out.images={};for(const k of [...S.people.filter(p=>p.hasImg).map(p=>p.id),...pageImgs()]){try{const b=await IDB.get(k);if(b)out.images[k]=await blobToDataURL(b)}catch(e){}}}
   return JSON.stringify(out)}
 async function doExport(withImg){const msg=$("bk-msg");msg.textContent="Preparo il backup…";
   const t=await buildBackup(withImg),kb=Math.max(1,Math.round(t.length/1024));
@@ -2560,7 +2637,7 @@ $("bk-imp").onclick=async()=>{let raw=null;try{raw=JSON.parse($("bk-in").value)}
   act(()=>{S=Object.assign(fresh(),upgradeLegacy(d));normS();const ids=new Set(S.people.map(p=>p.id));
     local.forEach(p=>{if(!ids.has(p.id))S.people.push(p)});
     log(`Backup importato${saved?`, con ${saved} immagini`:""}.`)});
-  IDB.keys().then(ks=>{const k=new Set(ks);S.people.forEach(p=>{p.hasImg=k.has(p.id)});save();renderPeople()}).catch(()=>{});
+  IDB.keys().then(ks=>{const k=new Set(ks);S.people.forEach(p=>{p.hasImg=k.has(p.id)});S.items.forEach(i=>(i.pages||[]).forEach(g=>{g.img=k.has("pg-"+g.id)}));save();renderPeople()}).catch(()=>{});
   hist.length=0;fut.length=0;updUndo();fillInputs();$("bk-in").value="";$("bk-out").hidden=true;$("bk-msg").textContent="Backup importato.";};
 
 /* ---------- Intestazione ---------- */

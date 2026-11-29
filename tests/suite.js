@@ -300,6 +300,24 @@ await E(()=>act(()=>{S.spi=MAX.spi;S.cfg.spells.push(normSp({id:'am',cat:'inc',n
  for(let i=0;i<3;i++){await click('[data-cmd="turn"]');await click('#cmd-ok');}
  ok(await E(()=>menteE())===m0&&await E(()=>!S.fx.length),'dopo 3 Fine turno: Armatura Mentale finita, Mente torna '+m0);}
 ok(await E(()=>{const im=document.createElement('img');document.body.appendChild(im);const ev=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});im.dispatchEvent(ev);im.remove();const ta=document.createElement('textarea');document.body.appendChild(ta);const ev2=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});ta.dispatchEvent(ev2);ta.remove();return ev.defaultPrevented&&!ev2.defaultPrevented}),'tenere premuto un\'immagine non apre il menu del browser (nei campi di testo sì)');
+cur='Libri e tomi';await load('Nefastor');
+await E(()=>act(()=>S.items.push(normItem({id:'tm',name:'Tomo di Myrkhall',w:1}),normItem({id:'nb',name:'Torcia nuova',w:0.5}))));
+await click('[data-id="nb"]');ok(await E(()=>!$('ia-book')),'oggetto normale: niente pagine');await E(()=>closeDlg(iadlg));
+await click('[data-id="tm"]');ok(await E(()=>$('ia-book')&&/Aggiungi pagine/.test($('ia-book').textContent)),'«Tomo» nel nome: compare Aggiungi pagine');
+await click('#ia-book');ok(await E(()=>$('bookdlg').open&&!$('itemact').open&&!!document.querySelector('.bk-empty')),'libro vuoto aperto');
+await click('#lb-add');await p.fill('#lb-ti','Runa di Myrkhall');await p.fill('#lb-tx','La runa appare incisa sul frammento.\n• Sussurro dei morti\n• Brivido nella carne');
+await click('#lb-x');ok(await E(()=>!(S.items.find(i=>i.id==='tm').pages||[]).length),'uscire dalla modifica senza Salva non aggiunge nulla');
+await click('#lb-add');await p.fill('#lb-ti','Runa di Myrkhall');await p.fill('#lb-tx','La runa appare incisa.\n• Sussurro dei morti');await click('#lb-save');
+ok(await E(()=>{const g=S.items.find(i=>i.id==='tm').pages;return g.length===1&&g[0].title==='Runa di Myrkhall'&&document.querySelector('.bk-pg ul.bl li')&&$('lb-n').textContent==='1 / 1'}),'pagina salvata e mostrata in lettura, con elenco');
+await click('#lb-x');await click('#lb-add');await p.fill('#lb-tx','Seconda pagina');await click('#lb-save');
+await click('#lb-prev');ok(await E(()=>$('lb-n').textContent==='1 / 2'),'sfoglia alla pagina precedente');
+await click('#lb-del');ok(await E(()=>S.items.find(i=>i.id==='tm').pages.length===2),'Elimina: primo tocco non elimina');await click('#lb-del');
+ok(await E(()=>S.items.find(i=>i.id==='tm').pages.length===1&&S.items.find(i=>i.id==='tm').pages[0].text==='Seconda pagina'),'Elimina: secondo tocco elimina');
+await E(()=>closeDlg($('bookdlg')));await E(()=>act(()=>S.items.push(normItem({id:'tm2',name:'Tomo di Myrkhall',w:1}))));await E(()=>act(()=>mergeItems()));
+ok(await E(()=>S.items.filter(i=>/Myrkhall/.test(i.name)).length===2),'un libro con pagine non si fonde con una copia vuota');
+ok(await E(()=>isBook({name:'Libro delle ombre'})&&isBook({name:'antico TOMO'})&&!isBook({name:'Libretto'})&&!isBook({name:'Tomba'})),'riconosce Tomo/Libro nel nome');
+await p.reload();await p.waitForTimeout(400);ok(await E(()=>S.items.find(i=>i.id==='tm').pages.length===1),'pagine conservate dopo la ricarica');
+await inv('libri');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
