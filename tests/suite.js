@@ -291,6 +291,14 @@ ok(await E(()=>{const all=[...SPELLCAT,...CATALOG,...spellsOf()].map(x=>JSON.str
 ok(await E(()=>{const r=rich('Intro:\n• uno\n• due\nFine');return /<ul class="bl"><li>uno<\/li><li>due<\/li><\/ul>/.test(r)&&/<b>Intro:<\/b>/.test(r)}),'testi: elenchi puntati e etichette in grassetto');
 ok(await E(()=>{const s0={id:'q',cat:'inc',name:'X',tipo:'a/b',note:'Nota: ➔ prova',desc:'Testo:',levels:[{ps:1,text:'Malus -2 per 1 Round, 6 metri'}]};normSp(s0);return s0.note==='• prova'&&s0.desc==='Testo.'&&s0.levels[0].text==='Malus −2 per 1 round, 6 m'&&s0.tipo==='a / b'}),'testi: normalizzazione di note, meno, unità, round');
 ok(await E(()=>{const pe0=S.pe;$('pe-n').value='50000';$('pe-n').dispatchEvent(new Event('input'));const cut=$('pe-n').value==='10000';$('pe-n').value='10001';$('pe-form').requestSubmit();const no=S.pe===pe0;$('pe-n').value='10000';$('pe-form').requestSubmit();return cut&&no&&S.pe===pe0+10000}),'PE: massimo 10.000 per volta');
+await load('Nefastor');
+await E(()=>act(()=>{S.spi=MAX.spi;S.cfg.spells.push(normSp({id:'am',cat:'inc',name:'Armatura Mentale',tipo:'Incantesimo Difensivo — Protezione personale',gittata:'Personale',bersagli:'Sé stesso',durata:'',attivazione:'',frequenza:'',exp:'150',desc:'Un velo psichico.',note:'',self:true,locked:false,levels:[{ps:1,label:'',text:'+1 Resistenza Mentale per 1d6 round'},{ps:2,label:'',text:'+2 Resistenza Mentale per 1d4 round'}]}))}));
+{const m0=await E(()=>menteE());await E(()=>{openCast('am');document.querySelector('#cs-ps [data-o="1"]').click()});await click('#cast');
+ ok(await E(()=>$('stonedlg').open&&!!document.querySelector('#stone-c [data-s="4"]')&&S.spi===MAX.spi),'Armatura Mentale: su di sé, chiede subito il d4, nulla speso');
+ await click('#stone-c [data-r="3"]');await p.waitForTimeout(1100);
+ const a=await E(()=>({m:menteE(),fx:S.fx.map(f=>[f.name,f.r]),spi:MAX.spi-S.spi,cast:castdlg.open}));ok(a.m===m0+2&&JSON.stringify(a.fx)==='[["Armatura Mentale",3]]'&&a.spi===2&&!a.cast,'Armatura Mentale 2 PS, d4=3: Mente +2 per 3 round '+JSON.stringify(a));
+ for(let i=0;i<3;i++){await click('[data-cmd="turn"]');await click('#cmd-ok');}
+ ok(await E(()=>menteE())===m0&&await E(()=>!S.fx.length),'dopo 3 Fine turno: Armatura Mentale finita, Mente torna '+m0);}
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)

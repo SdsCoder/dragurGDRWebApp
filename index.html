@@ -1600,11 +1600,12 @@ $("cast").onclick=()=>{
   const doCast=()=>{const b=S.spi;S.spi-=tot;
     const parts=[];if(tg)parts.push(`+${tg} ${tg>1?"bersagli":"bersaglio"}`);if(du)parts.push(`+${du} round`);if(ra)parts.push(`+${ra*2} m gittata`);if(ar)parts.push(`+${ar*2} m area`);
     log(`<b>${esc(sp.name)}</b>${lvl.label?` (${esc(lvl.label)})`:""} a ${p} PS${sp.self?", su di sé":""}${extra?` + Potenziamento Estensivo (${parts.join(", ")}) = ${tot} PS`:""}. Spirito ${b} → ${S.spi}.${lvl.text?` Effetto: ${esc(lvl.text)}`:""}`)};
-  const stone=/pelle di pietra/i.test(sp.name)&&{1:8,2:6,3:4}[p],m=!stone&&DICE.exec(noEx(lvl.text));
+  const mm=!/pelle di pietra/i.test(sp.name)&&/\+(\d+) Resistenza Mentale per 1d(\d+) round/i.exec(lvl.text||""),stone=(/pelle di pietra/i.test(sp.name)&&{1:8,2:6,3:4}[p])||!!mm,m=!stone&&DICE.exec(noEx(lvl.text));
   /* la conferma sta sull'ultimo pulsante utile: con dadi è Fatto, con Pelle di Pietra la scelta finale; altrimenti Lancia diventa Conferma */
   if(!stone&&!(m&&rollOn())&&!castArm){const b=$("cast");b.classList.add("arm");b.innerHTML=`Conferma · ${tot} PS <small>tocca di nuovo per ${sp.cat==="cap"?"usare":"lanciare"}</small>`;castArm=setTimeout(()=>{disarm();render()},3500);return}
   disarm();ui.ext=[0,0,0,0];
   if(m&&rollOn()){render();openRoll(sp,lvl,m[0].replace(/\s+/g," ").trim(),doCast);return}
+  if(mm){const v=+mm[1],nm=sp.name;render();openStone(v,du,doCast,{nm,die:+mm[2],res:"Mentale",self:sp.self,apply:(r,why)=>{const id="buf-"+sp.id;S.fx=S.fx.filter(f=>f.id!==id);S.fx.push({id,name:nm,bon:[{t:"mente",v}],r});log(`${esc(nm)} su ${esc(S.cfg.name||"di sé")}: Mente +${v} per ${r} round (${why}).`)}});return}
   if(stone){render();openStone(p,du,doCast);return}
   act(doCast);render();closeDlg(castdlg);toast(`${sp.name}: ${sp.cat==="cap"?"usata":"lanciato"}, ${tot} PS.`)
 };
@@ -1720,24 +1721,27 @@ const sdlg=$("stonedlg");
 const openDlg=d=>{if(d.showModal)d.showModal();else d.setAttribute("open","")};
 const closeDlg=d=>{if(d.close)d.close();else d.removeAttribute("open")};
 $("st-x").onclick=()=>closeDlg(sdlg);
-sdlg.addEventListener("close",()=>{if(stPend){stPend=null;toast("Pelle di Pietra: lancio annullato, nessuno Spirito speso.")}});
+let stName="Pelle di Pietra";
+sdlg.addEventListener("close",()=>{if(stPend){stPend=null;toast(`${stName}: lancio annullato, nessuno Spirito speso.`)}});
 /* Pelle di Pietra: il lancio diventa definitivo solo scegliendo "Su un altro" o il risultato del dado; altrimenti è annullato */
 let stPend=null;
-function openStone(p,du,pending){stPend=pending||null;
-  const die={1:8,2:6,3:4}[p],c=$("stone-c");
-  $("st-t").textContent="Pelle di Pietra · su chi?";
-  c.innerHTML=`<p>+${p} Resistenza Fisica per 1d${die} round.</p><div class="rollrow"><button class="pri" id="st-me">Su di me</button><button id="st-other">Su un altro</button></div>`;
-  $("st-other").onclick=()=>{const f=stPend;stPend=null;if(f){act(()=>{f();log("Pelle di Pietra lanciata su un altro bersaglio.")});closeDlg(castdlg)}closeDlg(sdlg)};
+/* o: altre protezioni a round con lo stesso schema (Armatura Mentale: Mente +p, solo su di sé) */
+function openStone(p,du,pending,o){stPend=pending||null;
+  o=o||{nm:"Pelle di Pietra",die:{1:8,2:6,3:4}[p],res:"Fisica",apply:(r,why)=>{S.stone={v:p,r};log(`Pelle di Pietra su ${esc(S.cfg.name||"di sé")}: protezione magica +${p} per ${r} round (${why}).`)}};
+  stName=o.nm;const die=o.die,c=$("stone-c");
+  $("st-t").textContent=`${o.nm} · su chi?`;
+  c.innerHTML=`<p>+${p} Resistenza ${o.res} per 1d${die} round.</p><div class="rollrow"><button class="pri" id="st-me">Su di me</button><button id="st-other">Su un altro</button></div>`;
+  $("st-other").onclick=()=>{const f=stPend;stPend=null;if(f){act(()=>{f();log(`${esc(o.nm)} lanciata su un altro bersaglio.`)});closeDlg(castdlg)}closeDlg(sdlg)};
   $("st-me").onclick=()=>{
-    $("st-t").textContent="Pelle di Pietra · quanti round?";
+    $("st-t").textContent=`${o.nm} · quanti round?`;
     c.innerHTML=`<p>Tocca il risultato del d${die}.${du?` Il Potenziamento aggiunge ${du} round.`:""}</p><div class="rl-fs st-dice">${Array.from({length:die},(_,i)=>`<button type="button" class="rdie" data-r="${i+1}" data-s="${die}" data-k="dif" aria-pressed="false" aria-label="${i+1}">${dface(die,i+1)}</button>`).join("")}</div>`;
     /* la faccia scelta si accende con l'effetto Difesa, poi la protezione si applica */
     let picked=false;c.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(picked)return;picked=true;const roll=+b.dataset.r,r=roll+du;
       b.setAttribute("aria-pressed","true");b.classList.add("roll");DFX.start(b);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
-      const f=stPend;stPend=null;setTimeout(()=>{DFX.stop(b);if(f)closeDlg(castdlg);act(()=>{if(f)f();S.stone={v:p,r};log(`Pelle di Pietra su ${esc(S.cfg.name||"di sé")}: protezione magica +${p} per ${r} round (d${die}: ${roll}${du?` +${du} Potenziamento`:""}).`)});closeDlg(sdlg)},900)});
+      const f=stPend;stPend=null;setTimeout(()=>{DFX.stop(b);if(f)closeDlg(castdlg);act(()=>{if(f)f();o.apply(r,`d${die}: ${roll}${du?` +${du} Potenziamento`:""}`)});closeDlg(sdlg)},900)});
     c.querySelector("[data-r]").focus();
   };
-  openDlg(sdlg);
+  openDlg(sdlg);if(o.self)$("st-me").onclick();
 }
 
 /* ---------- Barre ---------- */
