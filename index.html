@@ -168,6 +168,7 @@ details{font-size:14px;color:var(--muted)}
 summary{cursor:pointer}
 details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
 .cast{min-height:50px;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.15}.cast small{font:13px var(--f-num);opacity:.8}
+.ex.na>span{color:var(--muted);font-style:italic}
 .ext-d{border-top:1px dashed var(--line);padding-top:6px}.ext-d>summary{display:flex;justify-content:space-between;align-items:baseline;gap:8px;cursor:pointer;list-style:none;padding:4px 0}.ext-d>summary::-webkit-details-marker{display:none}
 .ext-d>summary span{font:17px var(--f-display);color:var(--bronze)}.ext-d>summary small{font:12px var(--f-body);color:var(--muted)}.ext-d[open]>summary span{color:var(--ink)}
 #nomana{width:100%;margin-top:10px;min-height:46px}
@@ -1163,7 +1164,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
   <div class="dlg-ft rl-ft"><button type="button" class="pri" id="rl-ok">Fatto</button></div>
 </dialog>
 <dialog id="stonedlg" aria-labelledby="st-t">
-  <div class="dlg-h"><h3 id="st-t">Pelle di Pietra</h3><button id="st-x">Chiudi</button></div>
+  <div class="dlg-h"><h3 id="st-t">Pelle di Pietra</h3><button id="st-x">Annulla</button></div>
   <div id="stone-c"></div>
 </dialog>
 
@@ -1240,9 +1241,9 @@ const KEYST={Barbaro:["Forza","Istinto"],Guerriero:["Forza","Volontà"],Ladro:["
 const keySt=()=>KEYST[clsKey()]||null;
 function baseSpi(){const k=keySt();return k?Math.max(0,Math.min(15,5+modOf(k[0])+modOf(k[1]))):S.cfg.maxSpi}
 /* bonus da oggetti indossati ed effetti attivi */
-function bonSrc(t){const r=[];(S.items||[]).forEach(i=>{if(i.kind==="equip"&&i.worn)(i.bon||[]).forEach(b=>{if(b.t===t)r.push([i.name,b.v])})});
-  (S.fx||[]).forEach(f=>f.bon.forEach(b=>{if(b.t===t)r.push([f.name,b.v])}));
-  (S.cond||[]).forEach(c=>c.eff.forEach(e=>{if("lvl:"+e.n===t)r.push([c.name,e.v])}));return r}
+function bonSrc(t){const r=[];(S.items||[]).forEach(i=>{if(i.kind==="equip"&&i.worn)(i.bon||[]).forEach(b=>{if(b.t===t)r.push([i.name,b.v,"item"])})});
+  (S.fx||[]).forEach(f=>f.bon.forEach(b=>{if(b.t===t)r.push([f.name,b.v,"item"])}));
+  (S.cond||[]).forEach(c=>c.eff.forEach(e=>{if("lvl:"+e.n===t)r.push([c.name,e.v,"cond"])}));return r}
 const bonusOf=t=>bonSrc(t).reduce((a,x)=>a+x[1],0);
 const srcTxt=t=>bonSrc(t).map(([n,v])=>`${n} ${v>0?"+":""}${v}`).join(", ");
 /* ERS: Resistenza Fisica = MOD Tenacia / 2 per eccesso; Resistenza Mentale = MOD Volontà / 2 per eccesso */
@@ -1377,9 +1378,10 @@ const fmt=n=>(Math.round(n*100)/100).toLocaleString("it-IT");
 const sign=n=>(n>=0?"+":"")+n;
 const lvlBase=n=>S.lvl[n]!=null?S.lvl[n]:5;
 const LVMAX=18,EXPMAX=15;  /* 18 con i bonus, 15 con i PE */
-/* ERS: un anziano non può mai aumentare Forza, Agilità e Tenacia (né PE, né magia, né oggetti): valgono solo i malus */
+/* ERS: un anziano non può aumentare Forza, Agilità e Tenacia con PE, magia o condizioni (valgono solo i malus).
+   Regola del master: gli oggetti (equipaggiamento indossato e pozioni) invece possono alzarle */
 const PHYS=["Forza","Agilità","Tenacia"],isOld=()=>/anzian/i.test(S.cfg.race||""),physLock=n=>isOld()&&PHYS.includes(n);
-const lvlOf=n=>{const b=bonusOf("lvl:"+n);return Math.max(0,Math.min(LVMAX,lvlBase(n)+(physLock(n)?Math.min(0,b):b)))};
+const lvlOf=n=>{const lk=physLock(n);let b=0;bonSrc("lvl:"+n).forEach(([,v,k])=>{b+=k==="item"||!lk?v:Math.min(0,v)});return Math.max(0,Math.min(LVMAX,lvlBase(n)+b))};
 const modFor=l=>l<5?l-5:Math.floor((l-5)/2);  /* tabella ERS: 0→−5 … 4→−1, 5-6→0, 7-8→+1 … 15→+5 */
 const modOf=n=>modFor(lvlOf(n))+bonusOf("mod:"+n);
 const pipsOf=n=>Math.max(0,modOf(n));
@@ -1399,6 +1401,8 @@ function act(fn){hist.push(JSON.stringify(S));fut.length=0;if(hist.length>100)hi
 
 /* ---------- Incantesimi ---------- */
 const EXT=["Bersaglio +1","Durata +1 round","Gittata +2 m","Area +2 m"];
+/* regola del master: "Area +2 m" solo per incantesimi ad area (bersagli o gittata che parlano di area, raggio, cono…) */
+const isArea=sp=>!!sp&&/area|raggio|cono|sfera|linea|cerchio|zona|esplo|tutt[ei]|ogni\b/i.test(`${sp.bersagli||""} ${sp.gittata||""}`);
 const spellsOf=()=>S.cfg.spells;
 const lvOf=sp=>[...new Set(sp.levels.map(l=>+l.ps).filter(n=>n>0))].sort((a,b)=>a-b);
 const optLabel=l=>(l.label?l.label+" · ":"")+l.ps+" PS";
@@ -1461,11 +1465,13 @@ function renderSpells(){
   const cb=$("castbox"),opn=spellsOf().find(s=>s.id===ui.open);cb.hidden=!ui.open||!!(opn&&opn.locked);
   const cur=spellsOf().find(s=>s.id===ui.open);$("cast").textContent=cur&&cur.cat==="cap"?"Usa":"Lancia";
   $("extbox").hidden=!S.cfg.potExt;
+  const area=isArea(spellsOf().find(s=>s.id===ui.open));if(!area)ui.ext[3]=0;
+  {const row=$("ext").querySelectorAll(".ex")[3];if(row){row.classList.toggle("na",!area);row.querySelector("span").textContent=area?EXT[3]:"Area +2 m · non ad area"}}
   let tot=base+ui.ext.reduce((a,b)=>a+b,0);
   for(let i=3;i>=0&&tot>spi;i--){while(ui.ext[i]>0&&tot>spi){ui.ext[i]--;tot--}}
   ui.ext.forEach((v,i)=>{$("ex-"+i).textContent=v;
     $("ext").querySelector(`[data-i="${i}"][data-d="-1"]`).disabled=v<=0;
-    $("ext").querySelector(`[data-i="${i}"][data-d="1"]`).disabled=!base||tot+1>spi});
+    $("ext").querySelector(`[data-i="${i}"][data-d="1"]`).disabled=!base||tot+1>spi||(i===3&&!area)});
   $("cast").disabled=!base||tot>spi;
   if(cur&&!cur.locked){const verb=cur.cat==="cap"?"Usa":"Lancia";$("cast").innerHTML=!base?`Spirito insufficiente`:`${verb} · ${tot} PS <small>Spirito ${spi} → ${spi-tot}</small>`}
   {const n=ui.ext.reduce((a,b)=>a+b,0);$("ext-s").textContent=n?`${n} potenziament${n===1?"o":"i"} · +${n} PS`:"Potenziamento Estensivo · +1 PS ciascuno";if(n)$("extbox").open=true}
@@ -1480,8 +1486,8 @@ $("cast").onclick=()=>{
   const stone=/pelle di pietra/i.test(sp.name)&&{1:8,2:6,3:4}[p],m=!stone&&DICE.exec(lvl.text||"");
   ui.ext=[0,0,0,0];
   if(m&&rollOn()){render();openRoll(sp,lvl,m[0].replace(/\s+/g," ").trim(),doCast);return}
+  if(stone){render();openStone(p,du,doCast);return}
   act(doCast);render();
-  if(stone)openStone(p,du);
 };
 
 /* avviso breve in basso, sopra la barra di Vigore e Spirito */
@@ -1574,18 +1580,21 @@ const sdlg=$("stonedlg");
 const openDlg=d=>{if(d.showModal)d.showModal();else d.setAttribute("open","")};
 const closeDlg=d=>{if(d.close)d.close();else d.removeAttribute("open")};
 $("st-x").onclick=()=>closeDlg(sdlg);
-function openStone(p,du){
+sdlg.addEventListener("close",()=>{if(stPend){stPend=null;toast("Pelle di Pietra: lancio annullato, nessuno Spirito speso.")}});
+/* Pelle di Pietra: il lancio diventa definitivo solo scegliendo "Su un altro" o il risultato del dado; altrimenti è annullato */
+let stPend=null;
+function openStone(p,du,pending){stPend=pending||null;
   const die={1:8,2:6,3:4}[p],c=$("stone-c");
   $("st-t").textContent="Pelle di Pietra · su chi?";
   c.innerHTML=`<p>+${p} Resistenza Fisica per 1d${die} round.</p><div class="rollrow"><button class="pri" id="st-me">Su di me</button><button id="st-other">Su un altro</button></div>`;
-  $("st-other").onclick=()=>closeDlg(sdlg);
+  $("st-other").onclick=()=>{const f=stPend;stPend=null;if(f)act(()=>{f();log("Pelle di Pietra lanciata su un altro bersaglio.")});closeDlg(sdlg)};
   $("st-me").onclick=()=>{
     $("st-t").textContent="Pelle di Pietra · quanti round?";
     c.innerHTML=`<p>Tocca il risultato del d${die}.${du?` Il Potenziamento aggiunge ${du} round.`:""}</p><div class="rl-fs st-dice">${Array.from({length:die},(_,i)=>`<button type="button" class="rdie" data-r="${i+1}" data-s="${die}" data-k="dif" aria-pressed="false" aria-label="${i+1}">${dface(die,i+1)}</button>`).join("")}</div>`;
     /* la faccia scelta si accende con l'effetto Difesa, poi la protezione si applica */
     let picked=false;c.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(picked)return;picked=true;const roll=+b.dataset.r,r=roll+du;
       b.setAttribute("aria-pressed","true");b.classList.add("roll");DFX.start(b);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
-      setTimeout(()=>{DFX.stop(b);act(()=>{S.stone={v:p,r};log(`Pelle di Pietra su ${esc(S.cfg.name||"di sé")}: protezione magica +${p} per ${r} round (d${die}: ${roll}${du?` +${du} Potenziamento`:""}).`)});closeDlg(sdlg)},900)});
+      const f=stPend;stPend=null;setTimeout(()=>{DFX.stop(b);act(()=>{if(f)f();S.stone={v:p,r};log(`Pelle di Pietra su ${esc(S.cfg.name||"di sé")}: protezione magica +${p} per ${r} round (d${die}: ${roll}${du?` +${du} Potenziamento`:""}).`)});closeDlg(sdlg)},900)});
     c.querySelector("[data-r]").focus();
   };
   openDlg(sdlg);
@@ -1676,7 +1685,7 @@ function renderUpg(){const pe=S.pe;$("upg-pe").textContent=pe?pe:"";
   const L=$("upg-list");
   if(ui.upgTab==="stat"){L.setAttribute("aria-labelledby","ut-stat");
     L.innerHTML=STATN.map(n=>{const c=lvCost(n),l=lvlBase(n),m=modFor,up=m(l+1)>m(l),top=l>=EXPMAX;
-      if(physLock(n))return `<div class="ur lk"><div class="ur-t"><b>${n}</b><span class="note num">LVL ${l}</span></div><button type="button" class="lockb" data-lock="${n}" aria-expanded="${ui.lockOpen===n}" aria-label="${n} bloccata: perché?"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg></button>${ui.lockOpen===n?`<p class="bubble lk-tip">${esc(S.cfg.name)} è <b>anziano</b>: per il regolamento Forza, Agilità e Tenacia non possono mai aumentare, né con i PE né con magia od oggetti (massimo 12). I malus invece contano.</p>`:""}</div>`;
+      if(physLock(n))return `<div class="ur lk"><div class="ur-t"><b>${n}</b><span class="note num">LVL ${l}</span></div><button type="button" class="lockb" data-lock="${n}" aria-expanded="${ui.lockOpen===n}" aria-label="${n} bloccata: perché?"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg></button>${ui.lockOpen===n?`<p class="bubble lk-tip">${esc(S.cfg.name)} è <b>anziano</b>: per il regolamento Forza, Agilità e Tenacia non possono aumentare né con i PE né con la magia (massimo 12). Per regola del master gli oggetti, equipaggiamento e pozioni, invece possono alzarle. I malus contano sempre.</p>`:""}</div>`;
       return `<div class="ur"><div class="ur-t"><b>${n}</b><span class="note num">${top?`LVL ${l} · massimo raggiunto`:`LVL ${l} → ${l+1} · <span class="${up?"up":""}">MOD ${sign(m(l))} → ${sign(m(l+1))}</span>`}</span></div><button class="pri" data-buy="${n}" ${top||pe<c?"disabled":""} aria-label="${n}: ${top?"già al massimo con i PE, 15":`sali al livello ${l+1} per ${c} PE`}">${top?"Max 15":c+" PE"}</button></div>`}).join("")+
       `<p class="note" style="margin-top:10px">Un livello costa 100 PE se la MOD resta uguale, 200 PE se la MOD sale di un punto. Con i PE si arriva al massimo a 15.</p>`}
   else{const isCap=ui.upgTab==="cap",locked=isCap?lockC:lockI;L.setAttribute("aria-labelledby",isCap?"ut-cap":"ut-inc");
@@ -1756,8 +1765,8 @@ const CDG=[...STATN,"Difesa","Vigore","Spirito","Peso","Altro"];
 const cdGrp=t=>{const m=/^(lvl|mod):(.+)$/.exec(t);if(m)return m[2];if(t==="corpo"||t==="mente"||t==="mag"||t.startsWith("arm:"))return "Difesa";return {vig:"Vigore",spi:"Spirito",maxw:"Peso"}[t]||"Altro"};
 /* gruppi per icona: {n, tot, neg, pos, srcs:[{s,e}]} */
 /* ERS: un anziano non può aumentare Forza, Agilità e Tenacia: quei bonus restano in elenco ma non valgono */
-const effOff=e=>{const m=/^lvl:(.+)$/.exec(e.t);return !!m&&e.v>0&&physLock(m[1])};
-function cdStats(){const m=new Map();actSrc().forEach(s=>s.eff.forEach(e=>{const g=cdGrp(e.t);if(!m.has(g))m.set(g,{n:g,tot:0,neg:false,pos:false,srcs:[]});const x=m.get(g);x.srcs.push({s,e});if(effOff(e))return;x.tot+=e.v;x.net=x.net||{};x.net[e.t]=(x.net[e.t]||0)+e.v;if(e.v<0)x.neg=true;else x.pos=true}));
+const effOff=(e,k)=>{const m=/^lvl:(.+)$/.exec(e.t);return k==="cond"&&!!m&&e.v>0&&physLock(m[1])};
+function cdStats(){const m=new Map();actSrc().forEach(s=>s.eff.forEach(e=>{const g=cdGrp(e.t);if(!m.has(g))m.set(g,{n:g,tot:0,neg:false,pos:false,srcs:[]});const x=m.get(g);x.srcs.push({s,e});if(effOff(e,s.k))return;x.tot+=e.v;x.net=x.net||{};x.net[e.t]=(x.net[e.t]||0)+e.v;if(e.v<0)x.neg=true;else x.pos=true}));
   m.forEach(x=>{x.cancel=x.neg&&x.pos&&Object.values(x.net).every(v=>v===0)});
   return [...m.values()].sort((a,b)=>CDG.indexOf(a.n)-CDG.indexOf(b.n))}
 const cdCls=x=>x.cancel||!x.neg&&!x.pos?" off":x.neg&&!x.pos?"":x.pos&&!x.neg?" pos":" mix";
@@ -1768,7 +1777,7 @@ const timed=s=>(s.k==="fx"&&s.r!=null)||s.k==="stone";
 const srcBtn=s=>`<div class="ct-b">${timed(s)?`<button type="button" class="sq" data-cdrm="${s.id}" aria-label="${esc(s.name)}: un round in meno">−</button>`:""}${srcBtn1(s)}</div>`;
 const srcBtn1=s=>s.k==="cond"?`<button type="button" data-cded="${s.id}" aria-label="Modifica o rimuovi ${esc(s.name)}">Modifica</button>`:s.k==="item"?`<button type="button" data-cdoff="${s.id}" aria-label="Togli ${esc(s.name)}">Togli</button>`:`<button type="button" data-cdend="${s.id}" aria-label="Termina ${esc(s.name)}">Termina</button>`;
 const tipFoot=ss=>{const r=ss.some(timed),sc=ss.some(s=>s.k==="fx"&&s.r==null);return r||sc?`<div class="ct-f">${r?`<button type="button" data-cdround aria-label="Fine round: un round in meno a tutti gli effetti a tempo">Fine round</button>`:""}${sc?`<button type="button" data-cdscene>Fine scena</button>`:""}</div>`:""};
-const srcRow=(s,eff,full)=>`<div class="ct-s"><span class="ct-n">${esc(s.name)}<small>${srcTag(s)}</small></span><span class="ct-v">${eff.map(e=>effOff(e)?`<span class="off"><s>${esc(srcVal(e,full))}</s><small>senza effetto: in età avanzata Forza, Agilità e Tenacia non possono aumentare</small></span>`:`<span class="${e.v<0?"neg":"pos"}">${esc(srcVal(e,full))}</span>`).join("")}</span>${srcBtn(s)}</div>`;
+const srcRow=(s,eff,full)=>`<div class="ct-s"><span class="ct-n">${esc(s.name)}<small>${srcTag(s)}</small></span><span class="ct-v">${eff.map(e=>effOff(e,s.k)?`<span class="off"><s>${esc(srcVal(e,full))}</s><small>senza effetto: in età avanzata Forza, Agilità e Tenacia salgono solo con oggetti</small></span>`:`<span class="${e.v<0?"neg":"pos"}">${esc(srcVal(e,full))}</span>`).join("")}</span>${srcBtn(s)}</div>`;
 function renderConds(){const bar=$("cdbar"),st=cdStats();bar.hidden=!st.length;if(!st.length){$("cdtip").hidden=true;ui.cdTip=null;ui.cdMore=false;return}
   if(ui.cdTip&&!st.some(x=>x.n===ui.cdTip))ui.cdTip=null;
   const neg=st.some(x=>x.neg),n=actSrc().length;
@@ -1794,7 +1803,7 @@ function drawCdTip(){const tip=$("cdtip");
     if(n==="Tenacia"||n==="Volontà"){const c=n==="Tenacia",r0=Math.max(0,Math.ceil(m0/2)),r1=Math.max(0,Math.ceil(m1/2));if(r0!==r1)rows.push([c?"Difesa Corpo":"Difesa Mente",`${r0} → ${r1}`,"segue la MOD"])}}
   else if(n==="Difesa"){if(bonusOf("corpo"))rows.push(["Corpo",String(corpoE()),""]);if(bonusOf("mente"))rows.push(["Mente",String(menteE()),""])}
   else if(n==="Vigore")rows.push(["Vigore massimo",String(MAX.vig),""]);else if(n==="Spirito")rows.push(["Spirito massimo",String(MAX.spi),""]);else if(n==="Peso")rows.push(["Peso massimo",String(maxWE()),""]);
-  const why=x.cancel?`<p class="ct-x">Senza effetto: ${[...by].map(([s,eff])=>`${esc(s.name)} (${esc(eff.filter(e=>!effOff(e)).map(e=>srcVal(e,!STATN.includes(n))).join(", "))})`).join(" e ")} si annullano a vicenda, ${STATN.includes(n)?n+" resta invariata":"il valore resta invariato"}.</p>`:"";
+  const why=x.cancel?`<p class="ct-x">Senza effetto: ${[...by].map(([s,eff])=>`${esc(s.name)} (${esc(eff.filter(e=>!effOff(e,s.k)).map(e=>srcVal(e,!STATN.includes(n))).join(", "))})`).join(" e ")} si annullano a vicenda, ${STATN.includes(n)?n+" resta invariata":"il valore resta invariato"}.</p>`:"";
   tip.innerHTML=`<b class="ct-h${x.cancel?"":x.neg&&!x.pos?" neg":x.pos&&!x.neg?" pos":""}">${cdSvg(n)} ${n}</b>`+why+[...by].map(([s,eff])=>srcRow(s,eff)).join("")+
     (rows.length?`<dl class="ct-g">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}${r[2]?` <small>${r[2]}</small>`:""}</dd>`).join("")}</dl>`:"")+tipFoot([...by.keys()])}
 $("cdbar").onclick=e=>{const b=e.target.closest("[data-cds],[data-cdmore]");if(!b)return;e.stopPropagation();

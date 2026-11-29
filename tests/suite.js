@@ -118,11 +118,16 @@ cur='Anziano';await load('Nefastor');
 const n0=await E(()=>lvlOf('Forza'));
 await E(()=>{act(()=>S.fx.push({id:'f1',name:'Pozione di forza',bon:[{t:'lvl:Forza',v:2}],r:3}))});
 const n1=await E(()=>({F:lvlOf('Forza'),bar:cdStats().map(g=>g.n+cdArr(g)).join(',')}));
-ok(n1.F===n0,`anziano: Forza resta ${n1.F} con pozione +2 (regola ERS)`);
-ok(true,`NOTA la barra mostra comunque ${n1.bar}: il bonus appare ma non ha effetto`);
+ok(n1.F===n0+2,`anziano: la pozione (oggetto) alza la Forza ${n0} → ${n1.F} (regola del master)`);
+{const r=await E(()=>{const a=lvlOf('Forza');act(()=>S.cond.push({id:'ben',name:'Benedizione',eff:[{n:'Forza',v:3}],note:''}));const b=lvlOf('Forza');act(()=>S.cond.push({id:'fer',name:'Ferita',eff:[{n:'Forza',v:-1}],note:''}));const c=lvlOf('Forza');act(()=>{S.cond=S.cond.filter(x=>x.id!=='ben'&&x.id!=='fer')});return [a,b,c]});
+ ok(r[1]===r[0]&&r[2]===r[0]-1,`anziano: condizione +3 senza effetto, malus −1 conta comunque ${JSON.stringify(r)}`)}
 // spirito max scende con malus INT (Mago)
 const sp=await E(()=>{const m0=MAX.spi;act(()=>S.cond.push({id:'c',name:'Nebbia',eff:[{n:'Intelletto',v:-6}],note:''}));return {m0,m1:MAX.spi,spi:S.spi}});
 ok(sp.m1<sp.m0&&sp.spi<=sp.m1,`Spirito max ${sp.m0}→${sp.m1}, attuale ${sp.spi} riallineato`);
+ok(await E(()=>!isArea(spellsOf().find(s=>s.name==='Sfinimento'))&&isArea(spellsOf().find(s=>s.name==='Palla di Fuoco'))),'Potenziamento: Area +2 m solo per incantesimi ad area');
+await E(()=>{act(()=>{S.cfg.potExt=true;S.spi=MAX.spi});const sp=spellsOf().find(s=>s.name==='Sfinimento');ui.open=sp.id;ui.sel[sp.id]=0;ui.ext=[0,0,0,2];render()});
+ok(await E(()=>ui.ext[3]===0&&document.querySelector('#ext [data-i="3"][data-d="1"]').disabled),'Sfinimento (bersaglio singolo): Area +2 m azzerata e bloccata');
+await E(()=>{ui.open=null;render()});
 await inv('anziano');
 // lancio incantesimo
 cur='Incantesimi';
@@ -130,7 +135,7 @@ const cast=await E(()=>{const sp=spellsOf().find(s=>s.levels.length&&s.levels[0]
 ok(cast&&cast.b-cast.a===cast.ps,'lancio: '+JSON.stringify(cast));
 // Pelle di Pietra + fine round
 const pp=await E(()=>{act(()=>{S.spi=MAX.spi});const sp=spellsOf().find(s=>/pelle di pietra/i.test(s.name));if(!sp)return 'assente';ui.open=sp.id;ui.sel[sp.id]=0;render();$('cast').click();return 'ok'});
-if(pp==='ok'){await click('#st-me');await click('[data-r="2"]');await p.waitForTimeout(1100);const s1=await E(()=>({...S.stone,corpo:corpoE()}));ok(s1.v===1&&s1.r===2,'Pelle di Pietra +1 per 2 round '+JSON.stringify(s1));
+if(pp==='ok'){ok(await E(()=>$('stonedlg').open&&S.spi===MAX.spi),'Pelle di Pietra: lo Spirito non si spende finché non scegli');await click('#st-me');await click('[data-r="2"]');await p.waitForTimeout(1100);const s1=await E(()=>({...S.stone,corpo:corpoE()}));ok(s1.v===1&&s1.r===2,'Pelle di Pietra +1 per 2 round '+JSON.stringify(s1));
  await click('#hud-fx-r');await click('#hud-fx-r');{const z=await E(()=>({st:S.stone,fx:S.fx.map(f=>[f.name,f.r])}));ok(z.st.v===0&&z.fx.length===1&&z.fx[0][1]===1,'dopo 2 Fine round: Pelle di Pietra finita, pozione 3→1 '+JSON.stringify(z));}}
 else ok(false,'Pelle di Pietra non trovata');
 await inv('incantesimi');
