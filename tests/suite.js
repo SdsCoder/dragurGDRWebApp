@@ -126,7 +126,7 @@ ok(sp.m1<sp.m0&&sp.spi<=sp.m1,`Spirito max ${sp.m0}→${sp.m1}, attuale ${sp.spi
 await inv('anziano');
 // lancio incantesimo
 cur='Incantesimi';
-const cast=await E(()=>{const sp=spellsOf().find(s=>s.levels.length&&s.levels[0].ps<=S.spi);if(!sp)return null;ui.open=sp.id;ui.sel[sp.id]=0;render();const b=S.spi;$('cast').click();return {name:sp.name,b,a:S.spi,ps:sp.levels[0].ps}});
+const cast=await E(()=>{const sp=spellsOf().find(s=>s.levels.length&&s.levels[0].ps<=S.spi);if(!sp)return null;ui.open=sp.id;ui.sel[sp.id]=0;render();const b=S.spi;$('cast').click();if($('rolldlg').open)$('rl-ok').click();return {name:sp.name,b,a:S.spi,ps:sp.levels[0].ps}});
 ok(cast&&cast.b-cast.a===cast.ps,'lancio: '+JSON.stringify(cast));
 // Pelle di Pietra + fine round
 const pp=await E(()=>{act(()=>{S.spi=MAX.spi});const sp=spellsOf().find(s=>/pelle di pietra/i.test(s.name));if(!sp)return 'assente';ui.open=sp.id;ui.sel[sp.id]=0;render();$('cast').click();return 'ok'});
@@ -205,7 +205,9 @@ ok(await E(()=>{openRoll({name:'D',tipo:'Difensivo'},{ps:1,text:'1d8'},'1d8');do
 ok(await E(()=>{openRoll({name:'x',tipo:'Offensivo'},{ps:1,text:'1d8'},'1d8');const b=document.querySelector('.rdie'),r=b.getBoundingClientRect(),v=b.querySelector('svg.dface').getBoundingClientRect();const k=Math.abs(r.width-v.width)<1&&Math.abs(r.height-v.height)<1;closeDlg($('rolldlg'));return k}),'il disegno del dado coincide con la sua casella (nessuno stile esterno lo sposta)');
 ok(await E(()=>{openRoll({name:'M',tipo:'Maledizione'},{ps:1,text:'1d20'},'1d20');const b=document.querySelector('.rdie[data-f="17"]');b.click();const L=DFX.live.find(x=>x.el===b);const r=L&&L.f===20;closeDlg($('rolldlg'));return r}),'maledizione sul 17 del d20 usa la sagoma del d20');
 await p.waitForTimeout(100);
-ok(await E(()=>{const sp=spellsOf().find(s=>s.name==='Palla di Fuoco');act(()=>{S.spi=MAX.spi});ui.open=sp.id;ui.sel[sp.id]=0;render();$('cast').click();const n=S.log.length;$('rolldlg').dispatchEvent(new Event('cancel',{cancelable:true}));const still=$('rolldlg').open;$('rl-ok').click();return still&&!$('rolldlg').open&&S.log.length===n}),'si esce solo con Fatto; Fatto senza dadi non registra');
+ok(await E(()=>{const sp=spellsOf().find(s=>s.name==='Palla di Fuoco');act(()=>{S.spi=MAX.spi});ui.open=sp.id;ui.sel[sp.id]=0;render();const s0=S.spi,n=S.log.length;$('cast').click();$('rolldlg').dispatchEvent(new Event('cancel',{cancelable:true}));const still=$('rolldlg').open&&S.spi===s0;$('rl-ok').click();return still&&!$('rolldlg').open&&S.spi===s0-1&&S.log.length===n+1}),'il lancio diventa definitivo solo con Fatto (senza dadi: solo la riga del lancio)');
+await E(()=>{act(()=>{S.spi=MAX.spi})});
+ok(await p.evaluate(async()=>{const sp=spellsOf().find(s=>s.name==='Palla di Fuoco');ui.open=sp.id;ui.sel[sp.id]=0;render();const s0=S.spi,n=S.log.length;$('cast').click();$('rolldlg').close();await new Promise(r=>setTimeout(r,60));return S.spi===s0&&S.log.length===n&&!rl}),'chiuso col gesto indietro: lancio annullato, nessuno Spirito speso');
 ok(await E(()=>{const sp=spellsOf().find(s=>s.name==='Palla di Fuoco');act(()=>{S.spi=MAX.spi});ui.open=sp.id;ui.sel[sp.id]=0;render();$('cast').click();$('rl-hide').checked=true;$('rl-ok').click();ui.sel[sp.id]=0;render();$('cast').click();const hidden=!$('rolldlg').open;rollOn(true);return hidden}),'"Non mostrare più" nasconde la scelta dei dadi; si riattiva');
 await inv('tiro dei dadi');
 
