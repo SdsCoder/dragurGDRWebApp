@@ -281,6 +281,10 @@ await load('Morkalia');
   act(()=>{S.cond[0].eff[0].v=-4});const c=f();act(()=>{S.cond=[]});const d=f();return [a,b,c,d]});
  ok(JSON.stringify(r)==='[[1,2],[1,1],[1,0],[1,2]]','DTM: il malus toglie prima gli slot spesi, poi tornano spesi [liberi,spesi] '+JSON.stringify(r));}
 ok(await E(()=>{act(()=>{S.dtmv={Volontà:2};S.cond=[{id:'m2',name:'Malus',eff:[{n:'Volontà',v:-2}],note:''}]});document.querySelector('#stats .pip[data-n="Volontà"][data-a="to"]').click();const sp=dtmOf('Volontà');act(()=>{S.cond=[]});return sp===2&&dtmOf('Volontà')===3}),'DTM: si spende lo slot libero durante il malus e alla fine risultano 3 spesi');
+cur='Testi uniformi';
+ok(await E(()=>{const all=[...SPELLCAT,...CATALOG,...spellsOf()].map(x=>JSON.stringify(x)).join();return !/[’❖➢➔●]|Modicatore|identicare|\binigge|apropriati|Personagio|\d metri|\dPS\b/.test(all)}),'testi: niente simboli misti, refusi del PDF o unità diverse');
+ok(await E(()=>{const r=rich('Intro:\n• uno\n• due\nFine');return /<ul class="bl"><li>uno<\/li><li>due<\/li><\/ul>/.test(r)&&/<b>Intro:<\/b>/.test(r)}),'testi: elenchi puntati e etichette in grassetto');
+ok(await E(()=>{const s0={id:'q',cat:'inc',name:'X',tipo:'a/b',note:'Nota: ➔ prova',desc:'Testo:',levels:[{ps:1,text:'Malus -2 per 1 Round, 6 metri'}]};normSp(s0);return s0.note==='• prova'&&s0.desc==='Testo.'&&s0.levels[0].text==='Malus −2 per 1 round, 6 m'&&s0.tipo==='a / b'}),'testi: normalizzazione di note, meno, unità, round');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
