@@ -12,13 +12,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>/* testi lunghi senza spazi (nomi, note…) vanno a capo invece di allargare la pagina */html{overflow-wrap:anywhere}
 :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English&family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: barra fissa vita/mana in alto; poi incantesimi (colonna 1) e scheda (colonna 2); cronaca in fondo */
 :root{
   --paper:#eceae4; --sheet:#f7f6f2; --ink:#1d1c1a; --muted:#5f5b52; --line:#c9c4b8;
   --bronze:#7a5a1f; --bronze-soft:#efe4cc; --aura:#c9932f; --danger:#a3352a;
   --hp:#b8342a; --mp:#2e5ea8; --track:#2b2825; --on-bar:#ffffff;
+  --fx-off:hsl(22 90% 42%); --fx-dif:hsl(205 85% 38%); --fx-uti:hsl(42 90% 36%); --fx-mal:hsl(345 75% 38%);
   --f-display:"IM Fell English SC", "Palatino Linotype", Georgia, serif;
   --f-body:"Alegreya", Georgia, serif;
   --f-num:"JetBrains Mono", ui-monospace, monospace;
@@ -26,11 +27,13 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#141312; --sheet:#1d1c1a; --ink:#ebe6da; --muted:#a39d90; --line:#3a3731;
   --bronze:#d4a95a; --bronze-soft:#2e2619; --aura:#f0c060; --shop:.6; --danger:#e07a6a;
-  --hp:#c9443a; --mp:#3f74c4; --track:#0b0a09; --on-bar:#ffffff; color-scheme:dark}}
+  --hp:#c9443a; --mp:#3f74c4; --track:#0b0a09; --on-bar:#ffffff; color-scheme:dark;
+  --fx-off:hsl(28 100% 62%); --fx-dif:hsl(205 85% 62%); --fx-uti:hsl(46 100% 68%); --fx-mal:hsl(348 80% 55%)}}
 :root[data-theme="dark"]{
   --paper:#141312; --sheet:#1d1c1a; --ink:#ebe6da; --muted:#a39d90; --line:#3a3731;
   --bronze:#d4a95a; --bronze-soft:#2e2619; --aura:#f0c060; --shop:.6; --danger:#e07a6a;
-  --hp:#c9443a; --mp:#3f74c4; --track:#0b0a09; --on-bar:#ffffff; color-scheme:dark}
+  --hp:#c9443a; --mp:#3f74c4; --track:#0b0a09; --on-bar:#ffffff; color-scheme:dark;
+  --fx-off:hsl(28 100% 62%); --fx-dif:hsl(205 85% 62%); --fx-uti:hsl(46 100% 68%); --fx-mal:hsl(348 80% 55%)}
 body{background:var(--paper);color:var(--ink);font:17px/1.45 var(--f-body);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--paper)}
@@ -171,10 +174,26 @@ details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
 .rl-txt{margin:0 0 8px;color:var(--muted);text-align:center;font-size:15px}.rl-txt .dc{color:var(--bronze);font-family:var(--f-num)}
 .rl-h{margin:0 0 6px;font-size:13px;color:var(--muted);text-align:center}
 .rl-dice{display:grid;gap:10px}.rl-die{display:grid;gap:4px}.rl-dn{font:12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.rl-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}.rl-fs.many{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}
-.rl-fs button{min-height:42px;padding:0;font:600 17px var(--f-num);border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
-.rl-fs.d6 button{display:grid;place-items:center}.rl-fs.d6 svg{width:34px;height:34px;fill:currentColor}
-.rl-fs button[aria-pressed="true"]{background:var(--bronze);border-color:var(--bronze);color:var(--sheet);transform:scale(1.06)}
+/* dadi del tiro: sagome arcane; il dado scelto prende il colore dell'effetto dell'incantesimo */
+.rl-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:10px 6px;padding:6px 0}.rl-fs.many{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+.rdie{position:relative;height:50px;padding:0;border:0;background:transparent;isolation:isolate;color:var(--bronze);-webkit-tap-highlight-color:transparent;min-height:0}.rl-fs.many .rdie{height:42px}
+#rolldlg .rdie,#rolldlg .rdie:hover,#rolldlg .rdie:focus{border:0;background:transparent;box-shadow:none;outline-offset:2px}
+.rdie>svg.dv{border:0;position:relative;z-index:1;width:100%;height:100%;overflow:visible;display:block;pointer-events:none}
+.rdie canvas,.rdie svg.ring{position:absolute;pointer-events:none}.rdie canvas.back,.rdie svg.ring{z-index:0}.rdie canvas.front{z-index:2}
+.rdie .bd{fill:var(--sheet)}.rdie .ou{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.rdie .in{fill:none;stroke:currentColor;stroke-width:.6;stroke-opacity:.6;stroke-linejoin:round}
+.rdie .nd{fill:var(--sheet);stroke:currentColor;stroke-width:1}
+.rdie .n{font:400 19px "IM Fell English",serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}.rdie .pip{fill:var(--ink)}
+.rdie[aria-pressed="true"]{color:var(--fx,var(--ink))}.rdie[aria-pressed="true"] .ou{stroke-width:2}.rdie[aria-pressed="true"] .nd{stroke-width:1.3}
+.rdie[aria-pressed="true"] svg.dv{filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 55%,transparent))}
+.rdie[data-k="off"]{--fx:var(--fx-off)}.rdie[data-k="dif"]{--fx:var(--fx-dif)}.rdie[data-k="uti"]{--fx:var(--fx-uti)}.rdie[data-k="mal"]{--fx:var(--fx-mal)}
+.rdie.roll svg.dv{animation:droll .5s cubic-bezier(.3,1.3,.5,1)}
+@keyframes droll{0%{transform:rotate(-60deg) scale(.75)}60%{transform:rotate(10deg) scale(1.05)}100%{transform:none}}
+.rdie svg.ring polygon{fill:none;stroke:hsl(205 80% 42%);stroke-width:1.8;transform-box:view-box;transform-origin:24px 24px;opacity:0;animation:dring 2.6s cubic-bezier(.25,.1,.35,1) infinite}
+.rdie svg.ring :nth-child(2){animation-delay:1.3s}.rdie svg.ring{filter:drop-shadow(0 0 3px hsl(205 90% 45%))}
+@keyframes dring{0%{transform:scale(.3);opacity:0}40%{opacity:1}100%{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rdie.roll svg.dv,.rdie svg.ring *{animation:none}}
+.rl-tabs{display:flex;gap:6px;margin:2px 0 6px}.rl-tabs button{flex:1;min-height:36px;font-size:14px}.rl-tabs button[aria-pressed="true"]{border-color:var(--bronze);background:var(--bronze-soft);color:var(--ink)}
+.rl-totg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.rl-totg button{min-height:42px;padding:0;font:600 16px var(--f-num);border-radius:8px}.rl-totg button[aria-pressed="true"]{background:var(--fx,var(--bronze));border-color:var(--fx,var(--bronze));color:var(--sheet)}
 .rl-tot{margin:8px 0 0;text-align:center;font:18px var(--f-num);min-height:1.4em}.rl-tot b{font-size:24px;color:var(--bronze)}
 
 /* Caratteristiche */
@@ -1130,7 +1149,9 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
   <p class="rl-big">Tira <b id="rl-d"></b></p>
   <p class="rl-txt" id="rl-x"></p>
   <p class="rl-h">Tocca la faccia uscita su ogni dado (facoltativo, finisce nel Registro)</p>
+  <div class="rl-tabs" id="rl-tabs" role="group" aria-label="Modo di inserimento" hidden><button type="button" data-m="0">Dado per dado</button><button type="button" data-m="1">Solo il totale</button></div>
   <div class="rl-dice" id="rl-dice"></div>
+  <div class="rl-totg" id="rl-totg" hidden></div>
   <p class="rl-tot" id="rl-tot"></p>
   <div class="dlg-ft"><button type="button" id="rl-x-b">Chiudi</button><button type="button" class="pri" id="rl-ok">Registra</button></div>
 </dialog>
@@ -1377,7 +1398,7 @@ const optLabel=l=>(l.label?l.label+" · ":"")+l.ps+" PS";
 let spEl={};
 /* tipo dell'incantesimo dal campo Tipo: icona e riga breve sotto il nome */
 const SP_ICO={off:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2-4.6.3 1.6 1 2.6 2 3.1C11 9 11 6 12 3z"/>',dif:'<path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z"/>',per:'<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>',cur:'<path d="M12 20s-7.5-4.6-7.5-10.2A4 4 0 0 1 12 7.2a4 4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',mal:'<path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3zM9.5 11h.01M14.5 11h.01M10 19v2M14 19v2"/>',uti:'<path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/>'};
-const spKind=sp=>{const t=(sp.tipo||"").toLowerCase();return /offens|dann/.test(t)?"off":/cura|guari/.test(t)?"cur":/maledi|debilit|indeboli|malus/.test(t)?"mal":/difens|protez|potenziam/.test(t)?"dif":/percez|investig|divina|rivel|occhio/.test(t)?"per":"uti"};
+const spKind=sp=>{const t=(sp.tipo||"").toLowerCase();return /offens|dann|combatt|attacc/.test(t)?"off":/cura|guari/.test(t)?"cur":/maledi|debilit|indeboli|malus|impediment|controllo/.test(t)?"mal":/difens|protez|potenziam/.test(t)?"dif":/percez|investig|divina|rivel|occhio/.test(t)?"per":"uti"};
 const spIco=sp=>`<svg class="sp-ic k-${spKind(sp)}" viewBox="0 0 24 24" aria-hidden="true">${SP_ICO[spKind(sp)]}</svg>`;
 const spSub=sp=>[(sp.tipo||"").split(/[,—–(]/)[0].trim(),sp.gittata].filter(Boolean).join(" · ");
 /* dadi nel testo di un livello (es. 2d6 +2): evidenziati e usati per il promemoria del tiro */
@@ -1456,20 +1477,78 @@ $("cast").onclick=()=>{
 /* ---------- Promemoria del tiro: i dadi si tirano al tavolo, qui si registra il risultato ---------- */
 const rdlg=$("rolldlg");let rl=null;
 /* faccia di un d6 con i puntini, come sul dado vero */
+/* ---- dadi del tiro: sagome arcane (doppio contorno, nodi ai vertici), numero nel colore del tema ---- */
+const DSH={4:{o:'24,4 44,42 4,42',c:[24,30]},6:{o:'6,6 42,6 42,42 6,42',c:[24,24],pip:1},8:{o:'24,2 46,24 24,46 2,24',c:[24,24]},10:{o:'24,2 44,20 24,46 4,20',c:[24,22]},12:{o:'24,3 45,18 37,44 11,44 3,18',c:[24,26]},20:{o:'24,2 45,13 45,35 24,46 3,35 3,13',c:[24,24]}};
+const dsh=f=>DSH[f]||{o:Array.from({length:8},(_,i)=>{const a=Math.PI/8+i*Math.PI/4;return `${(24+21*Math.cos(a)).toFixed(1)},${(24+21*Math.sin(a)).toFixed(1)}`}).join(' '),c:[24,24]};
 const PIP={1:[[2,2]],2:[[1,1],[3,3]],3:[[1,1],[2,2],[3,3]],4:[[1,1],[3,1],[1,3],[3,3]],5:[[1,1],[3,1],[2,2],[1,3],[3,3]],6:[[1,1],[3,1],[1,2],[3,2],[1,3],[3,3]]};
-const pips=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${PIP[n].map(([x,y])=>`<circle cx="${x*6}" cy="${y*6}" r="2.7"/>`).join("")}</svg>`;
-/* un gruppo di facce per ogni dado: si tocca la faccia uscita sul dado vero */
+const dpts=f=>dsh(f).o.split(' ').map(p=>p.split(',').map(Number));
+function dface(f,n){const s=dsh(f),[x,y]=s.c,P=dpts(f),cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;
+  const inner=P.map(([a,b])=>`${(cx+(a-cx)*.8).toFixed(1)},${(cy+(b-cy)*.8).toFixed(1)}`).join(' ');
+  const mark=s.pip?PIP[n].map(([a,b])=>`<circle class="pip" cx="${24+(a-2)*8}" cy="${24+(b-2)*8}" r="2.6"/>`).join(''):`<text class="n" x="${x}" y="${y}"${n>99?' style="font-size:14px"':''}>${n}</text>`;
+  return `<svg class="dv" viewBox="0 0 48 48" aria-hidden="true"><polygon class="bd" points="${s.o}"/><polygon class="in" points="${inner}"/><polygon class="ou" points="${s.o}"/>${P.map(([a,b])=>`<circle class="nd" cx="${a}" cy="${b}" r="1.7"/>`).join('')}${mark}</svg>`}
+/* tipo d'effetto dal tipo d'incantesimo: attacco, difesa, utilità (anche percezione e cura), maledizione */
+const fxKind=sp=>({off:"off",dif:"dif",mal:"mal"})[spKind(sp)]||"uti";
+/* ---- motore degli effetti: anima solo i dadi scelti e si ferma da solo quando non ce ne sono ---- */
+const DFX=(()=>{const live=[],TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),CS=2.8,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let run=false,last=0,avg=16;
+  const SPR=(()=>{const c=document.createElement("canvas");c.width=c.height=32;const g=c.getContext("2d"),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,"rgba(255,245,215,1)");r.addColorStop(.3,"rgba(255,200,110,.9)");r.addColorStop(.6,"rgba(255,130,40,.35)");r.addColorStop(1,"rgba(255,90,20,0)");g.fillStyle=r;g.fillRect(0,0,32,32);return c})();
+  function mk(el,cls,W,H){const c=document.createElement("canvas");c.className=cls;c.style.width=W*CS+"px";c.style.height=H*CS+"px";c.style.left=-W*(CS-1)/2+"px";c.style.top=-H*(CS-1)/2+"px";const dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(W*CS*dpr);c.height=Math.round(H*CS*dpr);const g=c.getContext("2d");g.scale(dpr,dpr);g.translate(W*CS/2,H*CS/2);el.appendChild(c);return g}
+  function star(g,x,y,s,a){g.save();g.translate(x,y);g.rotate(a);g.beginPath();for(let i=0;i<4;i++){g.rotate(TAU/4);g.lineTo(0,-s);g.lineTo(s*.22,-s*.22)}g.closePath();g.fill();g.restore()}
+  function start(el){stop(el);if(reduce)return;const k=el.dataset.k,f=+el.dataset.f,W=el.clientWidth,H=el.clientHeight,R=Math.min(W,H)/2;if(!W)return;
+    if(k==="dif"){const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox","0 0 48 48");sv.setAttribute("class","ring");Object.assign(sv.style,{left:0,top:0,width:W+"px",height:H+"px",overflow:"visible"});sv.innerHTML=`<polygon points="${dsh(f).o}"/>`.repeat(2);el.appendChild(sv);return}
+    live.push({el,k,f,R,W,H,q:1,pool:[],p:[],acc:0,t0:performance.now(),back:mk(el,"back",W,H),front:mk(el,"front",W,H)});if(!run){run=true;last=performance.now();requestAnimationFrame(frame)}}
+  function stop(el){for(let i=live.length-1;i>=0;i--)if(live[i].el===el)live.splice(i,1);el.querySelectorAll("canvas,svg.ring").forEach(x=>x.remove())}
+  function stopAll(){live.slice().forEach(L=>stop(L.el))}
+  function frame(now){if(!live.length){run=false;return}const raw=now-last,dt=Math.max(0,Math.min(.05,raw/1000));last=now;if(raw>0&&raw<200)avg=avg*.95+raw*.05;
+    if(document.hidden){requestAnimationFrame(frame);return}
+    for(const L of live){const {back:b,front:fr,R,W,H}=L,t=(now-L.t0)/1000;[b,fr].forEach(g=>g.clearRect(-W*CS/2,-H*CS/2,W*CS,H*CS));
+      if(L.k==="off"){if(avg>20)L.q=Math.max(.3,L.q-dt*.5);else if(avg<15)L.q=Math.min(1,L.q+dt*.1);
+        /* onda A: 30 scintille sottili ogni 0,2 s fino a 1,3 volte il dado; onda B: una scintilla per vertice ogni 2,2 s */
+        const WV=[{n:30,size:.35,dur:1.5,every:.2,off:0,mx:1.3},{vx:1,size:2.2,dur:1.45,every:2.2,off:.45,mx:1.24}];
+        if(!L.nx){L.nx=WV.map(w=>t+w.off);L.V=dpts(L.f).map(([x,y])=>{const X=(x-24)/48*W,Y=(y-24)/48*H;return [Math.atan2(Y,X),Math.hypot(X,Y)]})}
+        const get=()=>L.pool.pop()||{};
+        WV.forEach((w,i)=>{if(t>=L.nx[i]){L.nx[i]+=w.every;if(w.vx)L.V.forEach(([a,d])=>{const s=get();s.a=a;s.u=0;s.dur=w.dur;s.size=w.size;s.mx=d*w.mx;L.p.push(s)});
+          else{const n=Math.round(w.n*L.q),o=rnd(0,TAU);for(let j=0;j<n;j++){const s=get();s.a=o+j/n*TAU+rnd(-.04,.04);s.u=0;s.dur=w.dur;s.size=w.size*rnd(.85,1.15);s.mx=R*w.mx*rnd(.92,1.08);L.p.push(s)}}}});
+        const B=[[],[],[],[],[],[],[],[]];let k=0;
+        for(let i=0;i<L.p.length;i++){const s=L.p[i];s.u+=dt/s.dur;if(s.u>=1){L.pool.push(s);continue}L.p[k++]=s;const u=s.u,e=1-Math.pow(1-u,2.2);s.r=s.mx*e;s.c=Math.cos(s.a);s.sn=Math.sin(s.a);s.r0=Math.max(0,s.r-(R*.22*Math.pow(1-u,1.2)+R*.03));s.al=u<.75?1:1-(u-.75)/.25;B[(s.size>1?4:0)+Math.min(3,Math.floor(s.al*4))].push(s)}
+        L.p.length=k;b.globalCompositeOperation="lighter";b.lineCap="round";
+        B.forEach((g,bi)=>{if(!g.length)return;const al=((bi%4)+.5)/4,big=bi>=4;b.strokeStyle=`rgba(255,${big?170:150},${big?80:60},${al*.8})`;b.lineWidth=big?2.6:.45;b.beginPath();for(const s of g){b.moveTo(s.c*s.r0,s.sn*s.r0);b.lineTo(s.c*s.r,s.sn*s.r)}b.stroke()});
+        for(const s of L.p){const d=s.size*(s.size>1?2.4:3.2);b.globalAlpha=s.al;b.drawImage(SPR,s.c*s.r-d,s.sn*s.r-d,d*2,d*2)}b.globalAlpha=1;b.globalCompositeOperation="source-over"}
+      if(L.k==="uti"){/* stelline che nascono sotto il dado, salgono scintillando e svaniscono in alto */
+        L.acc+=7*dt;while(L.acc>1){L.acc--;L.p.push({x:rnd(-1.05,1.05)*R,y:R*rnd(.9,1.15),vy:R*rnd(.45,.75),ph:rnd(0,TAU),s:rnd(1.6,2.8),front:Math.random()<.5,age:0})}
+        for(const s of L.p){s.age+=dt;s.y-=s.vy*dt;s.x+=Math.sin(t*1.5+s.ph)*R*.08*dt}L.p=L.p.filter(s=>s.y>-R*1.5);
+        for(const s of L.p){const g=s.front?fr:b,born=Math.min(1,s.age/.35),fade=Math.min(1,(s.y+R*1.5)/(R*.9)),al=born*fade,tw=.55+.45*Math.sin(t*9+s.ph),sz=s.s*(.6+.4*born)*(.8+.5*tw);g.fillStyle=`hsla(48,100%,${80+15*tw}%,${al})`;g.shadowColor="hsla(48,100%,75%,.9)";g.shadowBlur=4+6*tw;star(g,s.x,s.y,sz,s.ph+t*.8);g.shadowBlur=0}}
+      if(L.k==="mal"){/* buco nero dentro il dado: alone nero-cremisi sul bordo e materia risucchiata */
+        const br=.5+.5*Math.sin(t*1.6),P=dpts(L.f).map(([x,y])=>[(x-24)/48*W,(y-24)/48*H]),path=k=>{b.beginPath();P.forEach(([x,y],i)=>{i?b.lineTo(x*k,y*k):b.moveTo(x*k,y*k)});b.closePath()};
+        b.lineJoin="round";path(1.08);b.strokeStyle=`rgba(0,0,0,${.75+.2*br})`;b.lineWidth=9;b.shadowColor=`rgba(170,10,45,${.85+.15*br})`;b.shadowBlur=14+10*br;b.stroke();path(1.04);b.strokeStyle=`rgba(150,10,40,${.6+.3*br})`;b.lineWidth=2.5;b.shadowBlur=4;b.stroke();b.shadowBlur=0;
+        L.acc+=26*dt;while(L.acc>1){L.acc--;L.p.push({r:R*rnd(1.25,1.55),a:rnd(0,TAU),v:0,h:rnd(0,1)<.5?rnd(330,350):rnd(265,290),w:rnd(.8,1.6)})}
+        for(const s of L.p){s.v+=dt*R*(2.2*(R/s.r)**2+.4);s.r-=s.v*dt}L.p=L.p.filter(s=>s.r>R*.85);
+        for(const s of L.p){const c=Math.cos(s.a),sn=Math.sin(s.a),len=Math.min(R*.4,s.v*.07),al=Math.min(1,(s.r-R*.85)/(R*.2))*.9;b.strokeStyle=`hsla(${s.h},75%,${60+15*(1-al)}%,${al})`;b.lineWidth=s.w;b.beginPath();b.moveTo(c*s.r,sn*s.r);b.lineTo(c*(s.r+len),sn*(s.r+len));b.stroke()}}}
+    requestAnimationFrame(frame)}
+  return {start,stop,stopAll,live}})();
+/* un gruppo di facce per ogni dado: si tocca la faccia uscita sul dado vero; con 3 dadi o più si può dare solo il totale */
 function openRoll(sp,lvl,dice){const m=DICE.exec(dice),n=Math.max(1,Math.min(10,+m[1]||1)),f=Math.max(2,Math.min(100,+m[2])),k=m[3]?+m[3].replace(/\s/g,"").replace("−","-"):0;
-  rl={name:sp.name,ps:lvl.ps,dice,n,f,k,v:Array(n).fill(null)};$("rl-t").textContent=sp.name;$("rl-d").textContent=dice;$("rl-x").innerHTML=diceHi(lvl.text);
-  $("rl-dice").innerHTML=rl.v.map((_,i)=>`<div class="rl-die" role="group" aria-label="Dado ${i+1} di ${n}, d${f}">${n>1?`<span class="rl-dn">Dado ${i+1}</span>`:""}<div class="rl-fs${f>12?" many":""}${f===6?" d6":""}">${Array.from({length:f},(_,j)=>`<button type="button" data-d="${i}" data-f="${j+1}" aria-pressed="false" aria-label="${j+1}">${f===6?pips(j+1):j+1}</button>`).join("")}</div></div>`).join("");
+  DFX.stopAll();rl={name:sp.name,ps:lvl.ps,dice,n,f,k,fx:fxKind(sp),v:Array(n).fill(null),mode:0,tot:null};$("rl-t").textContent=sp.name;$("rl-d").textContent=dice;$("rl-x").innerHTML=diceHi(lvl.text);
+  rdlg.style.setProperty("--fx",`var(--fx-${rl.fx})`);
+  $("rl-dice").innerHTML=rl.v.map((_,i)=>`<div class="rl-die" role="group" aria-label="Dado ${i+1} di ${n}, d${f}">${n>1?`<span class="rl-dn">Dado ${i+1}</span>`:""}<div class="rl-fs${f>12?" many":""}">${Array.from({length:f},(_,j)=>`<button type="button" class="rdie" data-d="${i}" data-f="${j+1}" data-k="${rl.fx}" data-s="${f}" aria-pressed="false" aria-label="${j+1}">${dface(f,j+1)}</button>`).join("")}</div></div>`).join("");
+  $("rl-tabs").hidden=n<3;$("rl-totg").innerHTML=n>=3?Array.from({length:n*f-n+1},(_,j)=>`<button type="button" data-t="${j+n}" aria-pressed="false">${j+n}</button>`).join(""):"";
   drawRoll();openDlg(rdlg)}
-function drawRoll(){if(!rl)return;const done=rl.v.every(x=>x!=null),sum=rl.v.reduce((a,b)=>a+(b||0),0)+rl.k;
-  $("rl-dice").querySelectorAll("[data-d]").forEach(b=>b.setAttribute("aria-pressed",rl.v[+b.dataset.d]===+b.dataset.f));
-  const parts=rl.v.map(x=>x==null?"?":x);$("rl-tot").innerHTML=rl.v.some(x=>x!=null)?`${parts.join(" + ")}${rl.k?` ${rl.k>0?"+":"−"} ${Math.abs(rl.k)}`:""} = <b>${done?sum:"…"}</b>`:"";
+function drawRoll(){if(!rl)return;const tm=rl.mode===1;$("rl-dice").hidden=tm;$("rl-totg").hidden=!tm;
+  $("rl-tabs").querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===rl.mode));
+  $("rl-totg").querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===rl.tot));
+  $("rl-dice").querySelectorAll("[data-d]").forEach(b=>{const on=!tm&&rl.v[+b.dataset.d]===+b.dataset.f;if((b.getAttribute("aria-pressed")==="true")!==on){b.setAttribute("aria-pressed",on);if(on)DFX.start(b);else DFX.stop(b)}});
+  let done,sum;if(tm){done=rl.tot!=null;sum=(rl.tot||0)+rl.k;$("rl-tot").innerHTML=done?`${rl.tot}${rl.k?` ${rl.k>0?"+":"−"} ${Math.abs(rl.k)}`:""} = <b>${sum}</b>`:""}
+  else{done=rl.v.every(x=>x!=null);sum=rl.v.reduce((a,b)=>a+(b||0),0)+rl.k;const parts=rl.v.map(x=>x==null?"?":x);$("rl-tot").innerHTML=rl.v.some(x=>x!=null)?`${parts.join(" + ")}${rl.k?` ${rl.k>0?"+":"−"} ${Math.abs(rl.k)}`:""} = <b>${done?sum:"…"}</b>`:""}
   $("rl-ok").disabled=!done}
-$("rl-dice").onclick=e=>{const b=e.target.closest("[data-d]");if(!b||!rl)return;const i=+b.dataset.d,f=+b.dataset.f;rl.v[i]=rl.v[i]===f?null:f;drawRoll()};
+$("rl-dice").onclick=e=>{const b=e.target.closest("[data-d]");if(!b||!rl)return;const i=+b.dataset.d,f=+b.dataset.f;rl.v[i]=rl.v[i]===f?null:f;
+  if(rl.v[i]===f){b.classList.remove("roll");void b.offsetWidth;b.classList.add("roll");try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}drawRoll()};
+$("rl-tabs").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||!rl)return;rl.mode=+b.dataset.m;drawRoll()};
+$("rl-totg").onclick=e=>{const b=e.target.closest("[data-t]");if(!b||!rl)return;const v=+b.dataset.t;rl.tot=rl.tot===v?null:v;if(rl.tot!=null)try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}drawRoll()};
+rdlg.addEventListener("close",()=>DFX.stopAll());
 $("rl-x-b").onclick=()=>closeDlg(rdlg);
-$("rl-ok").onclick=()=>{if(rl&&rl.v.every(x=>x!=null)){const r=rl,sum=r.v.reduce((a,b)=>a+b,0)+r.k;act(()=>log(`<b>${esc(r.name)}</b> (${r.ps} PS): tiro ${esc(r.dice)} → ${r.v.join(" + ")}${r.k?` ${r.k>0?"+":"−"} ${Math.abs(r.k)}`:""} = <b>${sum}</b>.`))}closeDlg(rdlg)};
+$("rl-ok").onclick=()=>{if(!rl)return;const r=rl,ks=r.k?` ${r.k>0?"+":"−"} ${Math.abs(r.k)}`:"";
+  if(r.mode===1&&r.tot!=null)act(()=>log(`<b>${esc(r.name)}</b> (${r.ps} PS): tiro ${esc(r.dice)} → totale ${r.tot}${ks} = <b>${r.tot+r.k}</b>.`));
+  else if(r.mode!==1&&r.v.every(x=>x!=null)){const sum=r.v.reduce((a,b)=>a+b,0)+r.k;act(()=>log(`<b>${esc(r.name)}</b> (${r.ps} PS): tiro ${esc(r.dice)} → ${r.v.join(" + ")}${ks} = <b>${sum}</b>.`))}
+  closeDlg(rdlg)};
 /* ---------- Pelle di Pietra: pop-up ---------- */
 const sdlg=$("stonedlg");
 const openDlg=d=>{if(d.showModal)d.showModal();else d.setAttribute("open","")};

@@ -186,6 +186,23 @@ ok(await E(()=>!S.items.some(i=>i.id==='one')&&!$('itemact').open),"Usa sull'ult
 const grp=await E(()=>[...document.querySelectorAll('#items .it-g span')].map(x=>x.textContent).join(','));ok(/Zaino/.test(grp),'gruppi visibili: '+grp);
 await inv('inventario');
 
+// 11. tiro dei dadi: sagome arcane, effetto per tipo d'incantesimo, solo il totale
+cur='Tiro dei dadi';await p.setViewportSize({width:390,height:844});await load('Nefastor');
+await E(()=>{const sp=spellsOf().find(s=>s.name==='Palla di Fuoco');ui.open=sp.id;ui.sel[sp.id]=1;render();$('cast').click()});await p.waitForTimeout(200);
+ok(await E(()=>$('rolldlg').open&&document.querySelectorAll('#rl-dice .rdie').length===12),'2d6: due gruppi da 6 facce');
+ok(await E(()=>rl.fx==='off'&&$('rl-tabs').hidden),'Palla di Fuoco → effetto Attacco, niente "Solo il totale" con 2 dadi');
+await click('.rdie[data-d="0"][data-f="4"]');await click('.rdie[data-d="1"][data-f="6"]');await p.waitForTimeout(150);
+ok(await E(()=>DFX.live.length===2&&document.querySelectorAll('#rl-dice canvas').length===4),'effetto acceso solo sui 2 dadi scelti');
+ok(await E(()=>$('rl-tot').textContent.replace(/\s/g,'')==='4+6+2=12'&&!$('rl-ok').disabled),'totale 4 + 6 + 2 = 12');
+await click('.rdie[data-d="1"][data-f="6"]');ok(await E(()=>DFX.live.length===1&&$('rl-ok').disabled),'deselezione spegne l\'effetto e disattiva Registra');
+await click('.rdie[data-d="1"][data-f="2"]');await click('#rl-ok');await p.waitForTimeout(100);ok(await E(()=>/tiro 2d6 \+2 → 4 \+ 2 \+ 2 = <b>8<\/b>/.test(S.log[0].t)&&!$('rolldlg').open&&DFX.live.length===0),'Registra scrive nel registro e ferma gli effetti');
+await E(()=>{act(()=>{S.spi=MAX.spi});const sp=spellsOf().find(s=>s.name==='Palla di Fuoco');ui.open=sp.id;ui.sel[sp.id]=2;render();$('cast').click()});await p.waitForTimeout(200);
+ok(await E(()=>!$('rl-tabs').hidden),'3d6: compare "Solo il totale"');
+await click('#rl-tabs [data-m="1"]');await click('#rl-totg [data-t="14"]');await click('#rl-ok');
+ok(await E(()=>/totale 14 \+ 3 = <b>17<\/b>/.test(S.log[0].t)),'solo il totale: 14 + 3 = 17 nel registro');
+ok(await E(()=>{const k=n=>fxKind(spellsOf().find(s=>s.name===n));return k('Pelle di Pietra')==='dif'&&k('Sfinimento')==='mal'&&k('Rivelare')==='uti'}),'tipi: Pelle di Pietra difesa, Sfinimento maledizione, Rivelare utilità');
+await inv('tiro dei dadi');
+
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
 for(const W of [390,320]){cur='Testi lunghi '+W+'px';await p.setViewportSize({width:W,height:844});await load('Nefastor');
  const L='Rfgjgdeugddsusrutsuttudutssutustustutsxyzqwertyuioplkjhgfdsa';
