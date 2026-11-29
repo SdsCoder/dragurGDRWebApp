@@ -1,0 +1,217 @@
+const {chromium}=require('playwright');
+/* Batteria di test della scheda Dralgûr. Si lancia con: sh tests/run.sh
+   Apre l'app in un browser automatico, la usa come un giocatore e controlla valori, impaginazione ed errori. */
+const path=require('path'),fs=require('fs');
+const OUT=process.argv[2]||path.join(__dirname,'out');fs.mkdirSync(OUT,{recursive:true});
+const BASE=process.env.BASE||'http://localhost:8765';
+const R=[];let cur='';
+const ok=(c,msg,extra)=>{R.push({t:cur,ok:!!c,msg,extra});};
+(async()=>{
+const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:390,height:800}});
+const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
+const E=(f,a)=>p.evaluate(f,a);
+const inv=async(label)=>{const r=await E(()=>{const bad=[];
+  if(!(S.vig>=0&&S.vig<=MAX.vig))bad.push(`vig ${S.vig}/${MAX.vig}`);
+  if(!(S.spi>=0&&S.spi<=MAX.spi))bad.push(`spi ${S.spi}/${MAX.spi}`);
+  STATN.forEach(n=>{const l=lvlOf(n),m=modOf(n);if(!(l>=0&&l<=18)||!Number.isFinite(m))bad.push(`${n} lvl ${l} mod ${m}`)});
+  if(!(corpoE()>=0&&menteE()>=0))bad.push('difesa negativa');
+  const t=document.body.innerText;if(/\bNaN\b|undefined|\[object/.test(t))bad.push('testo: '+(t.match(/.{0,30}(NaN|undefined|\[object).{0,30}/)||[''])[0]);
+  if(document.documentElement.scrollWidth>innerWidth+1)bad.push('scroll orizzontale '+document.documentElement.scrollWidth);
+  const n=actSrc().length;if(n&&$('cdbar').hidden)bad.push('barra effetti nascosta con '+n+' effetti');
+  return bad});ok(!r.length&&!errs.length,`[${label}] invarianti`,[...r,...errs.splice(0)]);};
+const click=sel=>E(s=>{const e=document.querySelector(s);if(!e)throw new Error('manca '+s);e.click()},sel);
+const load=async name=>{await p.goto(BASE+'/index.html');await E(()=>localStorage.clear());await p.goto(BASE+'/index.html');await p.waitForTimeout(400);await p.click(`text=${name}`);await p.waitForTimeout(300);};
+
+// 1. carica ogni personaggio e apri tutte le sezioni
+for(const ch of ['Nefastor','Dûrgrim','Morkalia','Xylïa']){cur='Personaggio '+ch;await load(ch);
+  for(const sec of ['sec-spells','sec-stats','sec-def','inv-sec','pp-sec']){await E(s=>{const sct=document.getElementById(s);sct.hidden=false},sec)}
+  await inv(ch+' sezioni aperte');
+  const info=await E(()=>({vig:S.vig,mv:MAX.vig,spi:S.spi,ms:MAX.spi,cls:S.cfg.cls,race:S.cfg.race,items:S.items.length,spells:S.cfg.spells.length}));ok(info.mv>0,`${ch}: ${JSON.stringify(info)}`);
+}
+
+// 2. Dûrgrim (non anziano): combinazioni effetti
+cur='Combinazioni effetti';await load('Dûrgrim');
+const base=await E(()=>({F:lvlOf('Forza'),T:lvlOf('Tenacia'),corpo:corpoE(),arm:armE('torso'),mv:MAX.vig,ms:MAX.spi}));
+await E(()=>{S.items.push(
+ {id:'pF',name:'Pozione di forza',kind:'pot',bon:[{t:'lvl:Forza',v:2}],dur:2,w:0.5},
+ {id:'pM',name:'Pozione maledetta',kind:'pot',bon:[{t:'corpo',v:-1},{t:'hv',v:3}],dur:null,w:0.5},
+ {id:'pV',name:'Elisir fiacco',kind:'pot',bon:[{t:'vig',v:-3}],dur:null,w:0.5},
+ {id:'aR',name:'Anello maledetto',kind:'equip',worn:false,bon:[{t:'lvl:Forza',v:-1},{t:'arm:torso',v:1}],w:0});
+ S.items.forEach(normItem);render()});
+// condizione via UI
+await click('#cd-add');await p.fill('#cd-name','Febbre');await E(()=>{const r=$('cd-eff').firstElementChild;r.querySelector('select').value='Tenacia';r.dataset.v=-2;r.querySelector('output').textContent='−2'});
+await E(()=>$('condform').requestSubmit());await p.waitForTimeout(100);
+ok(await E(()=>S.cond.length===1&&S.cond[0].eff[0].n==='Tenacia'&&S.cond[0].eff[0].v===-2),'condizione creata da dialogo');
+await inv('dopo condizione');
+for(const id of ['pF','pM','pV']){await click(`[data-id="${id}"]`);await click('#ia-use');}
+await click('[data-id="aR"]');await click('#ia-wear');await E(()=>closeDlg($('itemact')));
+const st=await E(()=>({F:lvlOf('Forza'),T:lvlOf('Tenacia'),corpo:corpoE(),arm:armE('torso'),mv:MAX.vig,vig:S.vig,fx:S.fx.map(f=>[f.name,f.r]),src:actSrc().length,grp:cdStats().map(g=>g.n)}));
+ok(st.F===base.F+2-1,`Forza ${base.F} +2 pozione −1 anello = ${st.F}`);
+ok(st.T===Math.max(0,base.T-2),`Tenacia ${base.T} −2 febbre = ${st.T}`);
+ok(st.arm===base.arm+1,`Armatura torso ${base.arm} +1 = ${st.arm}`);
+ok(st.mv===base.mv-3,`Vigore max ${base.mv} −3 = ${st.mv}, Vigore attuale ${st.vig}`);
+ok(st.src===5,`fonti nella barra: ${st.src} (attese 5) gruppi ${st.grp}`);
+ok(JSON.stringify(st.fx)==JSON.stringify([['Pozione di forza',2],['Pozione maledetta',null],['Elisir fiacco',null]]),'effetti attivi '+JSON.stringify(st.fx));
+await inv('tutti attivi');
+// danni sul torso: verifica calcolo
+const dm=await E(()=>{setDmg(10);$('dm-z').value='Torso';const v0=S.vig,exp=Math.max(0,10-armE('torso')-corpoE()-(S.stone.v||0));$('hitform').requestSubmit();return {v0,v1:S.vig,exp}});
+ok(dm.v0-dm.v1===dm.exp,`danno 10 al torso: tolti ${dm.v0-dm.v1}, attesi ${dm.exp}`);
+await inv('dopo danno');
+// fine round x2 → scade pozione forza
+await click('#hud-fx-r');ok(await E(()=>S.fx.find(f=>f.name==='Pozione di forza').r===1),'fine round: 2→1');
+await click('#hud-fx-r');ok(await E(()=>!S.fx.some(f=>f.name==='Pozione di forza')&&S.fx.length===2),'fine round: pozione forza scaduta, scena intatte');
+ok(await E(()=>lvlOf('Forza'))===base.F-1,'Forza torna a base −1 (anello)');
+await inv('dopo fine round');
+// fine scena dalla barra
+await E(()=>{ui.cdMore=true;ui.cdTip=null;renderConds()});
+const hasScene=await E(()=>!!document.querySelector('[data-cdscene]'));ok(hasScene,'pulsante Fine scena presente');
+await click('[data-cdscene]');
+const af=await E(()=>({fx:S.fx.length,corpo:corpoE(),mv:MAX.vig,vig:S.vig}));
+ok(af.fx===0&&af.mv===base.mv,`fine scena: effetti ${af.fx}, Vigore max ${af.mv}`);
+ok(true,`NOTA Vigore attuale dopo fine Elisir fiacco: ${af.vig}/${af.mv} (resta abbassato, non torna su da solo)`);
+await inv('dopo fine scena');
+// undo x3 ripristina effetti scena
+await click('#undo');ok(await E(()=>S.fx.length===2),'annulla Fine scena: effetti tornano');
+await click('#redo');ok(await E(()=>S.fx.length===0),'ripeti Fine scena');
+// togli anello dalla barra
+await E(()=>{ui.cdMore=true;renderConds()});await click('[data-cdoff="aR"]');
+ok(await E(()=>!S.items.find(i=>i.id==='aR').worn&&lvlOf('Forza')===lvlBase('Forza')),'Togli anello dalla barra');
+// modifica condizione dalla barra → dialogo
+await E(()=>{ui.cdMore=true;renderConds()});await click('[data-cded]');ok(await E(()=>$('conddlg').open),'Modifica condizione apre il dialogo');
+await click('#cd-del');await click('#cd-del');ok(await E(()=>S.cond.length===0),'condizione rimossa (doppio tocco)');
+await inv('pulito');
+ok(await E(()=>$('cdbar').hidden),'barra vuota nascosta');
+
+// 3. ricarica: persistenza + migrazione r:0
+cur='Persistenza';
+await E(()=>{act(()=>{S.fx.push({id:'x1',name:'Vecchia pozione',bon:[{t:'mente',v:-1}],r:0});S.items.find(i=>i.id==='aR').worn=true})});
+await p.reload();await p.waitForTimeout(400);
+const pr=await E(()=>({fx:S.fx.map(f=>[f.name,f.r]),worn:S.items.find(i=>i.id==='aR').worn,bar:!$('cdbar').hidden}));
+ok(pr.fx.length===1&&pr.fx[0][1]===null,'migrazione r:0 → fine scena '+JSON.stringify(pr.fx));
+ok(pr.worn&&pr.bar,'dopo ricarica: anello indossato e barra visibile');
+await inv('dopo ricarica');
+
+// 4. oggetti: rimuovere oggetto indossato, modificare bonus da indossato
+cur='Oggetti';
+await click('[data-id="aR"]');await click('#ia-del');await click('#ia-del');ok(await E(()=>!S.items.some(i=>i.id==='aR')&&!actSrc().some(s=>s.id==='aR')),'× su oggetto indossato: effetti spariscono');
+await click('#undo');
+// modifica via dialogo: cambia bonus
+await E(()=>openItem('aR'));await E(()=>{$('ie-bon').innerHTML='';addBonRow('mente',2)});await E(()=>$('itemedit').requestSubmit());
+ok(await E(()=>S.items.find(i=>i.id==='aR').bon[0].t==='mente'&&cdStats().some(g=>g.n==='Difesa')),'modifica bonus di oggetto indossato aggiorna la barra');
+// creazione nuova pozione da dialogo
+await click('#it-full');await p.fill('#ie-name','Pozione test');await E(()=>{setKind('pot');$('ie-bon').innerHTML='';addBonRow('lvl:Agilità',1);setDur(3)});await E(()=>$('itemedit').requestSubmit());
+const np=await E(()=>S.items.find(i=>i.name==='Pozione test'));ok(np&&np.kind==='pot'&&np.dur===3,'pozione creata da dialogo '+JSON.stringify(np&&{k:np.kind,d:np.dur}));
+await E(()=>{setKind?0:0});
+// pozione nuova "fine scena" creata da dialogo
+await click('#it-full');await p.fill('#ie-name','Pozione scena');await E(()=>{setKind('pot');$('ie-bon').innerHTML='';addBonRow('corpo',-1);setDur(0)});await E(()=>$('itemedit').requestSubmit());
+const id2=await E(()=>S.items.find(i=>i.name==='Pozione scena').id);await click(`[data-id="${id2}"]`);await click('#ia-use');
+ok(await E(()=>S.fx.find(f=>f.name==='Pozione scena').r===null),'pozione fine scena creata da dialogo → r null');
+// peso
+const w=await E(()=>{const w0=weight();act(()=>S.items.push(normItem({id:'heavy',name:'Incudine',w:99})));return {w0,w1:weight(),over:!$('w-over').hidden}});
+ok(w.w1===w.w0+99&&w.over,'sovraccarico mostrato');
+await inv('oggetti');
+
+// 5. Nefastor (anziano): blocco caratteristiche fisiche
+cur='Anziano';await load('Nefastor');
+const n0=await E(()=>lvlOf('Forza'));
+await E(()=>{act(()=>S.fx.push({id:'f1',name:'Pozione di forza',bon:[{t:'lvl:Forza',v:2}],r:3}))});
+const n1=await E(()=>({F:lvlOf('Forza'),bar:cdStats().map(g=>g.n+cdArr(g)).join(',')}));
+ok(n1.F===n0,`anziano: Forza resta ${n1.F} con pozione +2 (regola ERS)`);
+ok(true,`NOTA la barra mostra comunque ${n1.bar}: il bonus appare ma non ha effetto`);
+// spirito max scende con malus INT (Mago)
+const sp=await E(()=>{const m0=MAX.spi;act(()=>S.cond.push({id:'c',name:'Nebbia',eff:[{n:'Intelletto',v:-6}],note:''}));return {m0,m1:MAX.spi,spi:S.spi}});
+ok(sp.m1<sp.m0&&sp.spi<=sp.m1,`Spirito max ${sp.m0}→${sp.m1}, attuale ${sp.spi} riallineato`);
+await inv('anziano');
+// lancio incantesimo
+cur='Incantesimi';
+const cast=await E(()=>{const sp=spellsOf().find(s=>s.levels.length&&s.levels[0].ps<=S.spi);if(!sp)return null;ui.open=sp.id;ui.sel[sp.id]=0;render();const b=S.spi;$('cast').click();return {name:sp.name,b,a:S.spi,ps:sp.levels[0].ps}});
+ok(cast&&cast.b-cast.a===cast.ps,'lancio: '+JSON.stringify(cast));
+// Pelle di Pietra + fine round
+const pp=await E(()=>{act(()=>{S.spi=MAX.spi});const sp=spellsOf().find(s=>/pelle di pietra/i.test(s.name));if(!sp)return 'assente';ui.open=sp.id;ui.sel[sp.id]=0;render();$('cast').click();return 'ok'});
+if(pp==='ok'){await click('#st-me');await click('[data-r="2"]');const s1=await E(()=>({...S.stone,corpo:corpoE()}));ok(s1.v===1&&s1.r===2,'Pelle di Pietra +1 per 2 round '+JSON.stringify(s1));
+ await click('#hud-fx-r');await click('#hud-fx-r');{const z=await E(()=>({st:S.stone,fx:S.fx.map(f=>[f.name,f.r])}));ok(z.st.v===0&&z.fx.length===1&&z.fx[0][1]===1,'dopo 2 Fine round: Pelle di Pietra finita, pozione 3→1 '+JSON.stringify(z));}}
+else ok(false,'Pelle di Pietra non trovata');
+await inv('incantesimi');
+// riposo / dormire / reset
+cur='Riposo e reset';
+await E(()=>act(()=>{S.vig=1;S.spi=0;S.fx.push({id:'z',name:'Scena',bon:[{t:'mente',v:1}],r:null})}));
+await click('#rest');const r1=await E(()=>({vig:S.vig,spi:S.spi}));ok(r1.vig>=1,'riposo '+JSON.stringify(r1));
+await click('#sleep');const r2=await E(()=>({vig:S.vig,spi:S.spi}));ok(r2.spi>=r1.spi,'dormito '+JSON.stringify(r2));
+await click('#reset');await click('#reset');const r3=await E(()=>({vig:S.vig,mv:MAX.vig,fx:S.fx.length,cond:S.cond.length}));
+ok(r3.vig===r3.mv&&r3.fx===0,'reset: '+JSON.stringify(r3)+' (le condizioni restano)');
+await inv('reset');
+// borsa
+cur='Borsa';const cu=await E(()=>{const c0=S.cu;document.querySelector('[data-coin="100"]').click();document.querySelector('[data-coin="-1"]').click();return [c0,S.cu]});ok(cu[1]===cu[0]+99,'borsa +1 oro −1 rame '+cu);
+// backup export/import
+cur='Backup';
+await E(()=>$('bk-exp-no').click());await p.waitForTimeout(300);
+const txt=await E(()=>$('bk-out').value);ok(txt&&txt.length>100,'export backup '+(txt||'').length+' caratteri');
+const snap=await E(()=>JSON.stringify({c:S.cond,i:S.items.map(i=>i.name),cu:S.cu}));
+await E(()=>act(()=>{S.cond=[];S.items=[];S.cu=0}));
+await E(t=>{$('bk-in').value=t},txt);await E(()=>$('bk-imp').click());await E(()=>$('bk-imp').click());await p.waitForTimeout(300);
+ok(await E(()=>JSON.stringify({c:S.cond,i:S.items.map(i=>i.name),cu:S.cu}))===snap,'import ripristina condizioni, oggetti, borsa');
+await inv('backup');
+// schermo stretto 320
+cur='Schermo stretto';await p.setViewportSize({width:320,height:640});
+await E(()=>{act(()=>{S.cond.push({id:'w',name:'Maledizione lunghissima del sangue nero',eff:STATN.map(n=>({n,v:-1})),note:''});S.items.push(normItem({id:'wl',name:'Amuleto dal nome molto lungo',kind:'equip',worn:true,bon:[{t:'arm:torso',v:-2},{t:'arm:bs',v:3},{t:'corpo',v:1}],w:0}))});ui.cdMore=true;renderConds()});
+await p.waitForTimeout(100);
+const tipBox=await E(()=>{const r=$('cdtip').getBoundingClientRect();return {l:r.left,r:r.right,w:innerWidth,h:r.height}});
+ok(tipBox.l>=0&&tipBox.r<=tipBox.w,'dettaglio effetti dentro lo schermo a 320px '+JSON.stringify(tipBox));
+await p.screenshot({path:OUT+'/narrow.png'});
+await inv('320px');
+
+// 10. inventario: gruppi, quantità, scheda azioni
+cur='Inventario';await p.setViewportSize({width:390,height:844});await load('Nefastor');
+const g0=await E(()=>({rows:S.items.map(i=>i.name+'×'+i.qty),grp:[...document.querySelectorAll('#items .it-g span')].map(x=>x.textContent)}));
+ok(g0.rows.filter(r=>/Razione/.test(r)).length===1,'razioni uguali unite in una riga: '+g0.rows.join(', '));
+const w0=await E(()=>weight());
+await E(()=>act(()=>S.items.push(normItem({id:'q1',name:'Freccia',w:0.1,qty:1}),normItem({id:'q2',name:'freccia',w:0.1}))));await E(()=>act(()=>mergeItems()));
+ok(await E(()=>S.items.filter(i=>/freccia/i.test(i.name)).length===1&&S.items.find(i=>/freccia/i.test(i.name)).qty===2),'nuovo oggetto identico si somma alla quantità');
+const rz=await E(()=>S.items.find(i=>/Razione/.test(i.name)).id);
+await click(`[data-id="${rz}"]`);ok(await E(()=>$('itemact').open),'tocco su oggetto apre la scheda azioni');
+const q0=await E(()=>iaIt().qty);await click('#ia-qp');ok(await E(()=>iaIt().qty)===q0+1,'+ quantità');await click('#ia-qm');ok(await E(()=>iaIt().qty)===q0,'− quantità');
+const wq=await E(()=>{const i=iaIt();return [weight(),i.w,i.qty]});ok(Math.abs(wq[0]-w0-0.2)<1e-9,'peso conta la quantità: '+JSON.stringify(wq));
+await click('#ia-use');ok(await E(()=>iaIt()&&iaIt().qty)===q0-1,'Usa scala di 1 e la scheda resta aperta');
+await click('#ia-eq');ok(await E(()=>iaIt().eq&&itGrp(iaIt())==='on'),'Metti addosso: passa nel gruppo Addosso');await click('#ia-eq');
+ok(await E(()=>itGrp(iaIt())==='cons'),'Riponi: torna nei Consumabili');
+await click('#ia-edit');ok(await E(()=>$('itemdlg').open&&!$('itemact').open),'Modifica apre il dialogo oggetto');await E(()=>closeDlg($('itemdlg')));
+await click(`[data-id="${rz}"]`);await click('#ia-del');ok(await p.evaluate(rz=>S.items.some(i=>i.id===rz),rz),'Elimina al primo tocco non elimina');await click('#ia-del');
+ok(await p.evaluate(rz=>!S.items.some(i=>i.id===rz)&&!$('itemact').open,rz),'Elimina al secondo tocco elimina tutta la riga');
+await click('#undo');ok(await p.evaluate(rz=>S.items.some(i=>i.id===rz),rz),'Annulla ripristina');
+// ultimo consumabile: scheda si chiude
+await E(()=>act(()=>S.items.push(normItem({id:'one',name:'Pozione unica',kind:'pot',bon:[{t:'hv',v:2}],w:0.5}))));await click('[data-id="one"]');await click('#ia-use');
+ok(await E(()=>!S.items.some(i=>i.id==='one')&&!$('itemact').open),"Usa sull'ultimo pezzo: oggetto rimosso e scheda chiusa");
+const grp=await E(()=>[...document.querySelectorAll('#items .it-g span')].map(x=>x.textContent).join(','));ok(/Zaino/.test(grp),'gruppi visibili: '+grp);
+await inv('inventario');
+
+// 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
+for(const W of [390,320]){cur='Testi lunghi '+W+'px';await p.setViewportSize({width:W,height:844});await load('Nefastor');
+ const L='Rfgjgdeugddsusrutsuttudutssutustustutsxyzqwertyuioplkjhgfdsa';
+ await E(L=>{act(()=>{S.cfg.name=L;S.cfg.race='Umano anziano '+L;S.cfg.trait=L;S.cfg.traitdesc=L;S.cfg.info=L;
+  S.items.push(normItem({id:'L1',name:L,w:1,dmg:L,note:L}),normItem({id:'L2',name:L,kind:'equip',worn:true,bon:[{t:'lvl:Forza',v:-1},{t:'arm:torso',v:1}],w:0}),normItem({id:'L3',name:L,kind:'pot',bon:[{t:'corpo',v:-1}],dur:3,w:0}));
+  S.cond.push({id:'LC',name:L,eff:[{n:'Agilità',v:-1}],note:L});S.fx.push({id:'LF',name:L,bon:[{t:'mente',v:1}],r:3});S.stone={v:1,r:2};
+  S.people.push({id:'LP',name:L,tags:[L,'corto'],notes:L+'\n'+L,hasImg:false});S.cronaca=L;S.inv=L;
+  const sp=S.cfg.spells[0];Object.assign(sp,{name:L,tipo:L,gittata:L,bersagli:L,durata:L,desc:L,note:L});sp.levels[0].label=L;sp.levels[0].text=L;log(L)})},L);
+ const over=()=>E(()=>{const vw=document.documentElement.clientWidth,out=new Set();
+  const vis=e=>{const s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&e.getClientRects().length};
+  document.querySelectorAll('body *').forEach(e=>{if(!vis(e)||e.closest('[hidden]'))return;const dl=e.closest('dialog');if(dl&&!dl.open)return;
+   if(e.closest('svg,.arc,.arc-bg,.gbar,#hud-fx-t'))return;const r=e.getBoundingClientRect();if(!r.width)return;
+   if(r.right>vw+1||r.left<-1){const h=e.closest('[id]');out.add((h?'#'+h.id+' ':'')+e.tagName.toLowerCase()+` ${Math.round(r.left)}..${Math.round(r.right)}/${vw}`)}});
+  if(document.documentElement.scrollWidth>vw)out.add('pagina larga '+document.documentElement.scrollWidth);return [...out].slice(0,6)});
+ const steps=[['tutte le sezioni',()=>{['sec-spells','sec-stats','sec-def','inv-sec','pp-sec'].forEach(id=>{if(!openSecs.includes(id))document.querySelector(`.dk[data-sec="${id}"]`).click()});$('race-i').click()}],
+  ['incantesimo aperto',()=>{ui.open=S.cfg.spells[0].id;render()}],
+  ['effetti: elenco',()=>{ui.cdMore=true;ui.cdTip=null;renderConds()}],['effetti: Difesa',()=>{ui.cdMore=false;ui.cdTip='Difesa';renderConds()}],
+  ['dialogo oggetto',()=>{ui.cdTip=null;renderConds();openItem('L1')}],['dialogo condizione',()=>openCond('LC')],
+  ['anteprima personaggio',()=>openPd('LP')],['modulo personaggio',()=>openPerson('LP')],['registro',()=>$('logbtn').click()],
+  ['configurazione',()=>openCfg()],['modifica incantesimo',()=>openSp(0)],['upgrade',()=>$('upg-b').click()],['impostazioni',()=>$('setbtn').click()]];
+ for(const [n,f] of steps){await E(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.evaluate(f);await p.waitForTimeout(150);const o=await over();ok(!o.length,`${n}: nulla fuori schermo`,o)}
+ await E(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));ok(!errs.length,'nessun errore JS',errs.splice(0));
+}
+await b.close();
+const fails=R.filter(x=>!x.ok);
+R.forEach(x=>console.log((x.ok?'OK  ':'FAIL')+' '+x.t+' :: '+x.msg+(x.extra&&x.extra.length?' '+JSON.stringify(x.extra):'')));
+console.log(`\n${R.length-fails.length}/${R.length} OK`);
+})().catch(e=>{console.log('CRASH '+cur+': '+e.message);R.forEach(x=>console.log((x.ok?'OK  ':'FAIL')+' '+x.t+' :: '+x.msg+(x.extra&&x.extra.length?' '+JSON.stringify(x.extra):'')));process.exit(1)});
+process.on('exit',()=>{if(R.some(x=>!x.ok))process.exitCode=1});
