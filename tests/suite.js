@@ -222,6 +222,18 @@ ok(await p.evaluate(async()=>{const sp=spellsOf().find(s=>s.name==='Palla di Fuo
 ok(await E(()=>{const sp=spellsOf().find(s=>s.name==='Palla di Fuoco');act(()=>{S.spi=MAX.spi});ui.open=sp.id;ui.sel[sp.id]=0;render();$('cast').click();$('rl-hide').checked=true;$('rl-ok').click();ui.sel[sp.id]=0;render();$('cast').click();const hidden=!$('rolldlg').open;rollOn(true);return hidden}),'"Non mostrare più" nasconde la scelta dei dadi; si riattiva');
 await inv('tiro dei dadi');
 
+// 12. barra dei comandi: ogni comando mostra il riepilogo e si applica solo con Conferma
+cur='Barra comandi';await p.setViewportSize({width:390,height:844});await load('Nefastor');
+await E(()=>act(()=>{S.fx.push({id:'a',name:'Pozione A',bon:[{t:'mente',v:1}],r:2},{id:'b',name:'Pozione B',bon:[{t:'corpo',v:-1}],r:null});S.stone={v:1,r:1};S.vig=5;S.spi=4;S.versa=true}));
+ok(await E(()=>!$('cmdbar').hidden&&getComputedStyle($('cmdbar')).display!=='none'&&$('cmdbar').querySelectorAll('[data-cmd]').length===5),'5 comandi visibili sopra la barra di Vigore e Spirito');
+await click('[data-cmd="turn"]');ok(await E(()=>$('cmddlg').open&&S.fx[0].r===2),'Fine turno: apre il riepilogo e non cambia nulla');await click('#cmd-no');
+await click('[data-cmd="turn"]');await click('#cmd-ok');ok(await E(()=>S.fx.find(f=>f.id==='a').r===1&&S.stone.v===0),'Fine turno confermato: round −1, protezione finita');
+await click('[data-cmd="scene"]');await click('#cmd-ok');ok(await E(()=>S.fx.length===0),'Fine scena confermato: effetti terminati');
+await click('[data-cmd="rest"]');await click('#cmd-ok');ok(await E(()=>S.vig===6&&S.spi===5),'Riposo confermato: +1 Vigore, +1 Spirito');
+await click('[data-cmd="session"]');await click('#cmd-ok');ok(await E(()=>S.versa===false),'Nuova sessione: tratto di nuovo disponibile');
+ok(await E(()=>{const b=$('cmdbar').getBoundingClientRect(),c=$('gm-btn').getBoundingClientRect();return [...$('cmdbar').querySelectorAll('button span')].every(sp=>{const r=sp.getBoundingClientRect();return r.bottom<=c.top||r.right<=c.left||r.left>=c.right})}),'il pulsante rotondo non copre le scritte della barra');
+await inv('barra comandi');
+
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
 for(const W of [390,320]){cur='Testi lunghi '+W+'px';await p.setViewportSize({width:W,height:844});await load('Nefastor');
  const L='Rfgjgdeugddsusrutsuttudutssutustustutsxyzqwertyuioplkjhgfdsa';
