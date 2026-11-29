@@ -1462,6 +1462,8 @@ function act(fn){hist.push(JSON.stringify(S));fut.length=0;if(hist.length>100)hi
 /* ---------- Incantesimi ---------- */
 const EXT=["Bersaglio +1","Durata +1 round","Gittata +2 m","Area +2 m"];
 /* regola del master: "Area +2 m" solo per incantesimi ad area (bersagli o gittata che parlano di area, raggio, cono…) */
+/* tratto "1 per scena" (es. Tenacia delle Montagne): si ricarica anche con Fine scena */
+const trScene=()=>/scena/i.test(S.cfg.traitUse||""),trBack=()=>trScene()?"Fine scena o Nuova sessione":"Nuova sessione";
 const isArea=sp=>!!sp&&/area|raggio|cono|sfera|linea|cerchio|zona|esplo|tutt[ei]|ogni\b/i.test(`${sp.bersagli||""} ${sp.gittata||""}`);
 const spellsOf=()=>S.cfg.spells;
 const lvOf=sp=>[...new Set(sp.levels.map(l=>+l.ps).filter(n=>n>0))].sort((a,b)=>a-b);
@@ -1504,6 +1506,8 @@ const spIco=sp=>`<svg class="sp-ic k-${spKind(sp)}" viewBox="0 0 24 24" aria-hid
 const spSub=sp=>[(sp.tipo||"").split(/[,—–(]/)[0].trim(),sp.gittata].filter(Boolean).join(" · ");
 /* dadi nel testo di un livello (es. 2d6 +2): evidenziati e usati per il promemoria del tiro */
 const DICE=/(\d*)d(\d+)(\s*[+−-]\s*\d+)?/i;
+/* i dadi citati in un esempio ("es. 2d8…", "Esempio: …") non sono un tiro da fare */
+const noEx=t=>String(t||"").replace(/\((?:es\.|esempio)[^)]*\)/gi,"").split(/\b(?:es\.|esempio\b)/i)[0];
 const diceHi=t=>esc(t||"").replace(/(\d*d\d+(?:\s*[+−-]\s*\d+)?)/gi,'<span class="dc">$1</span>');
 function spCard(sp){const lv=lvOf(sp);
   const meta=[["Tipo",sp.tipo],["Costo",sp.exp?sp.exp+" EXP":""],["Attivazione",sp.attivazione],["Gittata",sp.gittata],["Bersagli",sp.bersagli],["Durata",sp.durata],["Frequenza",sp.frequenza]].filter(x=>x[1]);
@@ -1574,7 +1578,7 @@ $("cast").onclick=()=>{
   const doCast=()=>{const b=S.spi;S.spi-=tot;
     const parts=[];if(tg)parts.push(`+${tg} ${tg>1?"bersagli":"bersaglio"}`);if(du)parts.push(`+${du} round`);if(ra)parts.push(`+${ra*2} m gittata`);if(ar)parts.push(`+${ar*2} m area`);
     log(`<b>${esc(sp.name)}</b>${lvl.label?` (${esc(lvl.label)})`:""} a ${p} PS${sp.self?", su di sé":""}${extra?` + Potenziamento Estensivo (${parts.join(", ")}) = ${tot} PS`:""}. Spirito ${b} → ${S.spi}.${lvl.text?` Effetto: ${esc(lvl.text)}`:""}`)};
-  const stone=/pelle di pietra/i.test(sp.name)&&{1:8,2:6,3:4}[p],m=!stone&&DICE.exec(lvl.text||"");
+  const stone=/pelle di pietra/i.test(sp.name)&&{1:8,2:6,3:4}[p],m=!stone&&DICE.exec(noEx(lvl.text));
   /* la conferma sta sull'ultimo pulsante utile: con dadi è Fatto, con Pelle di Pietra la scelta finale; altrimenti Lancia diventa Conferma */
   if(!stone&&!(m&&rollOn())&&!castArm){const b=$("cast");b.classList.add("arm");b.innerHTML=`Conferma · ${tot} PS <small>tocca di nuovo per ${sp.cat==="cap"?"usare":"lanciare"}</small>`;castArm=setTimeout(()=>{disarm();render()},3500);return}
   disarm();ui.ext=[0,0,0,0];
@@ -1596,8 +1600,8 @@ cdlg2.addEventListener("close",()=>{if(!cdlg2.open)cmdGo=null});
 const CMD={
   turn(){const t=S.fx.filter(x=>x.r!=null),L=t.map(x=>`${esc(x.name)}: ${x.r>1?`${x.r} → ${x.r-1} round`:"termina"}`);if(S.stone.v>0)L.push(`Protezione magica +${S.stone.v}: ${S.stone.r>1?`${S.stone.r} → ${S.stone.r-1} round`:"termina"}`);
     cmdOpen("Fine turno","Ogni effetto a round scende di 1; quelli a zero finiscono.",L.length?L:[{m:"Nessun effetto a round attivo."}],()=>{if(L.length)endRound();else act(()=>log("Fine turno."))})},
-  scene(){const L=S.fx.map(x=>`${esc(x.name)}: termina`);if(S.stone.v>0)L.push("Protezione magica: termina");
-    cmdOpen("Fine scena","Finiscono gli effetti della scena: quelli fino a fine scena e quelli a round ancora attivi.",L.length?L:[{m:"Nessun effetto attivo da concludere."}],()=>act(()=>{const n=S.fx.map(x=>x.name);S.fx=[];const st=S.stone.v>0;S.stone={v:0,r:0};log(`Fine scena${n.length||st?`: terminati ${[...n.map(esc),...(st?["protezione magica"]:[])].join(", ")}`:""}.`)}))},
+  scene(){const L=S.fx.map(x=>`${esc(x.name)}: termina`);if(S.stone.v>0)L.push("Protezione magica: termina");const rt=trScene()&&S.versa;if(rt)L.push(`Tratto «${esc(S.cfg.trait)}»: di nuovo disponibile`);
+    cmdOpen("Fine scena","Finiscono gli effetti della scena: quelli fino a fine scena e quelli a round ancora attivi.",L.length?L:[{m:"Nessun effetto attivo da concludere."}],()=>act(()=>{const n=S.fx.map(x=>x.name);S.fx=[];const st=S.stone.v>0;S.stone={v:0,r:0};if(rt)S.versa=false;log(`Fine scena${n.length||st?`: terminati ${[...n.map(esc),...(st?["protezione magica"]:[])].join(", ")}`:""}${rt?`. Tratto «${esc(S.cfg.trait)}» di nuovo disponibile`:""}.`)}))},
   rest(){const v=Math.min(MAX.vig,S.vig+1),p=Math.min(MAX.spi,S.spi+1);
     cmdOpen("Riposo breve","Regolamento: +1 Vigore e +1 Spirito; i DTM non si recuperano.",[`Vigore ${S.vig} → ${v}`,`Spirito ${S.spi} → ${p}`],()=>$("rest").onclick())},
   sleep(){const v=Math.min(MAX.vig,S.vig+gV()),p=Math.min(MAX.spi,S.spi+(S.spiOut?gSlow():gS())),sp=STATN.filter(n=>dtmOf(n)>0);
@@ -2286,7 +2290,7 @@ const CN={100:"oro",10:"argento",1:"rame"};
 document.querySelectorAll("[data-coin]").forEach(b=>b.onclick=()=>{const v=+b.dataset.coin;if(S.cu+v<0)return;
   act(()=>{S.cu+=v;log(`Borsa ${v>0?"+":"−"}1 ${CN[Math.abs(v)]}: ${Math.floor(S.cu/100)} oro, ${Math.floor(S.cu/10)%10} argento, ${S.cu%10} rame`)})});
 $("trait-use").onclick=()=>{const c=S.cfg;if(!c.trait||S.versa)return;
-  cmdOpen(`Usa «${esc(c.trait)}»`,c.traitUse?c.traitUse[0].toUpperCase()+c.traitUse.slice(1):"",[...(c.traitDesc?[esc(c.traitDesc)]:[]),{m:"Una volta usato, torna disponibile solo con «Sessione» nella barra in basso."}],()=>act(()=>{S.versa=true;log(`Tratto usato: <b>${esc(c.trait)}</b>. Torna disponibile con Nuova sessione.`)}))};
+  cmdOpen(`Usa «${esc(c.trait)}»`,c.traitUse?c.traitUse[0].toUpperCase()+c.traitUse.slice(1):"",[...(c.traitDesc?[esc(c.traitDesc)]:[]),{m:`Una volta usato, torna disponibile con ${trScene()?"«Scena» o «Sessione»":"«Sessione»"} nella barra in basso.`}],()=>act(()=>{S.versa=true;log(`Tratto usato: <b>${esc(c.trait)}</b>. Torna disponibile con ${trBack()}.`)}))};
 $("cronaca").oninput=e=>{S.cronaca=e.target.value;save()};
 $("inv-extra").oninput=e=>{S.inv=e.target.value;save()};
 
@@ -2618,7 +2622,7 @@ function renderKO(){const ko=S.vig<=0&&!!S.cfg.name;$("hud-ko").hidden=!ko;if(!k
   const t=Math.max(0,modOf("Tenacia"));$("hud-ko-i").setAttribute("aria-expanded",ui.koOpen);$("hud-ko-d").hidden=!ui.koOpen;
   $("hud-ko-d").innerHTML=`<p><b>Danno letale</b> (ferite mortali, emorragie, colpi fatali): stato critico, resisti per <b>${t} round</b> (MOD Tenacia), poi muori. Ogni round puoi tentare un Test di Vigore o Volontà con malus −2: se riesci resisti altri 1d4 round, se fallisci muori.</p><p><b>Danno non letale</b> (stordimento, sfinimento, stress): sei inabile, privo di sensi, finché non recuperi 1 Vigore.</p><p>Se sopravvivi torni subito a 1 Vigore. Decapitazione o distruzione del corpo: morte istantanea.</p>`}
 $("hud-ko-i").onclick=()=>{ui.koOpen=!ui.koOpen;renderKO()};
-function render(){S.vig=Math.min(S.vig,MAX.vig);S.spi=Math.min(S.spi,MAX.spi);const sg=JSON.stringify(S.cfg.spells);if(sg!==spSig){spSig=sg;buildSpells()}renderHead();renderBars();renderKO();renderSpells();renderStats();renderDef();renderInv();renderFx();renderUpg();renderConds();renderPeople();drawLog();updUndo();$("versa").checked=!!S.versa;$("versa-st").textContent=S.versa?"Usato in questa sessione · torna con «Sessione» nella barra in basso":"Disponibile · una volta per sessione";$("versa-st").classList.toggle("on",!!S.versa);
+function render(){S.vig=Math.min(S.vig,MAX.vig);S.spi=Math.min(S.spi,MAX.spi);const sg=JSON.stringify(S.cfg.spells);if(sg!==spSig){spSig=sg;buildSpells()}renderHead();renderBars();renderKO();renderSpells();renderStats();renderDef();renderInv();renderFx();renderUpg();renderConds();renderPeople();drawLog();updUndo();$("versa").checked=!!S.versa;$("versa-st").textContent=trScene()?(S.versa?"Usato in questa scena · torna con «Scena» o «Sessione» nella barra in basso":"Disponibile · una volta per scena"):(S.versa?"Usato in questa sessione · torna con «Sessione» nella barra in basso":"Disponibile · una volta per sessione");$("versa-st").classList.toggle("on",!!S.versa);
   {const use=!!S.cfg.traitUse;$("trait-use").hidden=!use||!!S.versa;$("ch-trait").classList.toggle("used",use&&!!S.versa)}}
 fillInputs();render();save();
 </script>

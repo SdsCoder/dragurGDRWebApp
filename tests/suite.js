@@ -267,6 +267,15 @@ await click('#cast');await p.waitForTimeout(100);ok(await E(()=>S.spi===MAX.spi-
 await E(()=>document.querySelectorAll('.sp-h')[2].click());await click('#cast');await click('#cs-x');await p.waitForTimeout(80);
 ok(await E(()=>S.spi===MAX.spi-1),'uscire dopo il primo tocco non lancia nulla');
 await inv('schermata di lancio');
+// 15. emersi dalle sessioni simulate
+cur='Sessioni simulate';
+ok(await E(()=>noEx('Quando un incantesimo infligge danni... Esempio: Incantesimo base: 2d8.')&&!DICE.exec(noEx('Esempio: base 2d8'))&&!DICE.exec(noEx('tira due volte i dadi (es. 2d8: 7 e 5 → 10)'))&&!!DICE.exec(noEx('1d6 +1 danni'))),'i dadi negli esempi non aprono il tiro');
+await load('Dûrgrim');
+await E(()=>act(()=>{S.versa=true}));await click('[data-cmd="scene"]');await click('#cmd-ok');
+ok(await E(()=>S.versa===false&&/Tratto «Tenacia delle Montagne» di nuovo disponibile/.test(S.log[0].t)),'tratto «1 per scena»: Fine scena lo ricarica');
+await load('Nefastor');await E(()=>act(()=>{S.versa=true}));await click('[data-cmd="scene"]');await click('#cmd-ok');
+ok(await E(()=>S.versa===true),'tratto «1 per sessione»: Fine scena non lo ricarica');
+await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
 for(const W of [390,320]){cur='Testi lunghi '+W+'px';await p.setViewportSize({width:W,height:844});await load('Nefastor');
