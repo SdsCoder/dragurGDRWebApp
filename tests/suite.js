@@ -232,6 +232,12 @@ await click('[data-cmd="scene"]');await click('#cmd-ok');ok(await E(()=>S.fx.len
 await click('[data-cmd="rest"]');await click('#cmd-ok');ok(await E(()=>S.vig===6&&S.spi===5),'Riposo confermato: +1 Vigore, +1 Spirito');
 await click('[data-cmd="session"]');await click('#cmd-ok');ok(await E(()=>S.versa===false),'Nuova sessione: tratto di nuovo disponibile');
 ok(await E(()=>{const b=$('cmdbar').getBoundingClientRect(),c=$('gm-btn').getBoundingClientRect();return [...$('cmdbar').querySelectorAll('button span')].every(sp=>{const r=sp.getBoundingClientRect();return r.bottom<=c.top||r.right<=c.left||r.left>=c.right})}),'il pulsante rotondo non copre le scritte della barra');
+await E(()=>act(()=>{S.versa=false}));
+ok(await E(()=>!$('trait-use').hidden&&$('versa').hidden),'tratto disponibile: pulsante Usa visibile, nessuna casella da spuntare');
+await click('#trait-use');ok(await E(()=>$('cmddlg').open&&S.versa===false),'Usa tratto: chiede conferma');await click('#cmd-ok');
+ok(await E(()=>S.versa===true&&$('trait-use').hidden),'tratto usato: il pulsante sparisce');
+await E(()=>{$('reset').hidden=false;$('reset').click();$('reset').click()});ok(await E(()=>S.versa===true),'il Reset completo non ricarica il tratto');
+await click('[data-cmd="session"]');await click('#cmd-ok');ok(await E(()=>S.versa===false&&!$('trait-use').hidden),'solo Nuova sessione ricarica il tratto');
 await inv('barra comandi');
 
 // 13. Upgrade: ogni spesa di PE si conferma; tipi del catalogo

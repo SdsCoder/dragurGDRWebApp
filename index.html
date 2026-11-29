@@ -700,6 +700,11 @@ h2.bag .info-i{align-self:center}
 .vst:empty{display:none}
 .vst.on{color:var(--muted);font-weight:400;font-style:italic}
 .trait .chk{font-size:16px}
+/* tratto: si usa con un tocco (e conferma), si ricarica solo con Nuova sessione */
+.tr-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tr-row>span{flex:1;min-width:0}
+.tr-use{flex:none;min-height:36px;padding:0 16px;border:1.5px solid var(--bronze);background:var(--bronze-soft);color:var(--ink);font:600 15px var(--f-body);display:inline-flex;align-items:center;gap:6px}
+.tr-use::before{content:"✦";color:var(--bronze)}
+.trait.used{border-left-color:var(--line)}.trait.used #trait-n{color:var(--muted)}
 /* Configurazione */
 header.who{position:relative;padding-right:42px}
 .ch-edit{position:absolute;right:0;top:2px;width:36px;height:36px;min-height:36px;padding:6px;border:0;background:transparent;color:var(--bronze)}
@@ -738,7 +743,7 @@ header.who{position:relative;padding-right:42px}
 .trait .tr-i{vertical-align:-3px;margin:0 2px;color:var(--bronze)}
 .trait-tip::before{left:var(--ax,20px)}
 .trait-tip{display:grid;gap:4px}.trait-tip .tu{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;opacity:.85}
-.trait .passive{pointer-events:none}
+.trait .passive{pointer-events:auto}
 .trait .passive .tr-i{pointer-events:auto}
 #sd-cat,#cf-fig{font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:6px 8px}
 .schema{margin:10px auto 0;max-width:440px}
@@ -815,7 +820,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
   <button class="ch-edit" id="ch-edit" aria-label="Modifica il personaggio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z M14 6l3 3"/></svg></button>
   <div class="bubble race-tip" id="race-tip" hidden></div>
   <div class="trait" id="ch-trait" hidden>
-    <div class="trait-r"><label class="chk"><input type="checkbox" id="versa"> <span><b id="trait-n"></b> <button class="info-i tr-i" id="trait-i" aria-expanded="false" aria-controls="trait-d" aria-label="Cosa fa il tratto"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z M10 3.6a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8Z M8.3 9h3.4v7.4H8.3Z"/></svg></button> <span id="versa-st" class="vst"></span> <span class="note" id="trait-u"></span></span></label></div>
+    <div class="trait-r"><div class="chk tr-row"><input type="checkbox" id="versa" hidden tabindex="-1" aria-hidden="true"><span><b id="trait-n"></b> <button class="info-i tr-i" id="trait-i" aria-expanded="false" aria-controls="trait-d" aria-label="Cosa fa il tratto"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z M10 3.6a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8Z M8.3 9h3.4v7.4H8.3Z"/></svg></button> <span id="versa-st" class="vst"></span> <span class="note" id="trait-u"></span></span><button type="button" class="tr-use" id="trait-use">Usa</button></div></div>
     <p class="bubble trait-tip" id="trait-d" hidden></p>
   </div>
 </header>
@@ -1521,7 +1526,8 @@ const cdlg2=$("cmddlg");let cmdGo=null;
 function cmdOpen(t,sub,lines,go){$("cmd-t").textContent=t;$("cmd-sub").textContent=sub||"";$("cmd-l").innerHTML=lines.map(l=>typeof l==="string"?`<li>${l}</li>`:`<li class="mut">${l.m}</li>`).join("");cmdGo=go;openDlg(cdlg2)}
 $("cmd-no").onclick=()=>closeDlg(cdlg2);
 $("cmd-ok").onclick=()=>{const g=cmdGo;cmdGo=null;closeDlg(cdlg2);if(g)g()};
-cdlg2.addEventListener("close",()=>{cmdGo=null});
+/* l'evento close arriva in ritardo: se nel frattempo si è aperta un'altra conferma, non va azzerata */
+cdlg2.addEventListener("close",()=>{if(!cdlg2.open)cmdGo=null});
 const CMD={
   turn(){const t=S.fx.filter(x=>x.r!=null),L=t.map(x=>`${esc(x.name)}: ${x.r>1?`${x.r} → ${x.r-1} round`:"termina"}`);if(S.stone.v>0)L.push(`Protezione magica +${S.stone.v}: ${S.stone.r>1?`${S.stone.r} → ${S.stone.r-1} round`:"termina"}`);
     cmdOpen("Fine turno","Ogni effetto a round scende di 1; quelli a zero finiscono.",L.length?L:[{m:"Nessun effetto a round attivo."}],()=>{if(L.length)endRound();else act(()=>log("Fine turno."))})},
@@ -2213,7 +2219,8 @@ $("itemform").onsubmit=e=>{e.preventDefault();
 const CN={100:"oro",10:"argento",1:"rame"};
 document.querySelectorAll("[data-coin]").forEach(b=>b.onclick=()=>{const v=+b.dataset.coin;if(S.cu+v<0)return;
   act(()=>{S.cu+=v;log(`Borsa ${v>0?"+":"−"}1 ${CN[Math.abs(v)]}: ${Math.floor(S.cu/100)} oro, ${Math.floor(S.cu/10)%10} argento, ${S.cu%10} rame`)})});
-$("versa").onchange=e=>act(()=>{S.versa=e.target.checked;log(`${esc(S.cfg.trait||"Tratto")} ${S.versa?"usato":"di nuovo disponibile"}`)});
+$("trait-use").onclick=()=>{const c=S.cfg;if(!c.trait||S.versa)return;
+  cmdOpen(`Usa «${esc(c.trait)}»`,c.traitUse?c.traitUse[0].toUpperCase()+c.traitUse.slice(1):"",[...(c.traitDesc?[esc(c.traitDesc)]:[]),{m:"Una volta usato, torna disponibile solo con «Sessione» nella barra in basso."}],()=>act(()=>{S.versa=true;log(`Tratto usato: <b>${esc(c.trait)}</b>. Torna disponibile con Nuova sessione.`)}))};
 $("cronaca").oninput=e=>{S.cronaca=e.target.value;save()};
 $("inv-extra").oninput=e=>{S.inv=e.target.value;save()};
 
@@ -2246,7 +2253,7 @@ let arm=null;
 $("reset").onclick=()=>{const b=$("reset");
   if(!arm){b.textContent="Tocca di nuovo per confermare";arm=setTimeout(()=>{arm=null;b.textContent="Reset completo"},3000);return}
   clearTimeout(arm);arm=null;b.textContent="Reset completo";
-  act(()=>{S.vig=MAX.vig;S.spi=MAX.spi;S.dtmv={};S.stone={v:0,r:0};S.fx=[];S.versa=false;ui.sel={};ui.open=null;ui.useOpen=null;log("Reset: Vigore e Spirito al massimo, MOD ripristinate, protezione magica, effetti attivi e tratto azzerati. Configurazione, inventario, borsa, personaggi e cronaca restano.")});
+  act(()=>{S.vig=MAX.vig;S.spi=MAX.spi;S.dtmv={};S.stone={v:0,r:0};S.fx=[];ui.sel={};ui.open=null;ui.useOpen=null;log("Reset: Vigore e Spirito al massimo, MOD ripristinate, protezione magica, effetti attivi azzerati (il tratto si ricarica solo con Nuova sessione). Configurazione, inventario, borsa, personaggi e cronaca restano.")});
 };
 
 /* ---------- Immagini (IndexedDB) ---------- */
@@ -2456,7 +2463,7 @@ function renderHead(){const c=S.cfg;
   $("ch-sub").innerHTML=[c.race,c.cls].filter(Boolean).map(esc).concat(c.name?[`Livello <span class="num">${esc(c.level||1)}</span>`]:[]).join(" · ");
   $("race-i").hidden=!c.info;$("race-tip").textContent=c.info||"";if(!c.info)$("race-tip").hidden=true;
   $("ch-trait").hidden=!c.trait;$("trait-n").textContent=c.trait||"";$("trait-u").textContent="";$("trait-u").hidden=true;
-  $("versa").hidden=!c.traitUse;$("ch-trait").querySelector("label").classList.toggle("passive",!c.traitUse);$("versa-st").hidden=!c.traitUse;const tdx=!!(c.traitDesc||c.traitUse);$("trait-d").innerHTML=(c.traitUse?`<b class="tu">${esc(c.traitUse[0].toUpperCase()+c.traitUse.slice(1))}</b>`:"")+(c.traitDesc?`<span>${esc(c.traitDesc)}</span>`:"");$("trait-i").hidden=!tdx;if(!tdx){$("trait-d").hidden=true;$("trait-i").setAttribute("aria-expanded","false")}
+  $("versa").hidden=true;$("ch-trait").querySelector(".tr-row").classList.toggle("passive",!c.traitUse);$("versa-st").hidden=!c.traitUse;const tdx=!!(c.traitDesc||c.traitUse);$("trait-d").innerHTML=(c.traitUse?`<b class="tu">${esc(c.traitUse[0].toUpperCase()+c.traitUse.slice(1))}</b>`:"")+(c.traitDesc?`<span>${esc(c.traitDesc)}</span>`:"");$("trait-i").hidden=!tdx;if(!tdx){$("trait-d").hidden=true;$("trait-i").setAttribute("aria-expanded","false")}
   $("ch-edit").hidden=!c.name||IS_APP;document.body.classList.toggle("app",IS_APP);
   $("setup").hidden=!!c.name;document.body.classList.toggle("nochar",!c.name);}
 
@@ -2545,7 +2552,8 @@ function renderKO(){const ko=S.vig<=0&&!!S.cfg.name;$("hud-ko").hidden=!ko;if(!k
   const t=Math.max(0,modOf("Tenacia"));$("hud-ko-i").setAttribute("aria-expanded",ui.koOpen);$("hud-ko-d").hidden=!ui.koOpen;
   $("hud-ko-d").innerHTML=`<p><b>Danno letale</b> (ferite mortali, emorragie, colpi fatali): stato critico, resisti per <b>${t} round</b> (MOD Tenacia), poi muori. Ogni round puoi tentare un Test di Vigore o Volontà con malus −2: se riesci resisti altri 1d4 round, se fallisci muori.</p><p><b>Danno non letale</b> (stordimento, sfinimento, stress): sei inabile, privo di sensi, finché non recuperi 1 Vigore.</p><p>Se sopravvivi torni subito a 1 Vigore. Decapitazione o distruzione del corpo: morte istantanea.</p>`}
 $("hud-ko-i").onclick=()=>{ui.koOpen=!ui.koOpen;renderKO()};
-function render(){S.vig=Math.min(S.vig,MAX.vig);S.spi=Math.min(S.spi,MAX.spi);const sg=JSON.stringify(S.cfg.spells);if(sg!==spSig){spSig=sg;buildSpells()}renderHead();renderBars();renderKO();renderSpells();renderStats();renderDef();renderInv();renderFx();renderUpg();renderConds();renderPeople();drawLog();updUndo();$("versa").checked=!!S.versa;$("versa-st").textContent=S.versa?"usata":"disponibile";$("versa-st").classList.toggle("on",!!S.versa)}
+function render(){S.vig=Math.min(S.vig,MAX.vig);S.spi=Math.min(S.spi,MAX.spi);const sg=JSON.stringify(S.cfg.spells);if(sg!==spSig){spSig=sg;buildSpells()}renderHead();renderBars();renderKO();renderSpells();renderStats();renderDef();renderInv();renderFx();renderUpg();renderConds();renderPeople();drawLog();updUndo();$("versa").checked=!!S.versa;$("versa-st").textContent=S.versa?"Usato in questa sessione · torna con «Sessione» nella barra in basso":"Disponibile · una volta per sessione";$("versa-st").classList.toggle("on",!!S.versa);
+  {const use=!!S.cfg.traitUse;$("trait-use").hidden=!use||!!S.versa;$("ch-trait").classList.toggle("used",use&&!!S.versa)}}
 fillInputs();render();save();
 </script>
 
