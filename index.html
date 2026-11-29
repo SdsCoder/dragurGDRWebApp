@@ -177,7 +177,7 @@ details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
 /* dadi del tiro: sagome arcane; il dado scelto prende il colore dell'effetto dell'incantesimo */
 .rl-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:10px 6px;padding:6px 0}.rl-fs.many{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
 .rdie{position:relative;height:50px;padding:0;border:0;background:transparent;isolation:isolate;color:var(--bronze);-webkit-tap-highlight-color:transparent;min-height:0}.rl-fs.many .rdie{height:42px}
-#rolldlg .rdie,#rolldlg .rdie:hover,#rolldlg .rdie:focus{border:0;background:transparent;box-shadow:none;outline-offset:2px}
+#rolldlg .rdie,#rolldlg .rdie:hover,#rolldlg .rdie:focus,#stonedlg .rdie,#stonedlg .rdie:hover,#stonedlg .rdie:focus{border:0;background:transparent;box-shadow:none;outline-offset:2px}
 .rdie svg{border:0;background:transparent;border-radius:0}.rdie>svg.dface{position:relative;z-index:1;width:100%;height:100%;overflow:visible;display:block;pointer-events:none}
 .rdie canvas,.rdie svg.ring{position:absolute;pointer-events:none}.rdie canvas.back,.rdie svg.ring{z-index:0}.rdie canvas.front{z-index:2}
 .rdie .bd{fill:var(--sheet)}.rdie .ou{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.rdie .in{fill:none;stroke:currentColor;stroke-width:.6;stroke-opacity:.6;stroke-linejoin:round}
@@ -357,7 +357,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog{overscroll-behavior:contain}
 body.lock{position:fixed;left:0;right:0;overflow:hidden}
 body.lock .dock,body.lock .hud{pointer-events:none}
-.dlg-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.dlg-h>button{flex:none;white-space:nowrap}.dlg-h>h3{min-width:0}
 .dlg-h h3{font:24px var(--f-display);margin:0;min-width:0;overflow-wrap:anywhere}
 .dlg-ft{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
 .dlg-ft button{min-width:min(7em,calc(50% - 5px));white-space:normal;line-height:1.2}.dlg-ft{align-items:center;flex-wrap:nowrap}.dlg-ft:has(>button:nth-child(3)) button{min-width:0;padding-left:12px;padding-right:12px}
@@ -423,6 +423,7 @@ dialog h3[tabindex="-1"]:focus{outline:none}.dm-l{font-size:13px;color:var(--mut
 #log li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
 .lx{flex:none;width:28px;min-height:28px;padding:0;border-color:var(--line);color:var(--muted);font-size:16px;line-height:1}
 .lx:hover{background:var(--danger);color:var(--sheet);border-color:var(--danger)}
+.st-dice{grid-template-columns:repeat(4,1fr);gap:12px 8px;margin-top:10px}.st-dice .rdie{height:62px}
 .rbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .rbtns button{min-height:48px;font:20px var(--f-num)}
 #stone-c p{margin:0 0 10px}
@@ -1561,9 +1562,11 @@ function openStone(p,du){
   $("st-other").onclick=()=>closeDlg(sdlg);
   $("st-me").onclick=()=>{
     $("st-t").textContent="Pelle di Pietra · quanti round?";
-    c.innerHTML=`<p>Tocca il risultato del d${die}.${du?` Il Potenziamento aggiunge ${du} round.`:""}</p><div class="rbtns">${Array.from({length:die},(_,i)=>`<button data-r="${i+1}">${i+1}</button>`).join("")}</div>`;
-    c.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const roll=+b.dataset.r,r=roll+du;
-      act(()=>{S.stone={v:p,r};log(`Pelle di Pietra su ${esc(S.cfg.name||"di sé")}: protezione magica +${p} per ${r} round (d${die}: ${roll}${du?` +${du} Potenziamento`:""}).`)});closeDlg(sdlg)});
+    c.innerHTML=`<p>Tocca il risultato del d${die}.${du?` Il Potenziamento aggiunge ${du} round.`:""}</p><div class="rl-fs st-dice">${Array.from({length:die},(_,i)=>`<button type="button" class="rdie" data-r="${i+1}" data-s="${die}" data-k="dif" aria-pressed="false" aria-label="${i+1}">${dface(die,i+1)}</button>`).join("")}</div>`;
+    /* la faccia scelta si accende con l'effetto Difesa, poi la protezione si applica */
+    let picked=false;c.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(picked)return;picked=true;const roll=+b.dataset.r,r=roll+du;
+      b.setAttribute("aria-pressed","true");b.classList.add("roll");DFX.start(b);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+      setTimeout(()=>{DFX.stop(b);act(()=>{S.stone={v:p,r};log(`Pelle di Pietra su ${esc(S.cfg.name||"di sé")}: protezione magica +${p} per ${r} round (d${die}: ${roll}${du?` +${du} Potenziamento`:""}).`)});closeDlg(sdlg)},900)});
     c.querySelector("[data-r]").focus();
   };
   openDlg(sdlg);

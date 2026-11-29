@@ -130,7 +130,7 @@ const cast=await E(()=>{const sp=spellsOf().find(s=>s.levels.length&&s.levels[0]
 ok(cast&&cast.b-cast.a===cast.ps,'lancio: '+JSON.stringify(cast));
 // Pelle di Pietra + fine round
 const pp=await E(()=>{act(()=>{S.spi=MAX.spi});const sp=spellsOf().find(s=>/pelle di pietra/i.test(s.name));if(!sp)return 'assente';ui.open=sp.id;ui.sel[sp.id]=0;render();$('cast').click();return 'ok'});
-if(pp==='ok'){await click('#st-me');await click('[data-r="2"]');const s1=await E(()=>({...S.stone,corpo:corpoE()}));ok(s1.v===1&&s1.r===2,'Pelle di Pietra +1 per 2 round '+JSON.stringify(s1));
+if(pp==='ok'){await click('#st-me');await click('[data-r="2"]');await p.waitForTimeout(1100);const s1=await E(()=>({...S.stone,corpo:corpoE()}));ok(s1.v===1&&s1.r===2,'Pelle di Pietra +1 per 2 round '+JSON.stringify(s1));
  await click('#hud-fx-r');await click('#hud-fx-r');{const z=await E(()=>({st:S.stone,fx:S.fx.map(f=>[f.name,f.r])}));ok(z.st.v===0&&z.fx.length===1&&z.fx[0][1]===1,'dopo 2 Fine round: Pelle di Pietra finita, pozione 3→1 '+JSON.stringify(z));}}
 else ok(false,'Pelle di Pietra non trovata');
 await inv('incantesimi');
