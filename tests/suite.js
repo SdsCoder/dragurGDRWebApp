@@ -139,8 +139,8 @@ if(pp==='ok'){ok(await E(()=>$('stonedlg').open&&S.spi===MAX.spi),'Pelle di Piet
  await click('#hud-fx-r');await click('#hud-fx-r');{const z=await E(()=>({st:S.stone,fx:S.fx.map(f=>[f.name,f.r])}));ok(z.st.v===0&&z.fx.length===1&&z.fx[0][1]===1,'dopo 2 Fine round: Pelle di Pietra finita, pozione 3→1 '+JSON.stringify(z));}}
 else ok(false,'Pelle di Pietra non trovata');
 await inv('incantesimi');
-// riposo / dormire / reset
-cur='Riposo e reset';
+// riposo e dormire
+cur='Riposo e Dormi';
 await E(()=>act(()=>{S.vig=1;S.spi=0;S.fx.push({id:'z',name:'Scena',bon:[{t:'mente',v:1}],r:null})}));
 await click('#rest');const r1=await E(()=>({vig:S.vig,spi:S.spi}));ok(r1.vig>=1,'riposo '+JSON.stringify(r1));
 await click('#sleep');const r2=await E(()=>({vig:S.vig,spi:S.spi}));ok(r2.spi>=r1.spi,'dormito '+JSON.stringify(r2));
@@ -325,6 +325,7 @@ ok(await E(()=>{hist.length=0;fut.length=0;updUndo();const e=$('log-n').textCont
  await E(()=>$('redo').click());await E(()=>$('redo').click());ok(await E(()=>S.cu===9),'ripeti dopo la ricarica');
  await p.waitForTimeout(900);await E(()=>{localStorage.setItem(KEY,JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(KEY)),{cu:1234})))});await p.reload();await p.waitForTimeout(700);
  ok(await E(()=>S.cu===1234&&hist.length===0),'scheda cambiata altrove: la vecchia cronologia non si applica');}
+ok(await E(()=>{openPerson();$('pe-name').value='';$('personform').requestSubmit();const e=$('pp-err');const r=e.textContent==='Scrivi almeno il nome.'&&!!e.closest('dialog[open]');document.querySelectorAll('dialog[open]').forEach(d=>d.close());return r&&document.querySelectorAll('[id="pe-err"]').length===1}),'personaggi incontrati: l\'errore compare nel loro modulo (id non più doppio)');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
