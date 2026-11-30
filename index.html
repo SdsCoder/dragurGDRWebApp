@@ -791,7 +791,7 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
     <button id="rest" hidden>Riposo</button>
     <button id="sleep" hidden>Dormi</button>
   </div>
-  <p class="note" style="margin-top:8px" id="rest-n"></p><p class="note" id="rest-slow" style="color:var(--danger);margin-top:4px" hidden></p>
+  <p class="note" id="rest-slow" style="color:var(--danger);margin-top:8px" hidden></p>
 </section>
 
 <section id="sec-def" class="sec" hidden>
@@ -1646,8 +1646,7 @@ function renderBars(){
 })();
 
 /* ---------- Caratteristiche ---------- */
-function renderStats(){{const k=gKeys();$("rest-n").textContent=`Riposo e Dormi sono nella barra dei comandi in basso. Riposo (breve): +1 Vigore, +1 Spirito. Dormi (riposo lungo): + MOD Tenacia al Vigore, + MOD ${k[0]} + MOD ${k[1]} allo Spirito, e recuperi 1d4${isYoung()?"+1":""} DTM da assegnare.`+(keySt()?` Spirito massimo = 5 + MOD ${k[0]} + MOD ${k[1]} (max 15).`:"");
-  $("rest-slow").hidden=!S.spiOut;$("rest-slow").textContent=`Spirito esaurito: al prossimo Dormi recuperi solo la MOD più alta tra ${k[0]} e ${k[1]} (+${gSlow()}).`}
+function renderStats(){{const k=gKeys();$("rest-slow").hidden=!S.spiOut;$("rest-slow").textContent=`Spirito esaurito: al prossimo Dormi recuperi solo la MOD più alta tra ${k[0]} e ${k[1]} (+${gSlow()}).`}
   $("stats").innerHTML=STATS.map(([n])=>{
     const p=pipsOf(n),d=dtmOf(n),free=p-d,mod=modOf(n);
     let pips="";for(let i=0;i<free;i++)pips+=`<button class="pip" data-n="${n}" data-a="to" aria-label="${n}: sposta un punto MOD in DTM"></button>`;
