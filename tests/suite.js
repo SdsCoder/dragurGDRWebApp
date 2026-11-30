@@ -150,9 +150,8 @@ await click('#zz-dice [data-z="1"]');await click('#zz-ok');await p.waitForTimeou
 ok(await E(()=>S.dtmv.Volontà===1&&/1d4 \(1\)/.test(S.log[0].t)&&!$('sleepdlg').open),'Dormi: d4 = 1, recuperato 1 DTM su Volontà');
 ok(await p.evaluate(async()=>{act(()=>{S.dtmv={Volontà:2};S.vig=3});const v=S.vig;$('sleep').click();$('sleepdlg').close();await new Promise(r=>setTimeout(r,60));return S.vig===v&&S.dtmv.Volontà===2}),'Dormi chiuso senza Fatto: nulla cambia');
 await E(()=>act(()=>{S.dtmv={}}));
-await click('#reset');await click('#reset');const r3=await E(()=>({vig:S.vig,mv:MAX.vig,fx:S.fx.length,cond:S.cond.length}));
-ok(r3.vig===r3.mv&&r3.fx===0,'reset: '+JSON.stringify(r3)+' (le condizioni restano)');
-await inv('reset');
+ok(await E(()=>!$('reset')),'il vecchio Reset completo non esiste più');
+await inv('riposo');
 // borsa
 cur='Borsa';const cu=await E(()=>{const c0=S.cu;document.querySelector('[data-coin="100"]').click();document.querySelector('[data-coin="-1"]').click();return [c0,S.cu]});ok(cu[1]===cu[0]+99,'borsa +1 oro −1 rame '+cu);
 // backup export/import
@@ -236,7 +235,6 @@ await E(()=>act(()=>{S.versa=false}));
 ok(await E(()=>!$('trait-use').hidden&&$('versa').hidden),'tratto disponibile: pulsante Usa visibile, nessuna casella da spuntare');
 await click('#trait-use');ok(await E(()=>$('cmddlg').open&&S.versa===false),'Usa tratto: chiede conferma');await click('#cmd-ok');
 ok(await E(()=>S.versa===true&&$('trait-use').hidden),'tratto usato: il pulsante sparisce');
-await E(()=>{$('reset').hidden=false;$('reset').click();$('reset').click()});ok(await E(()=>S.versa===true),'il Reset completo non ricarica il tratto');
 await click('[data-cmd="session"]');await click('#cmd-ok');ok(await E(()=>S.versa===false&&!$('trait-use').hidden),'solo Nuova sessione ricarica il tratto');
 await inv('barra comandi');
 

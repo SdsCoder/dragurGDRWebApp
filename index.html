@@ -993,7 +993,6 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 
 <dialog id="logdlg" aria-labelledby="log-t">
   <div class="dlg-h"><h3 id="log-t">Registro</h3><button id="log-x" autofocus>Chiudi</button></div>
-  <button class="danger" id="reset" hidden>Reset completo</button>
   <p class="note" style="margin:0 0 6px">La × toglie solo la riga dal registro, senza annullare l'azione.</p>
   <ul id="log"></ul>
   <div class="log-ft"><button type="button" id="undo" aria-label="Annulla azione"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4.5 11.5 9 16M5 11.5h9a5 5 0 0 1 0 10h-2"/></svg>Annulla <b id="undo-n"></b></button><button type="button" id="redo" aria-label="Ripeti azione">Ripeti <b id="redo-n"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l4.5 4.5L15 16M19 11.5h-9a5 5 0 0 0 0 10h2"/></svg></button></div>
@@ -2380,12 +2379,6 @@ function keepText(){return{cronaca:S.cronaca,inv:S.inv}}
 $("undo").onclick=()=>{if(!hist.length)return;const k=keepText(),ids=new Set(S.log.map(l=>l.id));
   fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());if(k.cronaca)S.cronaca=k.cronaca;if(k.inv)S.inv=k.inv;S.log=S.log.filter(l=>ids.has(l.id));save();fillInputs();render()};
 $("redo").onclick=()=>{if(!fut.length)return;const k=keepText();hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());if(k.cronaca)S.cronaca=k.cronaca;if(k.inv)S.inv=k.inv;save();fillInputs();render()};
-let arm=null;
-$("reset").onclick=()=>{const b=$("reset");
-  if(!arm){b.textContent="Tocca di nuovo per confermare";arm=setTimeout(()=>{arm=null;b.textContent="Reset completo"},3000);return}
-  clearTimeout(arm);arm=null;b.textContent="Reset completo";
-  act(()=>{S.vig=MAX.vig;S.spi=MAX.spi;S.dtmv={};S.stone={v:0,r:0};S.fx=[];ui.sel={};ui.open=null;ui.useOpen=null;log("Reset: Vigore e Spirito al massimo, MOD ripristinate, protezione magica, effetti attivi azzerati (il tratto si ricarica solo con Nuova sessione). Configurazione, inventario, borsa, personaggi e cronaca restano.")});
-};
 
 /* ---------- Immagini (IndexedDB) ---------- */
 const IDB=(()=>{let p=null;
