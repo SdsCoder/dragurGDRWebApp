@@ -2367,9 +2367,10 @@ $("log-x").onclick=()=>closeDlg(dlg);
 $("log").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;S.log=S.log.filter(l=>l.id!==b.dataset.del);save();drawLog()};
 function drawLog(){
   $("log").innerHTML=S.log.length?S.log.map(l=>`<li><span>${l.time?`<time>${l.time}</time>`:""}${l.t}</span><button class="lx" data-del="${l.id}" aria-label="Cancella questa voce">×</button></li>`).join(""):"<li>Nessuna azione ancora. Lancia un incantesimo o usa i contatori.</li>";
-  $("log-n").textContent=S.log.length?(S.log.length>99?"99+":S.log.length):"";
+  
 }
-function updUndo(){$("undo").disabled=!hist.length;$("undo-n").textContent=hist.length?hist.length:"";$("redo").disabled=!fut.length;$("redo-n").textContent=fut.length?fut.length:""}
+/* il numero sull'icona del registro: quante azioni si possono ancora annullare */
+function updUndo(){const ln=$("log-n");if(ln){ln.textContent=hist.length?(hist.length>99?"99+":hist.length):"";$("logbtn").setAttribute("aria-label",hist.length?`Registro: ${hist.length} azioni annullabili`:"Registro")}$("undo").disabled=!hist.length;$("undo-n").textContent=hist.length?hist.length:"";$("redo").disabled=!fut.length;$("redo-n").textContent=fut.length?fut.length:""}
 function keepText(){return{cronaca:S.cronaca,inv:S.inv}}
 $("undo").onclick=()=>{if(!hist.length)return;const k=keepText(),ids=new Set(S.log.map(l=>l.id));
   fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());if(k.cronaca)S.cronaca=k.cronaca;if(k.inv)S.inv=k.inv;S.log=S.log.filter(l=>ids.has(l.id));save();fillInputs();render()};

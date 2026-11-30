@@ -318,6 +318,7 @@ ok(await E(()=>S.items.filter(i=>/Myrkhall/.test(i.name)).length===2),'un libro 
 ok(await E(()=>isBook({name:'Libro delle ombre'})&&isBook({name:'antico TOMO'})&&!isBook({name:'Libretto'})&&!isBook({name:'Tomba'})),'riconosce Tomo/Libro nel nome');
 await p.reload();await p.waitForTimeout(400);ok(await E(()=>S.items.find(i=>i.id==='tm').pages.length===1),'pagine conservate dopo la ricarica');
 await inv('libri');
+ok(await E(()=>{hist.length=0;fut.length=0;updUndo();const e=$('log-n').textContent==='';act(()=>{S.cu++});act(()=>{S.cu++});const two=$('log-n').textContent==='2';$('undo').click();return e&&two&&$('log-n').textContent==='1'}),'icona registro: numero di azioni annullabili');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
