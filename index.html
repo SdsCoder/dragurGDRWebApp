@@ -1431,8 +1431,8 @@ function upgradeLegacy(o){if(o&&typeof o==="object"&&!o.cfg){o.cfg=nefCfg();o.lv
   if(!Array.isArray(o.items))o.items=NEF_ITEMS.map(([name,w])=>({id:newId(),name,w}));if(o.cu==null)o.cu=296}return o}
 const fresh=()=>({pe:0,cond:[],cfg:emptyCfg(),vig:10,spi:10,cu:0,dtmv:{},lvl:{},stone:{v:0,r:0},fx:[],cronaca:"",inv:"",versa:false,log:[],items:[],people:[]});
 
-let S=fresh();
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")S=Object.assign(S,upgradeLegacy(s))}catch(e){}
+let S=fresh(),bootRaw=null;
+try{bootRaw=localStorage.getItem(KEY);const s=JSON.parse(bootRaw||"null");if(s&&typeof s==="object")S=Object.assign(S,upgradeLegacy(s))}catch(e){}
 function normS(){
   ["mod","used","turn","raz","uiv","dtm","ui","def"].forEach(k=>delete S[k]);
   S.cfg=Object.assign(emptyCfg(),S.cfg||{});if(!Array.isArray(S.cfg.spells))S.cfg.spells=[];
@@ -2369,8 +2369,13 @@ function drawLog(){
   $("log").innerHTML=S.log.length?S.log.map(l=>`<li><span>${l.time?`<time>${l.time}</time>`:""}${l.t}</span><button class="lx" data-del="${l.id}" aria-label="Cancella questa voce">×</button></li>`).join(""):"<li>Nessuna azione ancora. Lancia un incantesimo o usa i contatori.</li>";
   
 }
+/* la cronologia di Annulla/Ripeti sopravvive alla ricarica: salvata in IndexedDB insieme allo stato a cui si riferisce.
+   Alla riapertura si recupera solo se la scheda salvata è identica (nessun cambio fatto altrove nel frattempo) */
+const HK="__hist";let hT=null,hReady=false;
+function saveHist(now){if(!hReady)return;clearTimeout(hT);const go=()=>{hT=null;IDB.put(HK,{h:hist.slice(),f:fut.slice(),cur:(()=>{try{return localStorage.getItem(KEY)}catch(e){return null}})()}).catch(()=>{})};if(now)go();else hT=setTimeout(go,600)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&hT)saveHist(true)});addEventListener("pagehide",()=>{if(hT)saveHist(true)});
 /* il numero sull'icona del registro: quante azioni si possono ancora annullare */
-function updUndo(){const ln=$("log-n");if(ln){ln.textContent=hist.length?(hist.length>99?"99+":hist.length):"";$("logbtn").setAttribute("aria-label",hist.length?`Registro: ${hist.length} azioni annullabili`:"Registro")}$("undo").disabled=!hist.length;$("undo-n").textContent=hist.length?hist.length:"";$("redo").disabled=!fut.length;$("redo-n").textContent=fut.length?fut.length:""}
+function updUndo(){saveHist();const ln=$("log-n");if(ln){ln.textContent=hist.length?(hist.length>99?"99+":hist.length):"";$("logbtn").setAttribute("aria-label",hist.length?`Registro: ${hist.length} azioni annullabili`:"Registro")}$("undo").disabled=!hist.length;$("undo-n").textContent=hist.length?hist.length:"";$("redo").disabled=!fut.length;$("redo-n").textContent=fut.length?fut.length:""}
 function keepText(){return{cronaca:S.cronaca,inv:S.inv}}
 $("undo").onclick=()=>{if(!hist.length)return;const k=keepText(),ids=new Set(S.log.map(l=>l.id));
   fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());if(k.cronaca)S.cronaca=k.cronaca;if(k.inv)S.inv=k.inv;S.log=S.log.filter(l=>ids.has(l.id));save();fillInputs();render()};
@@ -2392,7 +2397,8 @@ function imgURL(id){if(urls[id])return Promise.resolve(urls[id]);return IDB.get(
 function dropURL(id){if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}}
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 function dataURLToBlob(d){const i=d.indexOf(",");const mime=(d.slice(0,i).match(/data:([^;]+)/)||[])[1]||"image/jpeg";const bin=atob(d.slice(i+1));const u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);return new Blob([u],{type:mime})}
-IDB.keys().then(ks=>{const keep=new Set([...S.people.filter(p=>p.hasImg).map(p=>p.id),...pageImgs()]);ks.forEach(k=>{if(!keep.has(k))IDB.del(k).catch(()=>{})})}).catch(()=>{});
+IDB.get(HK).then(v=>{if(v&&Array.isArray(v.h)&&v.cur===bootRaw&&!hist.length&&!fut.length){hist.push(...v.h.slice(-100));fut.push(...(Array.isArray(v.f)?v.f:[]));}hReady=true;updUndo()}).catch(()=>{hReady=true});
+IDB.keys().then(ks=>{const keep=new Set([HK,...S.people.filter(p=>p.hasImg).map(p=>p.id),...pageImgs()]);ks.forEach(k=>{if(!keep.has(k))IDB.del(k).catch(()=>{})})}).catch(()=>{});
 
 /* ---------- Libri e tomi: pagine da aggiungere e consultare (regola: il nome contiene Tomo o Libro) ---------- */
 const isBook=it=>!!it&&/\b(tom[oi]|libr[oi])\b/i.test(it.name||"");

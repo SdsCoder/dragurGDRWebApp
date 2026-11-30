@@ -319,6 +319,14 @@ ok(await E(()=>isBook({name:'Libro delle ombre'})&&isBook({name:'antico TOMO'})&
 await p.reload();await p.waitForTimeout(400);ok(await E(()=>S.items.find(i=>i.id==='tm').pages.length===1),'pagine conservate dopo la ricarica');
 await inv('libri');
 ok(await E(()=>{hist.length=0;fut.length=0;updUndo();const e=$('log-n').textContent==='';act(()=>{S.cu++});act(()=>{S.cu++});const two=$('log-n').textContent==='2';$('undo').click();return e&&two&&$('log-n').textContent==='1'}),'icona registro: numero di azioni annullabili');
+{await load('Dûrgrim');await E(()=>{act(()=>{S.cu=5});act(()=>{S.cu=7});act(()=>{S.cu=9})});await E(()=>$('undo').click());await p.waitForTimeout(900);
+ await p.reload();await p.waitForTimeout(700);
+ const r=await E(()=>({h:hist.length,f:fut.length,n:$('log-n').textContent,cu:S.cu}));
+ ok(r.cu===7&&r.h>=2&&r.f===1&&r.n===String(r.h),'dopo la ricarica si può ancora annullare e ripetere '+JSON.stringify(r));
+ await E(()=>$('undo').click());ok(await E(()=>S.cu===5),'annulla dopo la ricarica torna allo stato precedente');
+ await E(()=>$('redo').click());await E(()=>$('redo').click());ok(await E(()=>S.cu===9),'ripeti dopo la ricarica');
+ await p.waitForTimeout(900);await E(()=>{localStorage.setItem(KEY,JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(KEY)),{cu:1234})))});await p.reload();await p.waitForTimeout(700);
+ ok(await E(()=>S.cu===1234&&hist.length===0),'scheda cambiata altrove: la vecchia cronologia non si applica');}
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
