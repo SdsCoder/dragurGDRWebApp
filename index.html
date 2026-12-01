@@ -209,8 +209,8 @@ body.app header.who{padding-right:0}
 .upg-b{margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 10px;border:1.5px solid var(--bronze);border-radius:0;background:var(--bronze-soft);color:var(--ink);font:16px var(--f-display);letter-spacing:.04em;align-self:center;flex:none}
 .upg-b svg{width:14px;height:14px;fill:var(--bronze)}
 .upg-b:hover{background:var(--bronze);color:var(--sheet)}.upg-b:hover svg{fill:var(--sheet)}
-.upg-b span{font:600 13px var(--f-num);background:var(--bronze);color:var(--sheet);padding:1px 6px;margin-left:2px}
-.upg-b span::after{content:" PE";font-weight:400}
+/* PE come notifica sull'angolo del pulsante, come il numero del registro: il pulsante non cambia larghezza */
+.upg-b{position:relative}.upg-b span{position:absolute;top:-9px;right:-9px;font:600 12px var(--f-num);line-height:17px;background:var(--bronze);color:var(--sheet);padding:0 5px;min-width:11px;text-align:center}
 .upg-b span:empty{display:none}
 dialog.page{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;padding:0;background:var(--sheet);overflow-y:auto}
 dialog.page::backdrop{background:var(--sheet)}
@@ -616,7 +616,7 @@ h2.bag .info-i{align-self:center}
 header.who{position:relative;padding-right:42px}
 /* nome e sotto razza · classe a sinistra, Upgrade a destra centrato sulle due righe */
 header.who{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:end}
-header.who>#ch-name{grid-column:1;grid-row:1;margin:0;min-width:0;overflow-wrap:anywhere}
+header.who>#ch-name{grid-column:1;grid-row:1;margin:0;min-width:0;overflow-wrap:break-word}
 header.who>#ch-sub{grid-column:1;grid-row:2;align-self:start;justify-self:start}
 header.who>.upg-b{grid-column:2;grid-row:1/3;align-self:center;margin-left:0}
 header.who>.hbrk{display:none}
@@ -1673,7 +1673,7 @@ $("stats").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disab
   if(a==="lv+"||a==="lv-")act(()=>{const o=lvlBase(n),om=modOf(n);const st=dtmSt(n);S.lvl[n]=o+(a==="lv+"?1:-1);S.dtmv[n]=Math.min(st,pipsTop(n));log(`${n}: LVL base ${o} → ${lvlBase(n)} (MOD ${sign(om)} → ${sign(modOf(n))})`)});
 };
 const upg=$("upg");ui.upgTab="stat";ui.lockOpen=null;ui.spSub="inc";
-function renderUpg(){const pe=S.pe;$("upg-pe").textContent=pe?pe:"";
+function renderUpg(){const pe=S.pe;$("upg-pe").textContent=pe?pe:"";$("upg-b").setAttribute("aria-label",`Upgrade: spendi i punti esperienza${pe?`, ne hai ${pe}`:""}`);
   if(!upg.open)return;$("pe-v").textContent=pe;
   const lockC=spellsOf().filter(s=>s.locked&&s.cat==="cap"),lockI=spellsOf().filter(s=>s.locked&&s.cat!=="cap");{const ck=clsKey(),own=ownNames(),nc=CATALOG.filter(x=>catOk(x,ck)&&!own.has(x.name.toLowerCase())).length;
   $("ut-cap-n").textContent=[nc?`${nc} nel catalogo`:"",lockC.length?`${lockC.length} da sbloccare`:""].filter(Boolean).join(" · ")||"nessuna";

@@ -330,6 +330,10 @@ await load('Nefastor');
 ok(await E(()=>{const sb=$('ch-sub');return sb.textContent==='Umano anziano · Mago'&&!/Livello/.test(sb.textContent)&&!$('race-i')&&sb.classList.contains('tap')}),'intestazione: razza e classe, senza Livello e senza la i');
 ok(await E(()=>{$('ch-sub').click();const o=!$('race-tip').hidden&&/Movimento base/.test($('race-tip').textContent);document.body.click();return o&&$('race-tip').hidden}),'tocco sulla riga: compare la descrizione, un altro tocco altrove la chiude');
 ok(await E(()=>{act(()=>{S.spi=0;S.spiOut=true});document.querySelector('[data-cmd="sleep"]').click();const t=$('cmd-l').textContent;$('cmd-no').click();return /Spirito esaurito: recuperi solo la MOD più alta/.test(t)&&!$('rest-slow')}),'Spirito esaurito: avviso nell\'anteprima di Dormi, non più nelle caratteristiche');
+await load('Morkalia');
+for(const W of [360,390]){await p.setViewportSize({width:W,height:844});const r=await E(()=>{const w0=$('upg-b').getBoundingClientRect().width;act(()=>{S.pe=10000});const w1=$('upg-b').getBoundingClientRect().width,h=$('ch-name').getBoundingClientRect().height,lh=parseFloat(getComputedStyle($('ch-name')).fontSize)*1.3,sub=$('ch-sub').getBoundingClientRect().height;return {w0,w1,one:h<lh,sub,badge:$('upg-pe').textContent,sw:document.documentElement.scrollWidth}});
+ ok(Math.abs(r.w0-r.w1)<1&&r.one&&r.sub<40&&r.badge==='10000'&&r.sw<=W,`${W}px, 10000 PE: pulsante della stessa larghezza, nome e razza su una riga `+JSON.stringify(r));await E(()=>act(()=>{S.pe=0}))}
+await p.setViewportSize({width:390,height:844});
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
