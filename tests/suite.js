@@ -56,7 +56,7 @@ ok(st.src===5,`fonti nella barra: ${st.src} (attese 5) gruppi ${st.grp}`);
 ok(JSON.stringify(st.fx)==JSON.stringify([['Pozione di forza',2],['Pozione maledetta',null],['Elisir fiacco',null]]),'effetti attivi '+JSON.stringify(st.fx));
 await inv('tutti attivi');
 // danni sul torso: verifica calcolo
-const dm=await E(()=>{const v0=S.vig,exp=Math.max(0,10-armE('torso')-corpoE()-(S.stone.v||0));tapZone(document.querySelector('.zp[data-k="torso"]'));document.querySelector('#zp-qk [data-q="10"]').click();$('zp-go').click();return {v0,v1:S.vig,exp}});
+const dm=await E(()=>{const v0=S.vig,exp=Math.max(0,10-armE('torso')-corpoE()-(S.stone.v||0));tapZone(document.querySelector('.zp[data-k="torso"]'));setZp(10);$('zp-go').click();return {v0,v1:S.vig,exp}});
 ok(dm.v0-dm.v1===dm.exp,`danno 10 al torso: tolti ${dm.v0-dm.v1}, attesi ${dm.exp}`);
 await inv('dopo danno');
 // fine round x2 → scade pozione forza
@@ -336,16 +336,16 @@ for(const W of [360,390]){await p.setViewportSize({width:W,height:844});const r=
 await p.setViewportSize({width:390,height:844});
 cur='Difesa';await load('Dûrgrim');await E(()=>document.querySelector('.dk[data-sec="sec-def"]').click());
 {const r=await E(()=>{const z=document.querySelector('.zp[data-k="bs"]');tapZone(z);const o=$('zpdlg').open,t=$('zp-t').textContent,pp=$('zp-p').textContent;
-  document.querySelector('#zp-qk [data-q="8"]').click();const pv=$('zp-pv').textContent,go=$('zp-go').textContent,v0=S.vig;return {o,t,pp,pv,go,v0,vig:S.vig,exp:Math.max(0,8-armE('bs')-corpoE())}});
+  setZp(8);const pv=$('zp-pv').textContent,go=$('zp-go').textContent,v0=S.vig;return {o,t,pp,pv,go,v0,vig:S.vig,exp:Math.max(0,8-armE('bs')-corpoE())}});
  ok(r.o&&r.t==='Braccio sinistro'&&/^Protezione \d+: armatura \d+ \+ Corpo \d+/.test(r.pp),'tocco su una zona: si apre il pannello con nome e protezione '+JSON.stringify([r.t,r.pp]));
  ok(r.vig===r.v0&&new RegExp('= '+r.exp+' dann').test(r.pv)&&r.go===`Subisci ${r.exp} ${r.exp===1?'danno':'danni'}`,'anteprima del conto prima della conferma: '+r.pv+' / '+r.go);
  await click('#zp-go');ok(await E(e=>!$('zpdlg').open&&S.vig===Math.max(0,13-e)&&S.hits.length===1&&S.hits[0].zone==='bs',r.exp),'Subisci: Vigore scalato, pannello chiuso, colpo negli ultimi colpi');
  ok(await E(()=>{tapZone(document.querySelector('.zp[data-k="bs"]'));const d=$('zp-n').textContent;closeZp();return d==='8'}),'ritoccando la stessa zona il danno precedente è già impostato');
- ok(await E(()=>{tapZone(document.querySelector('.zp[data-k="torso"]'));const a=$('zp-pv').textContent;$('zp-ign').click();document.querySelector('#zp-qk [data-q="6"]').click();const b=$('zp-pv').textContent;closeZp();return /armatura e scudo ignorati/.test(b)&&!/armatura −|\d armatura/.test(b.split('=')[0])}),'Ignora armatura e scudo: resta solo il Corpo');
+ ok(await E(()=>{tapZone(document.querySelector('.zp[data-k="torso"]'));const a=$('zp-pv').textContent;$('zp-ign').click();setZp(6);const b=$('zp-pv').textContent;closeZp();return /armatura e scudo ignorati/.test(b)&&!/armatura −|\d armatura/.test(b.split('=')[0])}),'Ignora armatura e scudo: resta solo il Corpo');
  ok(await E(()=>{tapZone(document.querySelector('.zp[data-k="torso"]'));const v=S.vig;closeZp();return !$('zpdlg').open&&S.vig===v}),'chiudere il pannello non registra nulla');}
-{const r=await E(()=>{act(()=>{S.vig=10});document.querySelector('#dm-mode [data-m="men"]').click();document.querySelector('#dm-qk [data-q="5"]').click();const pv=$('dm-pv').textContent;$('dm-go').click();return {pv,vig:S.vig,m:menteE(),h:S.hits[0]}});
+{const r=await E(()=>{act(()=>{S.vig=10});document.querySelector('#dm-mode [data-m="men"]').click();setDmg(5);const pv=$('dm-pv').textContent;$('dm-go').click();return {pv,vig:S.vig,m:menteE(),h:S.hits[0]}});
  ok(r.vig===10-Math.max(0,5-r.m)&&/Mente/.test(r.pv)&&!/Corpo|armatura/.test(r.pv)&&r.h.k==='men','danno mentale: si sottrae solo la Mente '+r.pv);}
-ok(await E(()=>{act(()=>{S.vig=5});document.querySelector('#dm-mode [data-m="cur"]').click();document.querySelector('#dm-qk [data-q="12"]').click();const g=$('dm-go').textContent;$('dm-go').click();return S.vig===MAX.vig&&/^Cura \d+ Vigore$/.test(g)&&/Cura: Vigore 5 →/.test(S.log[0].t)}),'cura: Vigore fino al massimo');
+ok(await E(()=>{act(()=>{S.vig=5});document.querySelector('#dm-mode [data-m="cur"]').click();setDmg(12);const g=$('dm-go').textContent;$('dm-go').click();return S.vig===MAX.vig&&/^Cura \d+ Vigore$/.test(g)&&/Cura: Vigore 5 →/.test(S.log[0].t)}),'cura: Vigore fino al massimo');
 ok(await E(()=>{document.querySelector('#dm-mode [data-m="fis"]').click();return !$('dm-sh-l').hidden&&/−2/.test($('dm-sh-t').textContent)}),'scudo: interruttore visibile solo a chi ha lo scudo (Dûrgrim −2)');
 ok(await E(()=>{const n=S.hits.length;document.querySelector('[data-rh]').click();return n===3&&document.querySelectorAll('#hits-l li').length===3&&$('dm-l').textContent==='Cura'&&$('dm-n').textContent==='12'}),'ultimi colpi: massimo 3, ↻ riapre il colpo da confermare');
 await E(()=>setDmg(0));
