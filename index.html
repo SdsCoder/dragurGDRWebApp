@@ -363,14 +363,12 @@ dialog h3[tabindex="-1"]:focus{outline:none}.dm-l{font-size:13px;color:var(--mut
 .zp-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.zp-h h3{margin:0;font:22px/1.15 var(--f-display)}.zp-h p{margin:2px 0 0}
 .zp-r{display:flex;align-items:center;gap:10px}.zp-r .stepper{flex:none}
 .zp-x{width:40px;min-height:40px;padding:0;font-size:24px;line-height:1;border:0;background:transparent;color:var(--ink)}
-.stone{cursor:default;-webkit-touch-callout:none}.stone .ctl{display:none}
-/* regolazione manuale: il riquadro Magia si allarga a tutta la riga (sotto Corpo e Mente) e i pulsanti restano grandi da toccare */
-.def-top:has(.stone.edit){grid-template-columns:repeat(2,minmax(0,1fr))}
-.def-top .dv.stone.edit{grid-column:1/-1;order:3;grid-template-columns:minmax(0,1fr);gap:6px;justify-items:stretch}
-.dv.stone.edit>.cap{grid-column:1/-1}
-.stone.edit .ctl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;width:100%;max-width:280px;margin:0 auto}
-.dv.stone.edit .ctl .sq{width:44px;height:44px;min-height:44px;padding:0;font-size:20px}.dv.stone.edit .ctl b{font-size:24px}.dv.stone.edit .ctl .note{font-size:14px;white-space:nowrap;text-align:center}
-.dv.stone.edit .ctl .note{grid-column:2}.stone.edit .stone-ro,.stone.edit #stone-n{display:none}
+.stone{cursor:default;-webkit-touch-callout:none}
+/* regolazione manuale: una riga sottile sotto i riquadri, con i contatori standard; il riquadro Magia resta com'è e si illumina */
+.mg-ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;align-items:end;gap:10px;margin-top:8px;padding:8px 10px;border:1px solid var(--bronze);background:var(--bronze-soft)}
+.mg-ed[hidden]{display:none}.mg-ed .stepper button{flex:1;width:auto;min-width:0}.mg-ed .stepper output{min-width:2ch;flex:none}
+.mg-ok{width:40px;height:40px;min-height:40px;padding:0;font-size:20px;line-height:1}
+.dv.stone.edit{border-color:var(--bronze);box-shadow:inset 0 0 0 1px var(--bronze)}
 .stone-ro{font:36px/1 var(--f-display)}#stone-n{font-size:13px;line-height:1.25}.stone.press{background:var(--bronze-soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Registro: voci cancellabili */
@@ -663,9 +661,6 @@ header.who>*:not(#ch-name):not(#ch-sub):not(.upg-b):not(.race-tip):not(.ch-edit)
 .lvrow{display:grid;grid-template-columns:3.4em auto minmax(0,1fr) 34px;gap:6px;align-items:center;padding-bottom:8px;border-bottom:1px dashed var(--line)}
 .lvrow .lv-tx{grid-column:1/-1}
 .lvrow input{font-size:16px;color:var(--ink)}
-.ctl.sm{gap:4px}
-.ctl.sm .sq{width:26px;height:26px;min-height:26px;font-size:15px}
-.dv.stone b{font:500 24px/1 var(--f-num);min-width:2.2ch;text-align:center}
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:100%}
 .preset{display:grid;gap:2px;justify-items:start;text-align:left;padding:10px 12px;min-height:58px}
 .preset b{font:20px var(--f-display);font-weight:400}
@@ -829,10 +824,13 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
   <h2>Difesa</h2>
   <div class="def-top">
     <div class="dv"><span class="cap">Corpo <button type="button" class="info-i" data-dtip="corpo" aria-expanded="false" aria-label="Come si calcola il Corpo"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z M10 3.6a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8Z M8.3 9h3.4v7.4H8.3Z"/></svg></button></span><b id="corpo-v">0</b></div>
-    <div class="dv stone" id="stone-box" tabindex="0" aria-describedby="stone-h"><span class="cap">Magia</span><b class="stone-ro" id="stone-ro">0</b><span class="note" id="stone-n"></span><span class="sr" id="stone-h">Tieni premuto per regolare a mano</span>
-      <div class="ctl sm"><button class="sq" id="mg-m" aria-label="Protezione magica meno uno">−</button><b id="stone-v">+0</b><button class="sq" id="mg-p" aria-label="Protezione magica più uno">+</button></div>
-      <div class="ctl sm"><button class="sq" id="stone-m" aria-label="Un round in meno">−</button><span class="note" id="stone-r"></span><button class="sq" id="rd-p" aria-label="Un round in più">+</button></div></div>
+    <div class="dv stone" id="stone-box" tabindex="0" aria-describedby="stone-h"><span class="cap">Magia</span><b class="stone-ro" id="stone-ro">0</b><span class="note" id="stone-n"></span><span class="sr" id="stone-h">Tieni premuto per regolare a mano</span></div>
     <div class="dv"><span class="cap">Mente <button type="button" class="info-i" data-dtip="mente" aria-expanded="false" aria-label="Come si calcola la Mente"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z M10 3.6a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8Z M8.3 9h3.4v7.4H8.3Z"/></svg></button></span><b id="mente-v">0</b></div>
+  </div>
+  <div class="mg-ed" id="mg-ed" hidden role="group" aria-label="Regola la protezione magica">
+    <div class="dm-f"><span class="dm-l" id="mg-l">Magia</span><div class="stepper" role="group" aria-labelledby="mg-l"><button type="button" id="mg-m" aria-label="Protezione magica meno uno">−</button><output id="stone-v">0</output><button type="button" id="mg-p" aria-label="Protezione magica più uno">+</button></div></div>
+    <div class="dm-f"><span class="dm-l" id="rd-l">Round</span><div class="stepper" role="group" aria-labelledby="rd-l"><button type="button" id="stone-m" aria-label="Un round in meno">−</button><output id="stone-r">0</output><button type="button" id="rd-p" aria-label="Un round in più">+</button></div></div>
+    <button type="button" class="mg-ok" id="mg-ok" aria-label="Fine regolazione">✓</button>
   </div>
   <p class="bubble def-tip" id="def-tip" hidden></p>
   <form class="dmgform" id="hitform" novalidate>
@@ -2064,15 +2062,15 @@ function renderDef(){const st=S.stone,on=st.v>0;drawDefTip();drawDm();drawZp();d
     prevZ={who,v:zv}}
   $("stone-v").textContent=st.v?"+"+st.v:"0";$("stone-box").classList.toggle("on",on);
   $("stone-ro").textContent=on?"+"+st.v:"0";$("stone-n").textContent=on?`${st.r} round${st.n?` · ${st.n}`:""}`:"non attiva";
-  $("stone-r").textContent=on?`${st.r} round`:"non attiva";$("stone-m").hidden=!on;$("rd-p").hidden=!on;$("mg-m").disabled=!on;}
+  $("stone-r").textContent=on?st.r:"–";$("stone-m").disabled=!on;$("rd-p").disabled=!on;$("mg-m").disabled=!on;$("mg-ed").hidden=!$("stone-box").classList.contains("edit");}
 /* Magia: si legge e basta; tenendo premuto si regola a mano (protezioni lanciate da altri o decise dal master) */
 {const bx=$("stone-box");let lp=null;
- const tog=v=>{bx.classList.toggle("edit",v);if(v)try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}};
+ const tog=v=>{bx.classList.toggle("edit",v);$("mg-ed").hidden=!v;if(v){try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}$("mg-ed").scrollIntoView({block:"nearest",behavior:"smooth"})}};$("mg-ok").onclick=()=>tog(false);
  bx.addEventListener("pointerdown",e=>{if(bx.classList.contains("edit"))return;lp={x:e.clientX,y:e.clientY};bx.classList.add("press");lp.t=setTimeout(()=>{bx.classList.remove("press");lp=null;tog(true)},500)});
  const cancel=()=>{if(lp){clearTimeout(lp.t);lp=null}bx.classList.remove("press")};
  bx.addEventListener("pointermove",e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)cancel()});["pointerup","pointercancel","pointerleave"].forEach(ev=>bx.addEventListener(ev,cancel));
  bx.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target===bx){e.preventDefault();tog(!bx.classList.contains("edit"))}});
- document.addEventListener("pointerdown",e=>{if(bx.classList.contains("edit")&&!bx.contains(e.target))tog(false)},true)}
+ document.addEventListener("pointerdown",e=>{if(bx.classList.contains("edit")&&!bx.contains(e.target)&&!$("mg-ed").contains(e.target))tog(false)},true)}
 $("mg-p").onclick=()=>act(()=>{const b=S.stone.v;S.stone.v=Math.min(9,b+1);if(!b){S.stone.r=Math.max(1,S.stone.r);S.stone.n="a mano"}log(`Protezione magica +${b} → +${S.stone.v}.`)});
 $("mg-m").onclick=()=>{if(S.stone.v<=0)return;act(()=>{S.stone.v--;if(!S.stone.v){S.stone.r=0;log("Protezione magica tornata a 0.")}else log(`Protezione magica ora +${S.stone.v}.`)})};
 $("rd-p").onclick=()=>{if(S.stone.v<=0)return;act(()=>{S.stone.r++;log(`Protezione magica: ${S.stone.r} round.`)})};

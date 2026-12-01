@@ -349,13 +349,14 @@ ok(await E(()=>{act(()=>{S.vig=5});document.querySelector('#dm-mode [data-m="cur
 ok(await E(()=>{document.querySelector('#dm-mode [data-m="fis"]').click();return !$('dm-sh-l').hidden&&/−2/.test($('dm-sh-t').textContent)}),'scudo: interruttore visibile solo a chi ha lo scudo (Dûrgrim −2)');
 ok(await E(()=>{const n=S.hits.length;document.querySelector('[data-rh]').click();return n===3&&document.querySelectorAll('#hits-l li').length===3&&$('dm-l').textContent==='Cura'&&$('dm-n').textContent==='12'}),'ultimi colpi: massimo 3, ↻ riapre il colpo da confermare');
 await E(()=>setDmg(0));
-ok(await E(()=>!$('stone-box').classList.contains('edit')&&$('stone-n').textContent==='non attiva'&&getComputedStyle(document.querySelector('#stone-box .ctl')).display==='none'),'Magia: sola lettura, controlli nascosti');
+ok(await E(()=>!$('stone-box').classList.contains('edit')&&$('stone-n').textContent==='non attiva'&&$('mg-ed').hidden),'Magia: sola lettura, controlli nascosti');
 {await E(()=>$('stone-box').scrollIntoView({block:'center'}));const bb=await E(()=>{const r=$('stone-box').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
  await p.mouse.move(bb.x,bb.y);await p.mouse.down();await p.waitForTimeout(650);await p.mouse.up();
- ok(await E(()=>$('stone-box').classList.contains('edit')),'Magia: tenendo premuto compare la regolazione manuale');
+ ok(await E(()=>$('stone-box').classList.contains('edit')&&!$('mg-ed').hidden),'Magia: tenendo premuto compare la riga di regolazione');
+ ok(await E(()=>{const r=$('stone-box').getBoundingClientRect(),c=document.querySelector('.def-top .dv').getBoundingClientRect();return Math.abs(r.height-c.height)<2}),'il riquadro Magia non cambia forma durante la regolazione');
  await click('#mg-p');ok(await E(()=>S.stone.v===1&&S.stone.r===1&&S.stone.n==='a mano'),'regolazione manuale: +1 per 1 round');
- ok(await E(()=>{const B=$('stone-box').getBoundingClientRect();return [...$('stone-box').querySelectorAll('.sq')].filter(x=>x.getClientRects().length).every(x=>{const r=x.getBoundingClientRect();return r.left>=B.left&&r.right<=B.right&&r.width>=44&&r.height>=44})}),'regolazione Magia: pulsanti dentro il riquadro e grandi almeno 44 px');
- await E(()=>document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})));ok(await E(()=>!$('stone-box').classList.contains('edit')&&$('stone-ro').textContent==='+1'&&/1 round · a mano/.test($('stone-n').textContent)),'tocco altrove: torna in sola lettura e mostra +1 · 1 round');}
+ ok(await E(()=>{const B=$('mg-ed').getBoundingClientRect();return [...$('mg-ed').querySelectorAll('button')].every(x=>{const r=x.getBoundingClientRect();return r.left>=B.left&&r.right<=B.right&&r.height>=38})}),'regolazione Magia: pulsanti dentro la riga, alti come gli altri contatori');
+ await click('#mg-ok');ok(await E(()=>!$('stone-box').classList.contains('edit')&&$('mg-ed').hidden&&$('stone-ro').textContent==='+1'&&/1 round · a mano/.test($('stone-n').textContent)),'Fine: torna in sola lettura e mostra +1 · 1 round');}
 await inv('difesa');
 await inv('sessioni simulate');
 
