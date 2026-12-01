@@ -732,7 +732,14 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 @keyframes zdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes zpop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.schema .call.anim .dot,.schema .call.anim .ld,.schema .call.anim .bub,.schema .zv.flash{animation:none}}
-.schema .cv{font:600 16px var(--f-num);fill:var(--ink);text-anchor:middle}
+.schema .cv{font:600 16px var(--f-num);fill:var(--ink);text-anchor:middle}.schema .cv.rom{font:600 14px var(--f-display);letter-spacing:.02em}
+/* numeri come dadi (GDR) e romani */
+.ndie{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;color:inherit}.ndie>svg,svg.ndie{display:block;width:100%;height:100%;overflow:visible}
+.ndie .bd{fill:transparent}.ndie .ou{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round}.ndie .in{fill:none;stroke:currentColor;stroke-width:1.1;stroke-opacity:.5;stroke-linejoin:round}
+.ndie .nd{fill:currentColor;stroke:none}.ndie .pip{fill:currentColor}.ndie .n{font:700 20px var(--f-num);fill:currentColor;text-anchor:middle;dominant-baseline:central}
+svg.ndie{color:var(--ink)}.schema .call.dn svg.ndie{color:var(--danger)}.schema .call circle.nb{stroke:none;fill:transparent}
+.nrom{font-family:var(--f-display);letter-spacing:.03em;font-variant-numeric:normal}
+#set-num small{display:block;font-size:13px;color:var(--muted);margin-top:2px}#set-num .ndie{width:16px;height:16px}
 .schema .cn{font:13px var(--f-display);fill:var(--ink)}
 .schema .cr{font:11px var(--f-num);fill:var(--muted)}
 .schema .shp{fill:var(--sheet);stroke:var(--ink);stroke-width:1.8}
@@ -931,6 +938,9 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 <dialog id="setdlg" aria-labelledby="set-t">
   <div class="dlg-h"><h3 id="set-t">Impostazioni</h3><button id="set-x" autofocus>Chiudi</button></div>
   <div class="set-sec"><button type="button" class="th-b" id="th-b">Tema: Chiaro</button></div>
+  <div class="set-sec"><span class="cap" id="set-num-l">Numeri di gioco</span>
+    <div class="seg" role="group" aria-labelledby="set-num-l" id="set-num"><button type="button" data-nm="std">Standard <small>7</small></button><button type="button" data-nm="gdr">GDR <small class="nm-pv" data-v="5"></small></button><button type="button" data-nm="rom">Romani <small>VII</small></button></div>
+    <p class="note" style="margin:0">Vale per Vigore e Spirito, livelli, Corpo, Mente, Magia, protezione delle zone, PS e contatori del danno. Zero e negativi restano normali; GDR fino a 6 mostra i puntini del d6, oltre il numero dentro il dado; Romani fino a 20.</p></div>
   <div class="set-sec"><label class="chk"><input type="checkbox" id="set-roll"> Dopo il lancio, mostra la scelta dei dadi usciti</label></div>
   <details class="bk"><summary>Backup della scheda</summary><div class="bk-b">
     <p class="note">Salva tutta la scheda, per non perderla o per spostarla su un altro telefono.</p>
@@ -1389,7 +1399,7 @@ function drawCast(){if(!castdlg.open)return;const list=spellsOf().filter(s=>!s.l
   $("cs-sel").querySelectorAll("[data-cs]").forEach(b=>{const s=list.find(x=>x.id===b.dataset.cs),mn=Math.min(...s.levels.map(l=>+l.ps).filter(n=>n>0));b.setAttribute("aria-selected",b.dataset.cs===sp.id);b.classList.toggle("low",isFinite(mn)&&mn>spi)});
   $("cs-ic").innerHTML=spIco(sp);$("cs-n").textContent=sp.name;$("cs-tp").textContent=[sp.cat==="cap"?"Capacità":/rituale/i.test(sp.tipo||"")?"Rituale":"Incantesimo",sp.tipo].filter(Boolean).join(" · ");
   const j=ui.sel[sp.id];
-  $("cs-ps").innerHTML=sp.levels.map((l,k)=>`<button type="button" data-o="${k}" aria-pressed="${k===j}" ${!(l.ps>0)||l.ps>spi?"disabled":""}>${l.ps} PS${l.label?`<small>${esc(l.label)}</small>`:""}</button>`).join("");
+  $("cs-ps").innerHTML=sp.levels.map((l,k)=>`<button type="button" data-o="${k}" aria-pressed="${k===j}" ${!(l.ps>0)||l.ps>spi?"disabled":""}>${numH(l.ps)} PS${l.label?`<small>${esc(l.label)}</small>`:""}</button>`).join("");
   $("cs-psl").hidden=$("cs-ps").hidden=sp.levels.length<2&&!(sp.levels[0]&&sp.levels[0].ps);
   const lvl=j==null?null:sp.levels[j];$("cs-eff").innerHTML=lvl&&lvl.text?rich(cap1(lvl.text),1):(sp.levels.length?`<span class="note">Spirito insufficiente per questo ${sp.cat==="cap"?"uso":"incantesimo"}: ne servono ${Math.min(...sp.levels.map(l=>l.ps))}.</span>`:"");
   $("cs-facts").innerHTML=[["Attivazione",sp.attivazione],["Frequenza",sp.frequenza],["Gittata",sp.gittata],["Bersagli",sp.bersagli],["Durata",sp.durata],sp.self?["Lancio","su di sé"]:null].filter(x=>x&&x[1]).map(([a,b])=>`<span><b>${a}</b>${esc(b)}</span>`).join("");
@@ -1423,7 +1433,7 @@ const diceHi=t=>esc(t||"").replace(/(\d*d\d+(?:\s*[+−-]\s*\d+)?)/gi,'<span cla
 /* riga dell'elenco: icona, nome, PS e frequenza; il tocco apre la schermata di lancio */
 function spCard(sp){const lv=lvOf(sp);
   const w=document.createElement("div");w.className="sp";
-  w.innerHTML=`<button class="sp-h" aria-haspopup="dialog">${spIco(sp)}<span class="sp-t"><span class="sp-n">${esc(sp.name)}</span>${spSub(sp)?`<small class="sp-s">${esc(spSub(sp))}</small>`:""}<small class="sp-low" hidden></small></span><span class="sp-c">${lv.length?(lv.length>1?lv[0]+"–"+lv[lv.length-1]:lv[0])+" PS":""}${spFreq(sp)?`<small class="sp-fq">${spFreq(sp)}</small>`:""}</span><span class="chev" aria-hidden="true"></span></button>`;
+  w.innerHTML=`<button class="sp-h" aria-haspopup="dialog">${spIco(sp)}<span class="sp-t"><span class="sp-n">${esc(sp.name)}</span>${spSub(sp)?`<small class="sp-s">${esc(spSub(sp))}</small>`:""}<small class="sp-low" hidden></small></span><span class="sp-c">${lv.length?(lv.length>1?numH(lv[0])+"–"+numH(lv[lv.length-1]):numH(lv[0]))+" PS":""}${spFreq(sp)?`<small class="sp-fq">${spFreq(sp)}</small>`:""}</span><span class="chev" aria-hidden="true"></span></button>`;
   w.querySelector(".sp-h").onclick=()=>openCast(sp.id);
   return w}
 function abilityLabel(){const l=spellsOf();const inc=l.some(x=>x.cat!=="cap"),cap=l.some(x=>x.cat==="cap");return cap&&!inc?"Capacità":"Incantesimi"}
@@ -1594,6 +1604,18 @@ $("rl-ok").onclick=()=>{if(!rl){closeDlg(rdlg);return}const r=rl,ks=r.k?` ${r.k>
   if(r.pending||roll||hide)act(()=>{if(r.pending)r.pending();if(roll)log(roll);if(hide){rollOn(false);log("Scelta dei dadi dopo il lancio disattivata (si riattiva da Impostazioni).")}});
   closeDlg(rdlg)};
 /* preferenza del telefono: mostrare o no la scelta dei dadi dopo il lancio */
+/* come si vedono i numeri di gioco: standard, dadi (GDR) o romani; zero, negativi e numeri grandi restano normali */
+const NUMK="dragur-num";let numMode="std";try{numMode=localStorage.getItem(NUMK)||"std"}catch(_){}
+const ROM=[[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]],roman=n=>ROM.reduce((a,[v,r])=>{while(n>=v){a+=r;n-=v}return a},"");
+const numDie=n=>n<=6?6:n<=8?8:n<=10?10:n<=12?12:20;
+function numH(n){n=+n;if(numMode==="std"||!Number.isInteger(n)||n<=0)return String(n);
+  if(numMode==="rom")return n<=20?`<span class="nrom" aria-label="${n}">${roman(n)}</span>`:String(n);
+  return n<=20?`<span class="ndie" role="img" aria-label="${n}">${dface(numDie(n),n)}</span>`:String(n)}
+/* nello schema della figura (dentro un svg) */
+function numSVG(n,x,y,fb){n=+n;if(numMode==="gdr"&&Number.isInteger(n)&&n>0&&n<=20)return dface(numDie(n),n).replace('<svg class="dface"',`<svg class="dface ndie" x="${x-15}" y="${y-15}" width="30" height="30"`);
+  const t=numMode==="rom"&&Number.isInteger(n)&&n>0&&n<=20?roman(n):fb;return `<text x="${x}" y="${y+5}" class="cv${numMode==="rom"&&t!==fb?" rom":""}">${t}</text>`}
+function setNum(m){numMode=m;try{localStorage.setItem(NUMK,m)}catch(_){}spSig="";schemaKey="";render();drawNumSet()}
+function drawNumSet(){$("set-num").querySelectorAll("[data-nm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.nm===numMode));const pv=$("set-num").querySelector(".nm-pv");if(pv&&!pv.firstChild)pv.innerHTML=`<span class="ndie">${dface(6,5)}</span>`}
 const ROLLK="dragur-roll-pick";const rollOn=v=>{if(v===undefined){try{return localStorage.getItem(ROLLK)!=="0"}catch(_){return true}}try{localStorage.setItem(ROLLK,v?"1":"0")}catch(_){}const c=$("set-roll");if(c)c.checked=!!v};
 /* ---------- Pelle di Pietra: pop-up ---------- */
 const sdlg=$("stonedlg");
@@ -1631,7 +1653,7 @@ const BN={vig:"Vigore",spi:"Spirito"};
 });
 function renderBars(){
   ["vig","spi"].forEach(k=>{const v=S[k],m=MAX[k],n=k==="vig"?"Vigore":"Spirito";
-    $("g-"+k).style.height=(m?Math.min(100,v/m*100):0)+"%";$("t-"+k).innerHTML=`<b>${v}</b><small>/${m}</small><em>${n}</em>`;$("gp-"+k).textContent=`${v} / ${m}`;
+    $("g-"+k).style.height=(m?Math.min(100,v/m*100):0)+"%";$("t-"+k).innerHTML=`<b>${numH(v)}</b><small>/${numH(m)}</small><em>${n}</em>`;$("gp-"+k).textContent=`${v} / ${m}`;
     $("gauge-"+k).setAttribute("aria-label",`${n} ${v} su ${m}. Tieni premuto per più e meno`);
     $("gauge-"+k).classList.toggle("warn",k==="vig"?v>=1&&v<=2:v>=1&&v<=3);
     $("m-"+k).disabled=v<=0;$("p-"+k).disabled=v>=m;});
@@ -1689,7 +1711,7 @@ function renderStats(){
     const bl=bonusOf("lvl:"+n),bm=bonusOf("mod:"+n),bt=[srcTxt("lvl:"+n)&&`LVL: ${srcTxt("lvl:"+n)}`,srcTxt("mod:"+n)&&`MOD: ${srcTxt("mod:"+n)}`].filter(Boolean).join(" · ");
     const c=lvCost(n);
     const neg=bl<0,zero=lvlOf(n)<=0,cap=lvlBase(n)+bl>LVMAX;
-    const lv=ui.editLvl?`<span class="ctl"><button class="sq" data-n="${n}" data-a="lv-" ${lvlBase(n)<=1?"disabled":""} aria-label="${n}: livello base meno uno">−</button><span class="lvln num">${lvlBase(n)}</span><button class="sq" data-n="${n}" data-a="lv+" aria-label="${n}: livello base più uno">+</button></span>`:`<span class="lvln num${bl>0?" bo":neg?" ma":""}"${bl?` title="Base ${lvlBase(n)}, ${esc(srcTxt("lvl:"+n))}"`:""}>${lvlOf(n)}</span>`;
+    const lv=ui.editLvl?`<span class="ctl"><button class="sq" data-n="${n}" data-a="lv-" ${lvlBase(n)<=1?"disabled":""} aria-label="${n}: livello base meno uno">−</button><span class="lvln num">${lvlBase(n)}</span><button class="sq" data-n="${n}" data-a="lv+" aria-label="${n}: livello base più uno">+</button></span>`:`<span class="lvln num${bl>0?" bo":neg?" ma":""}"${bl?` title="Base ${lvlBase(n)}, ${esc(srcTxt("lvl:"+n))}"`:""}>${numH(lvlOf(n))}</span>`;
     return `<div class="st"><div class="st-n"><b>${n}</b><span class="note num">${mod>0?`MOD ${free}/${mod} · DTM ${d}`:`MOD ${sign(mod)}`}</span>${bt?`<span class="${neg?"mal":"bon"}">${esc(bt)}${cap?" (fermato a 18)":""}</span>`:""}${zero?`<span class="zero">A 0: va ripristinata entro 1d4 round, poi conseguenze permanenti</span>`:""}</div><div class="st-l"><span class="cap">LVL</span>${lv}</div><div class="st-p">${pips}</div></div>`}).join("");
 }
 $("stats").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;const n=b.dataset.n,a=b.dataset.a;
@@ -1943,7 +1965,7 @@ function holdRepeat(btn,fn){let t=null,iv=null,n=0;const stop=()=>{clearTimeout(
 /* modulo della sezione: colpi senza zona (ovunque), danni mentali, cure */
 ui.dm="fis";let dmgV=0;
 const dmOpt=()=>({k:ui.dm,parry:ui.dm==="fis"&&!$("dm-sh-l").hidden&&$("dm-sh").checked});
-function drawDm(){const c=hitCalc(dmgV,dmOpt());$("dm-n").textContent=dmgV;$("dm-m").disabled=dmgV<=0;
+function drawDm(){const c=hitCalc(dmgV,dmOpt());$("dm-n").innerHTML=numH(dmgV);$("dm-m").disabled=dmgV<=0;
   $("dm-mode").querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===ui.dm));$("dm-l").textContent=ui.dm==="cur"?"Cura":"Danno";
   {const sh=armE("scudo");$("dm-sh-l").hidden=!(sh>0)||ui.dm!=="fis";$("dm-sh-t").textContent=`Parato con lo scudo (−${sh})`;if(!(sh>0))$("dm-sh").checked=false}
   $("dm-pv").innerHTML=dmgV?pvTxt(c):"";$("dm-go").disabled=!dmgV;$("dm-go").textContent=dmgV?goTxt(c):(ui.dm==="cur"?"Cura":"Subisci")}
@@ -1959,7 +1981,7 @@ function closeZp(){zp=null;if(zpd.open)zpd.close()}
 const zpOpt=()=>({k:"fis",zone:zp.k,parry:!$("zp-sh-l").hidden&&$("zp-sh").checked,ign:$("zp-ign").checked});
 function drawZp(){if(!zp)return;const k=zp.k,a=armE(k),b=corpoE(),m=S.stone.v||0,c=hitCalc(zp.d,zpOpt());
   $("zp-t").textContent=zName(k);$("zp-p").textContent=`Protezione ${a+b+m}: ${[`armatura ${a}`,`Corpo ${b}`,...(m?[`Magia ${m}`]:[])].join(" + ")}`;
-  $("zp-n").textContent=zp.d;$("zp-m").disabled=zp.d<=0;
+  $("zp-n").innerHTML=numH(zp.d);$("zp-m").disabled=zp.d<=0;
   {const sh=armE("scudo");$("zp-sh-l").hidden=!(sh>0);$("zp-sh-t").textContent=`Scudo −${sh}`}
   $("zp-pv").innerHTML=zp.d?pvTxt(c):"Imposta il danno ricevuto.";$("zp-go").disabled=!zp.d;$("zp-go").textContent=zp.d?goTxt(c):"Subisci"}
 const setZp=v=>{if(!zp)return;zp.d=Math.max(0,Math.min(99,v));drawZp()};
@@ -1990,14 +2012,14 @@ function schemaSVG(){const ar=S.cfg.armor,F=FIGIMG[figKey()];
   const call=(key,name,rng,x,y)=>{const v=base(key)+mag,inc=zoneDelta(key),up=inc>0,dn=inc<0,t=P(key);lbl[key]=`${name}, dado ${rng}, protezione ${v}${up?`, aumentata di ${inc}`:dn?`, ridotta di ${-inc}`:""}`;
     return {line:"",
       box:`<g class="call hid${v?"":" zero"}${up?" up":dn?" dn":""}" data-k="${key}" data-zone="${name}" aria-hidden="true">${t?`<line class="ld" pathLength="1" x1="${t[0].toFixed(1)}" y1="${t[1].toFixed(1)}" x2="${x}" y2="${y}"/><circle class="dot" cx="${t[0].toFixed(1)}" cy="${t[1].toFixed(1)}" r="3.2"/>`:""}<g class="bub">
-      ${up?`<g transform="translate(${x} ${y})" style="--ad:-${((x*7+y*3)%13/10).toFixed(1)}s"><path class="aura-g" d="${FLAME}" filter="url(#auraglow)"/><path class="aura-o" d="${FLAME}"/><path class="aura-i" d="${FLAME_IN}"/></g>`:""}${dn?`<circle class="pls" cx="${x}" cy="${y}" r="15"/>`:""}<circle cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y+5}" class="cv">${v||(dn?"0":"")}</text>
+      ${up?`<g transform="translate(${x} ${y})" style="--ad:-${((x*7+y*3)%13/10).toFixed(1)}s"><path class="aura-g" d="${FLAME}" filter="url(#auraglow)"/><path class="aura-o" d="${FLAME}"/><path class="aura-i" d="${FLAME_IN}"/></g>`:""}${dn?`<circle class="pls" cx="${x}" cy="${y}" r="15"/>`:""}<circle class="bc${numMode==="gdr"&&v>0&&v<=20?" nb":""}" cx="${x}" cy="${y}" r="15"/>${numSVG(v,x,y,v||(dn?"0":""))}
       <text x="${x}" y="${y-(up?31:21)}" class="cn" text-anchor="middle">${short(name)}</text><text x="${x}" y="${y+30}" class="cr" text-anchor="middle">${rng}</text></g></g>`}};
   const swp=figKey()==="nano",sdy=swp?118:0;
   const C=[call("testa","Testa","12",50,40),call("torso","Torso","9-11",34,112),call("bd","Braccio destro","5-6",34,190),call("gd","Gamba destra","1-2",54,268),
            call("bs","Braccio sinistro","7-8",286,swp?62:150),call("gs","Gamba sinistra","3-4",266,268)];
   const sp=P("scudo"),sc=armE("scudo"),scD=zoneDelta("scudo"),scUp=scD>0,scDn=scD<0;lbl.scudo=`Scudo, armatura ${sc}`;
   const shield=`<g class="call hid${sc?"":" zero"}${scUp?" up":scDn?" dn":""}" data-k="scudo" aria-hidden="true">${sp?`<line class="ld" pathLength="1" x1="${sp[0].toFixed(1)}" y1="${sp[1].toFixed(1)}" x2="276" y2="${62+sdy}"/><circle class="dot" cx="${sp[0].toFixed(1)}" cy="${sp[1].toFixed(1)}" r="3.2"/>`:""}<g class="bub"><g transform="translate(0 ${sdy})">
-      ${scDn?`<path class="pls" d="M276 18 L298 25 Q299 50 276 68 Q253 50 254 25 Z"/>`:""}<path class="shp" d="M276 18 L298 25 Q299 50 276 68 Q253 50 254 25 Z"/><text x="276" y="50" class="cv">${sc?"+"+sc:scDn?"0":""}</text>
+      ${scDn?`<path class="pls" d="M276 18 L298 25 Q299 50 276 68 Q253 50 254 25 Z"/>`:""}<path class="shp" d="M276 18 L298 25 Q299 50 276 68 Q253 50 254 25 Z"/>${sc&&numMode==="gdr"&&sc<=20?numSVG(sc,276,45,""):`<text x="276" y="50" class="cv${sc&&numMode==="rom"&&sc<=20?" rom":""}">${sc?"+"+(numMode==="rom"&&sc<=20?roman(sc):sc):scDn?"0":""}</text>`}
       <text x="276" y="84" class="cr" text-anchor="middle">scudo</text></g></g></g>`;
   return `<svg viewBox="0 0 320 306" class="schema-svg" role="group" aria-label="Armatura per zona">
     <defs><filter id="shblur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="auraglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><rect class="bgr" width="320" height="306"/>
@@ -2052,16 +2074,16 @@ function drawDefTip(){const t=$("def-tip"),k=ui.dtip;document.querySelectorAll("
     (c?"Si toglie da ogni danno fisico, anche quando armatura e scudo vengono ignorati.":"Protegge da danni psichici, paura e illusioni.")+(physLock(st)?` In età avanzata la ${st} sale solo con gli oggetti, e il ${c?"Corpo":"valore"} la segue.`:` Sale da sola se alzi la ${st}.`)}
 $("sec-def").addEventListener("click",e=>{const b=e.target.closest("[data-dtip]");if(b){ui.dtip=ui.dtip===b.dataset.dtip?null:b.dataset.dtip;drawDefTip();return}if(ui.dtip&&!e.target.closest("#def-tip")){ui.dtip=null;drawDefTip()}});
 function renderDef(){const st=S.stone,on=st.v>0;drawDefTip();drawDm();drawZp();drawHits();
-  $("corpo-v").textContent=corpoE();$("mente-v").textContent=menteE();
+  $("corpo-v").innerHTML=numH(corpoE());$("mente-v").innerHTML=numH(menteE());
   [["corpo-v","corpo"],["mente-v","mente"]].forEach(([id,t])=>{const box=$(id).parentNode,b=bonusOf(t);box.classList.toggle("up",b>0);box.title=b?`Base ${S.cfg[t]||0}, ${srcTxt(t)}`:""});
-  const sk=JSON.stringify([S.cfg.cls,S.cfg.fig,S.cfg.armor,S.cfg.corpo,S.stone.v,corpoE(),ARMK.map(([k])=>armE(k)),ARMK.map(([k])=>zoneDelta(k))]);const hasCh=!!(S.cfg.name||S.cfg.fig);$("fig-sec").hidden=!hasCh;$("fig-space").hidden=!hasCh;if(!hasCh)$("fig-bk").hidden=true;requestAnimationFrame(placeFig);
+  const sk=JSON.stringify([numMode,S.cfg.cls,S.cfg.fig,S.cfg.armor,S.cfg.corpo,S.stone.v,corpoE(),ARMK.map(([k])=>armE(k)),ARMK.map(([k])=>zoneDelta(k))]);const hasCh=!!(S.cfg.name||S.cfg.fig);$("fig-sec").hidden=!hasCh;$("fig-space").hidden=!hasCh;if(!hasCh)$("fig-bk").hidden=true;requestAnimationFrame(placeFig);
   if(sk+hasCh!==schemaKey){schemaKey=sk+hasCh;$("schema").innerHTML=hasCh?schemaSVG():`<p class="note" style="text-align:center">Scegli un personaggio per vedere lo schema del corpo.</p>`;ui.shown.forEach(k=>showZone(k,false))}
   if(hasCh){const zv={},who=S.cfg.name+"|"+S.cfg.fig;ARMK.forEach(([k])=>zv[k]=zoneDelta(k));
     if(prevZ&&prevZ.who===who){const ch=Object.keys(zv).filter(k=>zv[k]!==prevZ.v[k]);
       ch.filter(k=>zv[k]!==0&&(k!=="scudo"||armE("scudo")>0||zv[k]<0)).forEach((k,i)=>setTimeout(()=>showZone(k,true),i*90));ch.filter(k=>zv[k]===0).forEach(hideZone)}
     prevZ={who,v:zv}}
   $("stone-v").textContent=st.v?"+"+st.v:"0";$("stone-box").classList.toggle("on",on);
-  $("stone-ro").textContent=on?"+"+st.v:"0";$("stone-n").textContent=on?`${st.r} round${st.n?` · ${st.n}`:""}`:"non attiva";
+  $("stone-ro").innerHTML=on?"+"+numH(st.v):"0";$("stone-n").textContent=on?`${st.r} round${st.n?` · ${st.n}`:""}`:"non attiva";
   $("stone-r").textContent=on?st.r:"–";$("stone-m").disabled=!on;$("rd-p").disabled=!on;$("mg-m").disabled=!on;$("mg-ed").hidden=!$("stone-box").classList.contains("edit");}
 /* Magia: si legge e basta; tenendo premuto si regola a mano (protezioni lanciate da altri o decise dal master) */
 {const bx=$("stone-box");let lp=null;
@@ -2235,7 +2257,7 @@ if(themeV!=="light"&&themeV!=="dark")themeV=matchMedia("(prefers-color-scheme: d
 applyTheme(themeV);
 $("th-b").onclick=()=>{themeV=themeV==="dark"?"light":"dark";try{localStorage.setItem(THK,themeV)}catch(_){}applyTheme(themeV)};
 $("logbtn").onclick=()=>{drawLog();if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")};
-const setdlg=$("setdlg");$("setbtn").onclick=()=>{$("set-roll").checked=rollOn();openDlg(setdlg)};$("set-roll").onchange=e=>rollOn(e.target.checked);$("set-x").onclick=()=>closeDlg(setdlg);
+const setdlg=$("setdlg");$("setbtn").onclick=()=>{$("set-roll").checked=rollOn();drawNumSet();openDlg(setdlg)};$("set-num").onclick=e=>{const b=e.target.closest("[data-nm]");if(b)setNum(b.dataset.nm)};$("set-roll").onchange=e=>rollOn(e.target.checked);$("set-x").onclick=()=>closeDlg(setdlg);
 $("setup-bk").onclick=()=>{openDlg(setdlg);const d=setdlg.querySelector("details.bk");if(d)d.open=true};
 $("log-x").onclick=()=>closeDlg(dlg);
 [dlg,sdlg].forEach(d=>d.addEventListener("click",e=>{if(e.target===d)closeDlg(d)}));

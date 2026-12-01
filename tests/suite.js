@@ -358,6 +358,12 @@ ok(await E(()=>!$('stone-box').classList.contains('edit')&&$('stone-n').textCont
  ok(await E(()=>{const B=$('mg-ed').getBoundingClientRect();return [...$('mg-ed').querySelectorAll('button')].every(x=>{const r=x.getBoundingClientRect();return r.left>=B.left&&r.right<=B.right&&r.height>=38})}),'regolazione Magia: pulsanti dentro la riga, alti come gli altri contatori');
  await click('#mg-ok');ok(await E(()=>!$('stone-box').classList.contains('edit')&&$('mg-ed').hidden&&$('stone-ro').textContent==='+1'&&/1 round · a mano/.test($('stone-n').textContent)),'Fine: torna in sola lettura e mostra +1 · 1 round');}
 await inv('difesa');
+cur='Numeri';await load('Dûrgrim');
+ok(await E(()=>roman(1)==='I'&&roman(4)==='IV'&&roman(9)==='IX'&&roman(14)==='XIV'&&roman(19)==='XIX'&&roman(20)==='XX'),'numeri romani 1–20');
+ok(await E(()=>{setNum('rom');const r=$('t-vig').querySelector('b').textContent==='XIII'&&$('corpo-v').textContent==='II'&&numH(0)==='0'&&numH(-1)==='-1'&&numH(25)==='25'&&[...document.querySelectorAll('#schema .cv')].some(x=>x.textContent==='V');return r}),'Romani: Vigore XIII, Corpo II, figura; zero, negativi e oltre 20 normali');
+ok(await E(()=>{setNum('gdr');const v=$('t-vig').querySelector('b .ndie'),p6=numH(5),p13=numH(13);const r=!!v&&/class="pip"/.test(p6)&&!/class="n"/.test(p6)&&/>13</.test(p13)&&document.querySelectorAll('#schema svg.ndie').length>=6;return r}),'GDR: fino a 6 puntini del d6, oltre il numero dentro il dado; figura con i dadi');
+ok(await E(()=>{$('setbtn').click();const ok1=document.querySelector('#set-num [data-nm="gdr"]').getAttribute('aria-pressed')==='true';document.querySelector('#set-num [data-nm="std"]').click();const r=ok1&&numMode==='std'&&$('t-vig').querySelector('b').textContent==='13'&&localStorage.getItem('dragur-num')==='std';closeDlg(setdlg);return r}),'Impostazioni: la scelta si salva e Standard torna ai numeri normali');
+await inv('numeri');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
