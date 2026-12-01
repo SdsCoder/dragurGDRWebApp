@@ -41,7 +41,7 @@ await E(()=>{S.items.push(
  {id:'aR',name:'Anello maledetto',kind:'equip',worn:false,bon:[{t:'lvl:Forza',v:-1},{t:'arm:torso',v:1}],w:0});
  S.items.forEach(normItem);render()});
 // condizione via UI
-await click('#cd-add');await p.fill('#cd-name','Febbre');await E(()=>{const r=$('cd-eff').firstElementChild;r.querySelector('select').value='Tenacia';r.dataset.v=-2;r.querySelector('output').textContent='−2'});
+await click('#cd-add');await p.fill('#cd-name','Febbre');await E(()=>{$('cd-addeff').click();const r=$('cd-eff').firstElementChild;r.querySelector('select').value='Tenacia';r.dataset.v=-2;r.querySelector('output').textContent='−2'});
 await E(()=>$('condform').requestSubmit());await p.waitForTimeout(100);
 ok(await E(()=>S.cond.length===1&&S.cond[0].eff[0].n==='Tenacia'&&S.cond[0].eff[0].v===-2),'condizione creata da dialogo');
 await inv('dopo condizione');
@@ -364,6 +364,20 @@ ok(await E(()=>{setNum('rom');const r=$('t-vig').querySelector('b').textContent=
 ok(await E(()=>{setNum('gdr');const v=$('t-vig').querySelector('b .ndie'),p6=numH(5),p13=numH(13);const r=!!v&&/class="pip"/.test(p6)&&!/class="n"/.test(p6)&&/>13</.test(p13)&&document.querySelectorAll('#schema svg.ndie').length>=6;return r}),'GDR: fino a 6 puntini del d6, oltre il numero dentro il dado; figura con i dadi');
 ok(await E(()=>{$('setbtn').click();const ok1=document.querySelector('#set-num [data-nm="gdr"]').getAttribute('aria-pressed')==='true';document.querySelector('#set-num [data-nm="std"]').click();const r=ok1&&numMode==='std'&&$('t-vig').querySelector('b').textContent==='13'&&localStorage.getItem('dragur-num')==='std';closeDlg(setdlg);return r}),'Impostazioni: la scelta si salva e Standard torna ai numeri normali');
 await inv('numeri');
+cur='Condizioni';await load('Morkalia');
+ok(await E(()=>{openCond(null);const q=[...document.querySelectorAll('#cd-quick [data-cq]')].map(b=>b.textContent);const r=q.includes('Spaventato')&&q.includes('Prono')&&!$('cd-eff').children.length;closeDlg(cndlg);return r}),'nuova condizione: scorciatoie dal regolamento, nessun effetto preimpostato');
+ok(await E(()=>{openCond(null);document.querySelector('#cd-quick [data-cq="p0"]').click();const r=$('cd-name').value==='Spaventato'&&/Malus −2/.test($('cd-note').value)&&/promemoria/.test($('cd-pv').textContent);$('condform').requestSubmit();return r&&S.cond.length===1&&!S.cond[0].eff.length}),'condizione pronta: un tocco compila, Salva la aggiunge come promemoria');
+ok(await E(()=>!$('cdbar').hidden&&!!document.querySelector('[data-cds="Promemoria"]')),'un promemoria compare nella barra degli effetti');
+{const r=await E(()=>{openCond(null);$('cd-name').value='Nemico al fianco';$('cd-addeff').click();const row=$('cd-eff').firstElementChild;row.querySelector('select').value='Agilità';row.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));drawCdPv();const pv=$('cd-pv').textContent;const a0=lvlOf('Agilità');$('condform').requestSubmit();return {pv,a0,a1:lvlOf('Agilità')}});
+ ok(r.a1===r.a0-1&&new RegExp('Agilità '+r.a0+' → '+(r.a0-1)).test(r.pv),'anteprima prima di salvare: '+r.pv);}
+ok(await E(()=>{ui.cdMore=true;ui.cdTip=null;renderConds();const id=S.cond.find(c=>c.name==='Nemico al fianco').id;document.querySelector(`[data-cdrc="${id}"]`).click();return !S.cond.some(c=>c.name==='Nemico al fianco')}),'Togli dalla barra degli effetti: un tocco');
+ok(await E(()=>{openCond(null);const b=[...document.querySelectorAll('#cd-quick [data-cq^="l"]')].find(x=>/Nemico al fianco/.test(x.textContent));b.click();const ok1=$('cd-eff').children.length===1&&$('cd-eff').firstElementChild.querySelector('select').value==='Agilità';$('condform').requestSubmit();return ok1&&S.cond.some(c=>c.name==='Nemico al fianco')}),'«Le tue»: la condizione tolta si rimette con due tocchi, stessi effetti');
+ok(await E(()=>{openCond(null);$('cd-name').value='Nemico al fianco';$('cd-addeff').click();$('condform').requestSubmit();const e=$('cd-err').textContent;closeDlg(cndlg);return /già attiva/.test(e)}),'niente doppioni della stessa condizione attiva');
+{const r=await p.evaluate(async()=>{act(()=>{S.spi=MAX.spi});const sp=spellsOf().find(s=>/Tocco degli Antenati/.test(s.name));openCast(sp.id);rollOn(false);document.querySelector('#cs-ps [data-o="0"]').click();$('cast').click();$('cast').click();await new Promise(r=>setTimeout(r,600));
+  const o=$('rmdlg').open,n=document.querySelectorAll('#rm-l [data-rmc]').length;document.querySelector('#rm-l [data-rmc]').click();rollOn(true);return {o,n,left:S.cond.length,log:S.log[0].t}});
+ ok(r.o&&r.n===2&&r.left===1&&/Tocco degli Antenati/.test(r.log),'cura che rimuove una condizione: chiede quale togliere e la toglie '+JSON.stringify(r));}
+ok(await E(()=>{const n=S.condLib.length;openCond(null);document.querySelector('#cd-quick [data-cqx]').click();const r=S.condLib.length===n-1;closeDlg(cndlg);return r}),'× su «Le tue»: la condizione si dimentica');
+await inv('condizioni');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)

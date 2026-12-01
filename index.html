@@ -348,6 +348,13 @@ dialog h3[tabindex="-1"]:focus{outline:none}.dm-l{font-size:13px;color:var(--mut
 #dm-n{font-family:var(--f-num)}
 .dmgform>button{min-height:44px}
 .dm-hint{margin:0;font-size:13px}
+.cd-quick{display:grid;gap:6px}.cd-quick:empty{display:none}.cd-quick .cap{margin:0}
+.cd-chips{display:flex;flex-wrap:wrap;gap:6px}.cd-chip{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;font-size:14px;gap:2px}
+.cd-chip.mine{border-color:var(--bronze);background:var(--bronze-soft)}.cd-chip.on{opacity:.45}
+.cd-chip .x{margin:0 -8px 0 4px;width:30px;min-height:30px;padding:0;border:0;background:transparent;font-size:16px;color:var(--muted)}
+.cd-pv{margin:0;font:600 14px/1.4 var(--f-num);min-height:1.4em}.cd-pv .v{font-weight:400;color:var(--muted)}
+#rmdlg .rm-l{display:grid;gap:8px;margin:10px 0}#rmdlg .rm-l button{min-height:44px;text-align:left;padding:0 12px}
+.ct-v .nt{color:var(--muted);font-family:var(--f-body);font-weight:400}
 .seg{display:flex;border:1px solid var(--line)}.seg button{flex:1;min-height:40px;border:0;border-left:1px solid var(--line);background:transparent;font-size:15px;padding:0 6px}.seg button:first-child{border-left:0}
 .seg button[aria-pressed="true"]{background:var(--bronze-soft);color:var(--ink);box-shadow:inset 0 -3px 0 var(--bronze)}
 .tgl-row{display:flex;flex-wrap:wrap;gap:8px}.tgl-row:empty{display:none}
@@ -905,10 +912,11 @@ svg.ndie{color:var(--ink)}.schema .call.dn svg.ndie{color:var(--danger)}.schema 
 <dialog id="conddlg" aria-labelledby="cd-t">
   <form id="condform" class="ie" novalidate>
     <div class="dlg-h"><h3 id="cd-t">Condizione</h3><button type="button" class="icx del" id="cd-del" aria-label="Rimuovi condizione" title="Rimuovi condizione"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 11v6M13.5 11v6"/></svg><span>Rimuovi?</span></button></div>
-    <label>Nome<input id="cd-name" autocomplete="off" placeholder="es. Maledizione del sangue, febbre, corruzione"></label>
-    <div><span class="cap">Effetti sulle caratteristiche</span><div class="bon-l" id="cd-eff"></div><button type="button" id="cd-addeff" style="margin-top:8px">+ Aggiungi effetto</button></div>
-    <label>Note<input id="cd-note" autocomplete="off" placeholder="es. finché non viene curata da un sacerdote"></label>
-    <p class="note" style="margin:0">Le condizioni permanenti (malattie, maledizioni, corruzione…) cambiano caratteristica e MOD finché non le togli. I bonus e malus temporanei (±2, un test o un round) si tirano al tavolo.</p>
+    <div class="cd-quick" id="cd-quick"></div>
+    <label>Nome<input id="cd-name" autocomplete="off" placeholder="es. Nemico al fianco, febbre, maledizione"></label>
+    <div><span class="cap">Effetti sulle caratteristiche <small class="note">(facoltativi se c'è una nota)</small></span><div class="bon-l" id="cd-eff"></div><button type="button" id="cd-addeff" style="margin-top:8px">+ Aggiungi effetto</button></div>
+    <label>Note<input id="cd-note" autocomplete="off" placeholder="es. finché il nemico resta al fianco"></label>
+    <p class="cd-pv" id="cd-pv" aria-live="polite"></p>
     <p class="err" id="cd-err"></p>
     <div class="dlg-ft"><button type="button" id="cd-cancel">Annulla</button><button class="pri" type="submit">Salva</button></div>
   </form>
@@ -1084,6 +1092,12 @@ svg.ndie{color:var(--ink)}.schema .call.dn svg.ndie{color:var(--danger)}.schema 
     <div class="tgl-row"><label class="tgl" id="zp-sh-l"><input type="checkbox" id="zp-sh"><span id="zp-sh-t">Parato</span></label><label class="tgl"><input type="checkbox" id="zp-ign"><span>Ignora armatura</span></label></div></div>
   <p class="dm-pv" id="zp-pv" aria-live="polite"></p>
   <button type="button" class="pri" id="zp-go" disabled>Subisci</button>
+</dialog>
+<dialog id="rmdlg" aria-labelledby="rm-t">
+  <div class="dlg-h"><h3 id="rm-t">Rimuovi una condizione?</h3></div>
+  <p class="note" id="rm-s" style="margin:0"></p>
+  <div class="rm-l" id="rm-l"></div>
+  <div class="dlg-ft"><button type="button" class="pri" id="rm-no">Nessuna: era su un altro</button></div>
 </dialog>
 <dialog id="bookdlg" aria-labelledby="lb-t">
   <div class="cs-top"><button type="button" class="cs-x" id="lb-x" aria-label="Indietro">←</button><span class="cs-tt" id="lb-t">Libro</span><span class="lb-n num" id="lb-n"></span></div>
@@ -1311,7 +1325,7 @@ function loadPreset(key){const pr=PRESETS.find(x=>x.key===key);if(!pr)return;
 /* Un salvataggio o un backup senza configurazione è della scheda di Nefastor: la ricostruisce senza toccare i valori */
 function upgradeLegacy(o){if(o&&typeof o==="object"&&!o.cfg){o.cfg=nefCfg();o.lvl=Object.assign({},NEF_LVL,o.lvl||{});
   if(!Array.isArray(o.items))o.items=NEF_ITEMS.map(([name,w])=>({id:newId(),name,w}));if(o.cu==null)o.cu=296}return o}
-const fresh=()=>({pe:0,cond:[],cfg:emptyCfg(),vig:10,spi:10,cu:0,dtmv:{},lvl:{},stone:{v:0,r:0},fx:[],cronaca:"",inv:"",versa:false,log:[],items:[],people:[],hits:[]});
+const fresh=()=>({pe:0,cond:[],cfg:emptyCfg(),vig:10,spi:10,cu:0,dtmv:{},lvl:{},stone:{v:0,r:0},fx:[],cronaca:"",inv:"",versa:false,log:[],items:[],people:[],hits:[],condLib:[]});
 
 let S=fresh(),bootRaw=null;
 try{bootRaw=localStorage.getItem(KEY);const s=JSON.parse(bootRaw||"null");if(s&&typeof s==="object")S=Object.assign(S,upgradeLegacy(s))}catch(e){}
@@ -1321,7 +1335,7 @@ function normS(){
   S.cfg.armor=Object.assign(emptyArmor(),S.cfg.armor||{});
   S.cfg.spells.forEach(sp=>{if(!sp.id)sp.id=newId();["name","tipo","gittata","bersagli","durata","attivazione","frequenza","exp","desc","note"].forEach(k=>{if(sp[k]==null)sp[k]=""});sp.self=!!sp.self;sp.locked=!!sp.locked;if(sp.cat!=="cap")sp.cat="inc";
     sp.levels=Array.isArray(sp.levels)?sp.levels.map(l=>({ps:+l.ps||0,label:l.label||"",text:l.text||""})):[];try{normSp(sp)}catch(e){}});
-  S.pe=Number.isFinite(+S.pe)&&S.pe!==null?Math.max(0,Math.round(+S.pe)):0;if(!Array.isArray(S.cond))S.cond=[];S.cond=S.cond.filter(c=>c&&Array.isArray(c.eff));S.dtmv=S.dtmv||{};S.lvl=S.lvl||{};if(!Array.isArray(S.fx))S.fx=[];S.fx=S.fx.filter(f=>f&&Array.isArray(f.bon));S.fx.forEach(f=>{if(!(f.r>0))f.r=null});S.stone=S.stone||{v:0,r:0};S.vigCap=Math.max(0,+S.vigCap||0);S.spiCap=Math.max(0,+S.spiCap||0);if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.hits))S.hits=[];S.log.forEach(l=>{if(!l.id)l.id=newId()});
+  S.pe=Number.isFinite(+S.pe)&&S.pe!==null?Math.max(0,Math.round(+S.pe)):0;if(!Array.isArray(S.cond))S.cond=[];S.cond=S.cond.filter(c=>c&&Array.isArray(c.eff));S.dtmv=S.dtmv||{};S.lvl=S.lvl||{};if(!Array.isArray(S.fx))S.fx=[];S.fx=S.fx.filter(f=>f&&Array.isArray(f.bon));S.fx.forEach(f=>{if(!(f.r>0))f.r=null});S.stone=S.stone||{v:0,r:0};S.vigCap=Math.max(0,+S.vigCap||0);S.spiCap=Math.max(0,+S.spiCap||0);if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.hits))S.hits=[];if(!Array.isArray(S.condLib))S.condLib=[];S.log.forEach(l=>{if(!l.id)l.id=newId()});
   if(!Array.isArray(S.items))S.items=[];S.items.forEach(normItem);mergeItems();if(S.cu==null)S.cu=0;
   if(!Array.isArray(S.people))S.people=[];S.people.forEach(p=>{if(!p.id)p.id=newId();p.name=p.name||"Senza nome";p.tags=Array.isArray(p.tags)?p.tags:[];p.notes=p.notes||"";p.hasImg=!!p.hasImg});
   {/* qui modFor e lvlBase non esistono ancora (normS gira all'avvio): formula ripetuta in locale */
@@ -1485,6 +1499,7 @@ $("cast").onclick=()=>{
   /* il lancio: se compare la scelta dei dadi diventa definitivo solo con Fatto (vedi rl.pending) */
   const doCast=()=>{const b=S.spi;S.spi-=tot;
     const parts=[];if(tg)parts.push(`+${tg} ${tg>1?"bersagli":"bersaglio"}`);if(du)parts.push(`+${du} round`);if(ra)parts.push(`+${ra*2} m gittata`);if(ar)parts.push(`+${ar*2} m area`);
+    if(/rimuov\w*\s+(?:una|la)\s+condizion/i.test(lvl.text||"")&&S.cond.length)setTimeout(()=>offerRm(sp.name),450);
     log(`<b>${esc(sp.name)}</b>${lvl.label?` (${esc(lvl.label)})`:""} a ${p} PS${sp.self?", su di sé":""}${extra?` + Potenziamento Estensivo (${parts.join(", ")}) = ${tot} PS`:""}. Spirito ${b} → ${S.spi}.${lvl.text?` Effetto: ${esc(lvl.text)}`:""}`)};
   const mm=!/pelle di pietra/i.test(sp.name)&&/\+(\d+) Resistenza Mentale per 1d(\d+) round/i.exec(lvl.text||""),stone=(/pelle di pietra/i.test(sp.name)&&{1:8,2:6,3:4}[p])||!!mm,m=!stone&&DICE.exec(noEx(lvl.text));
   /* la conferma sta sull'ultimo pulsante utile: con dadi è Fatto, con Pelle di Pietra la scelta finale; altrimenti Lancia diventa Conferma */
@@ -1798,19 +1813,19 @@ const capLimit=()=>{const k=clsKey();return !k?0:(k==="Mago"||k==="Sciamano"?5:1
 const cndlg=$("conddlg");let cdEdit=null,cdArm=null;
 const STAT_OPTS=STATN.map(n=>`<option value="${n}">${n}</option>`).join("");
 const effTxt=c=>c.eff.map(e=>`${e.n} ${e.v>0?"+":"−"}${Math.abs(e.v)}`).join(", ");
-const CDICO={for:'<path d="M6.5 11.5V8.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M9.7 8V6.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M12.9 7.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M16.1 9.2a1.6 1.6 0 0 1 3.2 0v4.3c0 4.1-2.8 7-6.6 7-3.6 0-6.2-2.6-6.2-6.4v-2.6"/><path d="M6.5 12.2c1.6-.6 4.6-.6 6.4.6"/>',agi:'<path d="M19 4C11 4 5 9.5 5 17v3"/><path d="M19 4c-1 7-5.5 12-12.5 13"/><path d="M9.5 13.5H14M8 10.5h7.5M11.5 7.5h5"/>',ten:'<path d="M2.5 19.5 9 8l3.5 5.5L15 10l6.5 9.5z"/><path d="M7.4 10.8 9 12.2l1.4-1.6"/>',int:'<path d="M12 5.5c-.8-1.7-3.6-2.2-5-.4-1.9-.1-3.2 1.8-2.5 3.6C3 9.7 3 12.6 4.8 13.6c-.3 2 1.4 3.6 3.4 3.3.8 1.5 2.9 1.9 3.8.3"/><path d="M12 5.5c.8-1.7 3.6-2.2 5-.4 1.9-.1 3.2 1.8 2.5 3.6 1.5 1 1.5 3.9-.3 4.9.3 2-1.4 3.6-3.4 3.3-.8 1.5-2.9 1.9-3.8.3"/><path d="M12 5.5v11.7M8 9.5c1 .2 1.8 1 2 2M16 9.5c-1 .2-1.8 1-2 2"/>',ist:'<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><path d="M12 8.2c1.2 1 1.6 2.4 1.6 3.8S13.2 14.8 12 15.8c-1.2-1-1.6-2.4-1.6-3.8s.4-2.8 1.6-3.8z"/>',pre:'<path d="M4 17.5h16l1.2-9.5-5.2 4L12 5.5 8 12 2.8 8z"/><path d="M4.5 20.5h15"/>',vol:'<path d="M12 2.5c.6 3.6 5.5 5.3 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.7 1.6-4 2.2-5.8 1 1 1.6 2.1 1.6 3.4 1.2-1.9 1.7-4.6 1.7-8.2z"/><path d="M12 20.5c-1.6 0-2.6-1.2-2.6-2.7 0-1.6 1.3-2.5 2.6-4.3 1.3 1.8 2.6 2.7 2.6 4.3 0 1.5-1 2.7-2.6 2.7z"/>',dif:'<path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z"/>',vig:'<path d="M12 20s-7.5-4.6-7.5-10.2A4 4 0 0 1 12 7.2a4 4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',spi:'<path d="M12 3c3 4.2 6 7.2 6 11a6 6 0 0 1-12 0c0-3.8 3-6.8 6-11z"/>',pes:'<circle cx="12" cy="6" r="2.5"/><path d="M6.5 9h11l3.5 11H3z"/>',gen:'<path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/>'};
-const CDK={Forza:"for",Agilità:"agi",Tenacia:"ten",Intelletto:"int",Istinto:"ist",Presenza:"pre",Volontà:"vol",Difesa:"dif",Vigore:"vig",Spirito:"spi",Peso:"pes"};
+const CDICO={pro:'<path d="M7 3.5h10v17l-5-4-5 4z"/><path d="M12 7.5v4.5M12 14.2v.3"/>',for:'<path d="M6.5 11.5V8.2a1.6 1.6 0 0 1 3.2 0V11"/><path d="M9.7 8V6.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M12.9 7.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M16.1 9.2a1.6 1.6 0 0 1 3.2 0v4.3c0 4.1-2.8 7-6.6 7-3.6 0-6.2-2.6-6.2-6.4v-2.6"/><path d="M6.5 12.2c1.6-.6 4.6-.6 6.4.6"/>',agi:'<path d="M19 4C11 4 5 9.5 5 17v3"/><path d="M19 4c-1 7-5.5 12-12.5 13"/><path d="M9.5 13.5H14M8 10.5h7.5M11.5 7.5h5"/>',ten:'<path d="M2.5 19.5 9 8l3.5 5.5L15 10l6.5 9.5z"/><path d="M7.4 10.8 9 12.2l1.4-1.6"/>',int:'<path d="M12 5.5c-.8-1.7-3.6-2.2-5-.4-1.9-.1-3.2 1.8-2.5 3.6C3 9.7 3 12.6 4.8 13.6c-.3 2 1.4 3.6 3.4 3.3.8 1.5 2.9 1.9 3.8.3"/><path d="M12 5.5c.8-1.7 3.6-2.2 5-.4 1.9-.1 3.2 1.8 2.5 3.6 1.5 1 1.5 3.9-.3 4.9.3 2-1.4 3.6-3.4 3.3-.8 1.5-2.9 1.9-3.8.3"/><path d="M12 5.5v11.7M8 9.5c1 .2 1.8 1 2 2M16 9.5c-1 .2-1.8 1-2 2"/>',ist:'<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><path d="M12 8.2c1.2 1 1.6 2.4 1.6 3.8S13.2 14.8 12 15.8c-1.2-1-1.6-2.4-1.6-3.8s.4-2.8 1.6-3.8z"/>',pre:'<path d="M4 17.5h16l1.2-9.5-5.2 4L12 5.5 8 12 2.8 8z"/><path d="M4.5 20.5h15"/>',vol:'<path d="M12 2.5c.6 3.6 5.5 5.3 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.7 1.6-4 2.2-5.8 1 1 1.6 2.1 1.6 3.4 1.2-1.9 1.7-4.6 1.7-8.2z"/><path d="M12 20.5c-1.6 0-2.6-1.2-2.6-2.7 0-1.6 1.3-2.5 2.6-4.3 1.3 1.8 2.6 2.7 2.6 4.3 0 1.5-1 2.7-2.6 2.7z"/>',dif:'<path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z"/>',vig:'<path d="M12 20s-7.5-4.6-7.5-10.2A4 4 0 0 1 12 7.2a4 4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',spi:'<path d="M12 3c3 4.2 6 7.2 6 11a6 6 0 0 1-12 0c0-3.8 3-6.8 6-11z"/>',pes:'<circle cx="12" cy="6" r="2.5"/><path d="M6.5 9h11l3.5 11H3z"/>',gen:'<path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/>'};
+const CDK={Forza:"for",Agilità:"agi",Tenacia:"ten",Intelletto:"int",Istinto:"ist",Presenza:"pre",Volontà:"vol",Difesa:"dif",Vigore:"vig",Spirito:"spi",Peso:"pes",Promemoria:"pro"};
 const cdSvg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${CDICO[CDK[n]||"gen"]}</svg>`;
 ui.cdTip=null;ui.cdMore=false;
 /* tutto ciò che modifica la scheda adesso: condizioni, effetti attivi (pozioni) e oggetti indossati */
 function actSrc(){const r=[];
-  S.cond.forEach(c=>r.push({k:"cond",id:c.id,name:c.name,eff:c.eff.filter(e=>e.v).map(e=>({t:"lvl:"+e.n,v:e.v}))}));
+  S.cond.forEach(c=>{const e=c.eff.filter(e=>e.v).map(e=>({t:"lvl:"+e.n,v:e.v}));r.push({k:"cond",id:c.id,name:c.name,eff:e.length?e:[{t:"nota",v:0,txt:c.note||"promemoria"}]})});
   S.fx.forEach(f=>r.push({k:"fx",id:f.id,name:f.name,r:f.r,eff:f.bon.filter(b=>b.v)}));
   S.items.forEach(i=>{if(i.kind==="equip"&&i.worn)r.push({k:"item",id:i.id,name:i.name,eff:(i.bon||[]).filter(b=>b.v)})});
   if(S.stone&&S.stone.v>0)r.push({k:"stone",id:"stone",name:"Protezione magica",r:S.stone.r,eff:[{t:"mag",v:S.stone.v}]});
   return r.filter(s=>s.eff.length)}
-const CDG=[...STATN,"Difesa","Vigore","Spirito","Peso","Altro"];
-const cdGrp=t=>{const m=/^(lvl|mod):(.+)$/.exec(t);if(m)return m[2];if(t==="corpo"||t==="mente"||t==="mag"||t.startsWith("arm:"))return "Difesa";return {vig:"Vigore",spi:"Spirito",maxw:"Peso"}[t]||"Altro"};
+const CDG=[...STATN,"Difesa","Vigore","Spirito","Peso","Promemoria","Altro"];
+const cdGrp=t=>{const m=/^(lvl|mod):(.+)$/.exec(t);if(m)return m[2];if(t==="corpo"||t==="mente"||t==="mag"||t.startsWith("arm:"))return "Difesa";return {vig:"Vigore",spi:"Spirito",maxw:"Peso",nota:"Promemoria"}[t]||"Altro"};
 /* gruppi per icona: {n, tot, neg, pos, srcs:[{s,e}]} */
 /* ERS: per un anziano i bonus fisici delle condizioni restano in elenco ma non valgono (gli oggetti invece sì, regola del master) */
 const effOff=(e,k)=>{const m=/^lvl:(.+)$/.exec(e.t);return k==="cond"&&!!m&&e.v>0&&physLock(m[1])};
@@ -1819,13 +1834,13 @@ function cdStats(){const m=new Map();actSrc().forEach(s=>s.eff.forEach(e=>{const
   return [...m.values()].sort((a,b)=>CDG.indexOf(a.n)-CDG.indexOf(b.n))}
 const cdCls=x=>x.cancel||!x.neg&&!x.pos?" off":x.neg&&!x.pos?"":x.pos&&!x.neg?" pos":" mix";
 const cdArr=x=>x.cancel?"=":!x.neg&&!x.pos?"–":x.neg&&!x.pos?"▼":x.pos&&!x.neg?"▲":"±";
-const srcVal=(e,full)=>e.t==="mag"?"Magia "+sgn(e.v):e.t.startsWith("lvl:")?(full?e.t.slice(4)+" ":"")+sgn(e.v):e.t.startsWith("mod:")?(full?"MOD "+e.t.slice(4)+" ":"MOD ")+sgn(e.v):bonLab(e.t)+" "+sgn(e.v);
+const srcVal=(e,full)=>e.t==="nota"?e.txt:e.t==="mag"?"Magia "+sgn(e.v):e.t.startsWith("lvl:")?(full?e.t.slice(4)+" ":"")+sgn(e.v):e.t.startsWith("mod:")?(full?"MOD "+e.t.slice(4)+" ":"MOD ")+sgn(e.v):bonLab(e.t)+" "+sgn(e.v);
 const srcTag=s=>s.k==="cond"?"condizione":s.k==="item"?"indossato":s.r==null?"fine scena":s.r+" round";
 const timed=s=>(s.k==="fx"&&s.r!=null)||s.k==="stone";
 const srcBtn=s=>`<div class="ct-b">${timed(s)?`<button type="button" class="sq" data-cdrm="${s.id}" aria-label="${esc(s.name)}: un round in meno">−</button>`:""}${srcBtn1(s)}</div>`;
-const srcBtn1=s=>s.k==="cond"?`<button type="button" data-cded="${s.id}" aria-label="Modifica o rimuovi ${esc(s.name)}">Modifica</button>`:s.k==="item"?`<button type="button" data-cdoff="${s.id}" aria-label="Togli ${esc(s.name)}">Togli</button>`:`<button type="button" data-cdend="${s.id}" aria-label="Termina ${esc(s.name)}">Termina</button>`;
+const srcBtn1=s=>s.k==="cond"?`<button type="button" data-cdrc="${s.id}" aria-label="Togli ${esc(s.name)}">Togli</button><button type="button" data-cded="${s.id}" aria-label="Modifica ${esc(s.name)}">Modifica</button>`:s.k==="item"?`<button type="button" data-cdoff="${s.id}" aria-label="Togli ${esc(s.name)}">Togli</button>`:`<button type="button" data-cdend="${s.id}" aria-label="Termina ${esc(s.name)}">Termina</button>`;
 const tipFoot=ss=>{const r=ss.some(timed),sc=ss.some(s=>s.k==="fx"&&s.r==null);return r||sc?`<div class="ct-f">${r?`<button type="button" data-cdround aria-label="Fine round: un round in meno a tutti gli effetti a tempo">Fine round</button>`:""}${sc?`<button type="button" data-cdscene>Fine scena</button>`:""}</div>`:""};
-const srcRow=(s,eff,full)=>`<div class="ct-s"><span class="ct-n">${esc(s.name)}<small>${srcTag(s)}</small></span><span class="ct-v">${eff.map(e=>effOff(e,s.k)?`<span class="off"><s>${esc(srcVal(e,full))}</s><small>senza effetto: in età avanzata Forza, Agilità e Tenacia salgono solo con oggetti</small></span>`:`<span class="${e.v<0?"neg":"pos"}">${esc(srcVal(e,full))}</span>`).join("")}</span>${srcBtn(s)}</div>`;
+const srcRow=(s,eff,full)=>`<div class="ct-s"><span class="ct-n">${esc(s.name)}<small>${srcTag(s)}</small></span><span class="ct-v">${eff.map(e=>effOff(e,s.k)?`<span class="off"><s>${esc(srcVal(e,full))}</s><small>senza effetto: in età avanzata Forza, Agilità e Tenacia salgono solo con oggetti</small></span>`:`<span class="${e.t==="nota"?"nt":e.v<0?"neg":"pos"}">${esc(srcVal(e,full))}</span>`).join("")}</span>${srcBtn(s)}</div>`;
 function renderConds(){const bar=$("cdbar"),st=cdStats();bar.hidden=!st.length;if(!st.length){$("cdtip").hidden=true;ui.cdTip=null;ui.cdMore=false;return}
   if(ui.cdTip&&!st.some(x=>x.n===ui.cdTip))ui.cdTip=null;
   const neg=st.some(x=>x.neg),n=actSrc().length;
@@ -1858,6 +1873,7 @@ $("cdbar").onclick=e=>{const b=e.target.closest("[data-cds],[data-cdmore]");if(!
   if(b.dataset.cdmore!==undefined){ui.cdMore=!ui.cdMore;ui.cdTip=null}else{ui.cdTip=ui.cdTip===b.dataset.cds?null:b.dataset.cds;ui.cdMore=false}renderConds()};
 $("cdtip").onclick=e=>{const b=e.target.closest("[data-cded]");if(b){e.stopPropagation();ui.cdTip=null;ui.cdMore=false;renderConds();openCond(b.dataset.cded);return}
   const en=e.target.closest("[data-cdend]");if(en){e.stopPropagation();if(en.dataset.cdend==="stone")act(()=>{S.stone={v:0,r:0};log("Protezione magica terminata: tornata a 0.")});else endFx(en.dataset.cdend);return}
+  const rc=e.target.closest("[data-cdrc]");if(rc){e.stopPropagation();const c=S.cond.find(x=>x.id===rc.dataset.cdrc);if(c){rmCond(c);toast(`${c.name}: tolta. La ritrovi tra «Le tue» condizioni.`)}return}
   const of=e.target.closest("[data-cdoff]");if(of){e.stopPropagation();const it=S.items.find(i=>i.id===of.dataset.cdoff);if(it)act(()=>{it.worn=false;log(`Tolto: ${esc(it.name)} (annullati: ${esc(it.bon.map(bonTxt).join(", "))}).`)});return}
   if(e.target.closest("[data-cdscene]")){e.stopPropagation();endScene();return}
   if(e.target.closest("[data-cdround]")){e.stopPropagation();endRound();return}
@@ -1868,28 +1884,60 @@ document.addEventListener("click",e=>{if((ui.cdTip||ui.cdMore)&&!e.target.closes
 function addEffRow(n,v){const d=document.createElement("div");d.className="bon-r";d.dataset.v=v==null?-1:v;
   d.innerHTML=`<select aria-label="Caratteristica">${STAT_OPTS}</select><div class="stepper" role="group" aria-label="Valore"><button type="button" data-bs="-1" aria-label="Valore meno uno">−</button><output>${sgn(+d.dataset.v)}</output><button type="button" data-bs="1" aria-label="Valore più uno">+</button></div><button type="button" class="del sq" aria-label="Togli effetto">×</button>`;
   d.querySelector("select").value=n||STATN[0];$("cd-eff").appendChild(d)}
-$("cd-addeff").onclick=()=>{addEffRow();$("cd-eff").lastElementChild.querySelector("select").focus()};
+$("cd-addeff").onclick=()=>{addEffRow();$("cd-eff").lastElementChild.querySelector("select").focus();drawCdPv()};
 $("cd-eff").onclick=e=>{const x=e.target.closest(".del");if(x){x.parentNode.remove();return}
   const b=e.target.closest("[data-bs]");if(b){const r=b.closest(".bon-r");let v=+r.dataset.v+ +b.dataset.bs;if(v===0)v+= +b.dataset.bs;v=Math.max(-18,Math.min(18,v));r.dataset.v=v;r.querySelector("output").textContent=sgn(v)}};
+/* condizioni pronte: note dal regolamento ERS (nessun effetto sulle caratteristiche, sono promemoria) */
+const COND_PRE=[["Spaventato","Malus −2 agli attacchi contro chi ti ha spaventato (di solito 1 round)."],["Rallentato","Movimento dimezzato (di solito 1 round)."],
+  ["Impedito","Non puoi correre né caricare; movimento dimezzato."],["Immobilizzato","Non puoi muoverti dalla posizione in cui ti trovi."],
+  ["Sbilanciato","Svantaggio al prossimo attacco o manovra fisica."],["Prono","A terra: serve un'azione del turno per rialzarti."],
+  ["Accecato","Svantaggio alle prove che richiedono la vista."],["Addormentato","Ti risvegli al primo danno subito."]];
+/* le tue condizioni: ogni condizione salvata o tolta resta qui, per rimetterla con un tocco */
+function libPut(c){const k=c.name.trim().toLowerCase();S.condLib=(S.condLib||[]).filter(x=>x.name.trim().toLowerCase()!==k);S.condLib.unshift({name:c.name,eff:c.eff.map(e=>({n:e.n,v:e.v})),note:c.note||""});S.condLib=S.condLib.slice(0,12)}
+function drawQuick(){const q=$("cd-quick");if(cdEdit){q.innerHTML="";return}const act0=new Set(S.cond.map(c=>c.name.trim().toLowerCase())),lib=S.condLib||[];
+  const chip=(n,i,mine)=>`<button type="button" class="cd-chip${mine?" mine":""}${act0.has(n.trim().toLowerCase())?" on":""}" data-cq="${mine?"l":"p"}${i}">${esc(n)}${mine?`<span class="x" role="button" data-cqx="${i}" aria-label="Dimentica ${esc(n)}">×</span>`:""}</button>`;
+  q.innerHTML=(lib.length?`<span class="cap">Le tue</span><div class="cd-chips">${lib.map((c,i)=>chip(c.name,i,true)).join("")}</div>`:"")+
+    `<span class="cap">Dal regolamento</span><div class="cd-chips">${COND_PRE.map(([n],i)=>chip(n,i,false)).join("")}</div>`}
+$("cd-quick").onclick=e=>{const x=e.target.closest("[data-cqx]");if(x){e.preventDefault();e.stopPropagation();const i=+x.dataset.cqx;act(()=>{S.condLib.splice(i,1)});drawQuick();return}
+  const b=e.target.closest("[data-cq]");if(!b)return;const t=b.dataset.cq,i=+t.slice(1),c=t[0]==="l"?S.condLib[i]:{name:COND_PRE[i][0],note:COND_PRE[i][1],eff:[]};if(!c)return;
+  $("cd-name").value=c.name;$("cd-note").value=c.note||"";$("cd-eff").innerHTML="";c.eff.forEach(e=>addEffRow(e.n,e.v));$("cd-err").textContent="";drawCdPv();$("cd-name").scrollIntoView({block:"nearest"})};
+/* anteprima: cosa cambia sulla scheda salvando questa condizione */
+const cdDraft=()=>[...$("cd-eff").children].map(r=>({n:r.querySelector("select").value,v:+r.dataset.v})).filter(e=>e.v);
+function drawCdPv(){const eff=cdDraft(),cur=S.cond,b={};const snap=()=>{const o={};STATN.forEach(n=>o[n]=[lvlOf(n),modOf(n)]);o.corpo=corpoE();o.mente=menteE();o.spi=MAX.spi;return o};
+  const a=snap();S.cond=cur.filter(c=>c.id!==cdEdit).concat([{id:"_pv",name:"",eff,note:""}]);const z=snap();S.cond=cur;
+  const L=STATN.filter(n=>a[n][0]!==z[n][0]).map(n=>`${n} ${a[n][0]} → ${z[n][0]}${a[n][1]!==z[n][1]?` <span class="v">(MOD ${sign(a[n][1])} → ${sign(z[n][1])})</span>`:""}`);
+  [["corpo","Corpo"],["mente","Mente"],["spi","Spirito max"]].forEach(([k,l])=>{if(a[k]!==z[k])L.push(`${l} ${a[k]} → ${z[k]}`)});
+  $("cd-pv").innerHTML=L.length?L.join(" · "):eff.length?`<span class="v">Nessun valore cambia (limiti 0–18${isOld()?", o età avanzata":""}).</span>`:`<span class="v">Solo promemoria: nessun valore cambia.</span>`}
+$("cd-eff").addEventListener("click",()=>setTimeout(drawCdPv));$("cd-eff").addEventListener("change",drawCdPv);
 function openCond(id){const c=id?S.cond.find(x=>x.id===id):null;cdEdit=c?c.id:null;
   $("cd-t").textContent=c?c.name:"Nuova condizione";$("cd-name").value=c?c.name:"";$("cd-note").value=c?c.note||"":"";$("cd-err").textContent="";
   $("cd-eff").innerHTML="";(c?c.eff:[{n:STATN[0],v:-1}]).forEach(e=>addEffRow(e.n,e.v));
-  $("cd-del").hidden=!c;$("cd-del").classList.remove("arm");openDlg(cndlg)}
+  if(!c&&(S.condLib||[]).length+COND_PRE.length)$("cd-eff").innerHTML="";
+  $("cd-del").hidden=!c;$("cd-del").classList.remove("arm");drawQuick();drawCdPv();openDlg(cndlg)}
 $("cd-add").onclick=()=>openCond(null);
 $("cd-cancel").onclick=()=>closeDlg(cndlg);
 $("cd-del").onclick=()=>{const b=$("cd-del");
   if(!cdArm){b.classList.add("arm");cdArm=setTimeout(()=>{cdArm=null;b.classList.remove("arm")},3000);return}
   clearTimeout(cdArm);cdArm=null;b.classList.remove("arm");const c=S.cond.find(x=>x.id===cdEdit);closeDlg(cndlg);
-  if(c)act(()=>{S.cond=S.cond.filter(x=>x.id!==c.id);log(`Condizione rimossa: <b>${esc(c.name)}</b> (${esc(effTxt(c))} annullati).`)})};
+  if(c)rmCond(c)};
+/* dopo una cura che «rimuove una condizione»: quale togliere? (o nessuna, se era su un altro) */
+const rmd=$("rmdlg");
+function offerRm(src){if(!S.cond.length)return;$("rm-s").textContent=`${src}: tocca la condizione da togliere a ${S.cfg.name||"te"}.`;
+  $("rm-l").innerHTML=S.cond.map(c=>`<button type="button" data-rmc="${c.id}"><b>${esc(c.name)}</b>${c.eff.length?` <small class="note">${esc(effTxt(c))}</small>`:""}</button>`).join("");rmd.dataset.src=src;openDlg(rmd)}
+$("rm-l").onclick=e=>{const b=e.target.closest("[data-rmc]");if(!b)return;const c=S.cond.find(x=>x.id===b.dataset.rmc);closeDlg(rmd);if(c){rmCond(c,rmd.dataset.src);toast(`${c.name}: rimossa.`)}};
+$("rm-no").onclick=()=>closeDlg(rmd);
+function rmCond(c,why){act(()=>{S.cond=S.cond.filter(x=>x.id!==c.id);libPut(c);log(`Condizione rimossa${why?` (${why})`:""}: <b>${esc(c.name)}</b>${c.eff.length?` (${esc(effTxt(c))} annullati)`:""}.`)})}
 $("condform").onsubmit=e=>{e.preventDefault();const name=$("cd-name").value.trim();
   if(!name){$("cd-err").textContent="Scrivi il nome della condizione.";return}
   const eff=[...$("cd-eff").children].map(r=>({n:r.querySelector("select").value,v:+r.dataset.v})).filter(e=>e.v);
-  if(!eff.length){$("cd-err").textContent="Aggiungi almeno un effetto su una caratteristica.";return}
-  const note=$("cd-note").value.trim(),id=cdEdit;closeDlg(cndlg);
+  const note=$("cd-note").value.trim(),id=cdEdit;
+  if(!eff.length&&!note){$("cd-err").textContent="Aggiungi un effetto su una caratteristica oppure una nota.";return}
+  if(S.cond.some(c=>c.id!==id&&c.name.trim().toLowerCase()===name.toLowerCase())){$("cd-err").textContent="Questa condizione è già attiva.";return}
+  closeDlg(cndlg);
   act(()=>{const before={};STATN.forEach(n=>before[n]=[lvlOf(n),modOf(n)]);
-    if(id){const c=S.cond.find(x=>x.id===id);Object.assign(c,{name,eff,note})}else S.cond.push({id:newId(),name,eff,note});
+    if(id){const c=S.cond.find(x=>x.id===id);Object.assign(c,{name,eff,note})}else S.cond.push({id:newId(),name,eff,note});libPut({name,eff,note});
     const ch=STATN.filter(n=>before[n][0]!==lvlOf(n)).map(n=>`${n} ${before[n][0]} → ${lvlOf(n)} (MOD ${sign(before[n][1])} → ${sign(modOf(n))})`);
-    log(`Condizione ${id?"aggiornata":"aggiunta"}: <b>${esc(name)}</b>. ${ch.length?esc(ch.join("; "))+".":"Nessun valore cambiato (limiti 0–18)."}`);
+    log(`Condizione ${id?"aggiornata":"aggiunta"}: <b>${esc(name)}</b>. ${ch.length?esc(ch.join("; "))+".":eff.length?"Nessun valore cambiato (limiti 0–18).":esc(note)}`);
     })};
 /* regola del master: al massimo 10.000 PE per volta */
 const PEMAX=10000;
