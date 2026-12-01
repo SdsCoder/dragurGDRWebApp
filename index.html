@@ -559,9 +559,11 @@ body.nochar .cmdbar,html.arc-lock .cmdbar{display:none}
 .orb i{position:absolute;left:0;right:0;bottom:0;transition:height .25s}
 .orb.hp i{background:var(--hp)}.orb.mp i{background:var(--mp)}
 .orb-t{position:relative;display:grid;justify-items:center;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.85)}
-.orb-t b{font:700 21px var(--f-num)}.orb-t small{font:11px var(--f-num);opacity:.9}.orb-t em{font:10px var(--f-body);font-style:normal;opacity:.85;margin-top:2px;letter-spacing:.03em}
+.orb-t b{font:700 24px var(--f-num)}.orb-t small{font:11px var(--f-num);opacity:.9}.orb-t em{font:10px var(--f-body);font-style:normal;opacity:.85;margin-top:2px;letter-spacing:.03em}
 .orb:hover{background:var(--track)}
 .orb.warn i{animation:pulse 1s ease-in-out infinite}.orb.warn{box-shadow:inset 0 0 0 2px var(--danger)}
+.orb.lo i{filter:saturate(.75) brightness(.78)}.orb.lo{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bronze) 70%,transparent)}
+.orb.cr i{filter:saturate(.6) brightness(.6)}.orb.cr{box-shadow:inset 0 0 0 2px var(--danger)}.orb.cr .orb-t b{color:#ffd9d4}
 .orb.hit{animation:orbhit .3s}@keyframes orbhit{0%{filter:brightness(1.8)}100%{filter:none}}
 .orb.press .orb-t{transform:scale(.92)}
 /* pulsante unico al centro + menu ad arco */
@@ -1668,9 +1670,11 @@ const BN={vig:"Vigore",spi:"Spirito"};
 });
 function renderBars(){
   ["vig","spi"].forEach(k=>{const v=S[k],m=MAX[k],n=k==="vig"?"Vigore":"Spirito";
-    $("g-"+k).style.height=(m?Math.min(100,v/m*100):0)+"%";$("t-"+k).innerHTML=`<b>${numH(v)}</b><small>/${numH(m)}</small><em>${n}</em>`;$("gp-"+k).textContent=`${v} / ${m}`;
+    $("g-"+k).style.height=(m?Math.min(100,v/m*100):0)+"%";$("t-"+k).innerHTML=`<b>${numH(v)}</b><em>${n}</em>`;$("gp-"+k).textContent=`${v} / ${m}`;
     $("gauge-"+k).setAttribute("aria-label",`${n} ${v} su ${m}. Tieni premuto per più e meno`);
     $("gauge-"+k).classList.toggle("warn",k==="vig"?v>=1&&v<=2:v>=1&&v<=3);
+    /* tonalità del riquadro: sotto la metà si scurisce, sotto un quarto diventa critico (il massimo resta nel pannello a pressione lunga) */
+    {const r=m?v/m:0;$("gauge-"+k).classList.toggle("lo",r<=.5&&r>.25);$("gauge-"+k).classList.toggle("cr",r<=.25)}
     $("m-"+k).disabled=v<=0;$("p-"+k).disabled=v>=m;});
 }
 /* menu ad arco: un pulsante al centro, le sezioni su un semicerchio che si fa scorrere col dito */

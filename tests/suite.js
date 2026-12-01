@@ -378,6 +378,10 @@ ok(await E(()=>{openCond(null);$('cd-name').value='Nemico al fianco';$('cd-addef
  ok(r.o&&r.n===2&&r.left===1&&/Tocco degli Antenati/.test(r.log),'cura che rimuove una condizione: chiede quale togliere e la toglie '+JSON.stringify(r));}
 ok(await E(()=>{const n=S.condLib.length;openCond(null);document.querySelector('#cd-quick [data-cqx]').click();const r=S.condLib.length===n-1;closeDlg(cndlg);return r}),'× su «Le tue»: la condizione si dimentica');
 await inv('condizioni');
+cur='Vigore e Spirito';await load('Dûrgrim');
+ok(await E(()=>{act(()=>{S.vig=13});const t=$('t-vig').textContent;return t==='13Vigore'&&!$('gauge-vig').classList.contains('lo')&&!$('gauge-vig').classList.contains('cr')&&/13 su 13/.test($('gauge-vig').getAttribute('aria-label'))}),'Vigore pieno: solo il numero (il massimo resta per lo screen reader)');
+ok(await E(()=>{act(()=>{S.vig=6});return $('gauge-vig').classList.contains('lo')&&!$('gauge-vig').classList.contains('cr')}),'sotto la metà: tonalità più scura');
+ok(await E(()=>{act(()=>{S.vig=3});return $('gauge-vig').classList.contains('cr')&&!$('gauge-vig').classList.contains('lo')}),'sotto un quarto: tonalità critica');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
