@@ -341,16 +341,32 @@ body.lock .dock,body.lock .hud{pointer-events:none}
 .dm-f{display:grid;gap:4px}
 
 dialog h3[tabindex="-1"]:focus{outline:none}.dm-l{font-size:13px;color:var(--muted)}
-.dmgform{display:grid;grid-template-columns:1fr;gap:10px;align-items:end;margin-top:12px}
+.dmgform{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
 .dm-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .dmgform .cd-btn{grid-column:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;height:40px;padding:0 12px;font-size:15px}
 .cd-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.dmgform label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
-.dmgform input,.dmgform select{font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:0 8px;min-width:0;height:40px;box-sizing:border-box}
 #dm-n{font-family:var(--f-num)}
-.dmgform .chk{display:flex;grid-column:1/-1;color:var(--ink);font-size:15px}
-.dmgform button{grid-column:1/-1;min-height:44px}
-#dm-z.flash{border-color:var(--bronze);box-shadow:0 0 0 2px var(--bronze)}
+.dmgform>button{min-height:44px}
+.dm-hint{margin:0;font-size:13px}
+.seg{display:flex;border:1px solid var(--line)}.seg button{flex:1;min-height:40px;border:0;border-left:1px solid var(--line);background:transparent;font-size:15px;padding:0 6px}.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--bronze-soft);color:var(--ink);box-shadow:inset 0 -3px 0 var(--bronze)}
+.qk{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}.qk button{min-width:0;min-height:36px;padding:0;font:600 15px var(--f-num)}
+.tgl-row{display:flex;flex-wrap:wrap;gap:8px}.tgl-row:empty{display:none}
+.tgl{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:1px solid var(--line);font-size:14px;color:var(--ink);cursor:pointer}
+.tgl input{position:absolute;opacity:0;pointer-events:none}.tgl:has(input:checked){background:var(--bronze-soft);border-color:var(--bronze)}
+.tgl:has(input:focus-visible){outline:2px solid var(--bronze)}
+.dm-pv{margin:0;font:600 14px/1.35 var(--f-num);color:var(--ink);min-height:1.35em}.dm-pv .v{color:var(--muted);font-weight:400}
+.hits{margin-top:14px}.hits ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.hits li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:6px;font-size:14px}.hits li span{flex:1;min-width:0;overflow-wrap:anywhere}.hits li small{color:var(--muted)}
+.hits li button{flex:none;min-height:34px;padding:0 10px;font-size:14px}
+#zpdlg{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(600px,100vw);max-height:70vh;overflow:auto;z-index:60;display:none;gap:8px;border:0;border-top:2px solid var(--bronze);box-shadow:0 -10px 30px rgba(0,0,0,.35);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+#zpdlg[open]{display:grid}
+.zp-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.zp-h h3{margin:0;font:22px/1.15 var(--f-display)}.zp-h p{margin:2px 0 0}
+.zp-r{display:flex;align-items:center;gap:10px}.zp-r .stepper{flex:none}
+.zp-x{width:40px;min-height:40px;padding:0;font-size:24px;line-height:1;border:0;background:transparent;color:var(--ink)}
+.stone{cursor:default;-webkit-touch-callout:none}.stone .ctl{display:none}.stone.edit .ctl{display:flex}.stone.edit .stone-ro,.stone.edit #stone-n{display:none}
+.stone-ro{font:36px/1 var(--f-display)}#stone-n{font-size:13px;line-height:1.25}.stone.press{background:var(--bronze-soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Registro: voci cancellabili */
 #log li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
 .lx{flex:none;width:28px;min-height:28px;padding:0;border-color:var(--line);color:var(--muted);font-size:16px;line-height:1}
@@ -807,24 +823,23 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
   <h2>Difesa</h2>
   <div class="def-top">
     <div class="dv"><span class="cap">Corpo <button type="button" class="info-i" data-dtip="corpo" aria-expanded="false" aria-label="Come si calcola il Corpo"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z M10 3.6a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8Z M8.3 9h3.4v7.4H8.3Z"/></svg></button></span><b id="corpo-v">0</b></div>
-    <div class="dv stone" id="stone-box"><span class="cap">Magia</span>
+    <div class="dv stone" id="stone-box" tabindex="0" aria-describedby="stone-h"><span class="cap">Magia</span><b class="stone-ro" id="stone-ro">0</b><span class="note" id="stone-n"></span><span class="sr" id="stone-h">Tieni premuto per regolare a mano</span>
       <div class="ctl sm"><button class="sq" id="mg-m" aria-label="Protezione magica meno uno">−</button><b id="stone-v">+0</b><button class="sq" id="mg-p" aria-label="Protezione magica più uno">+</button></div>
       <div class="ctl sm"><button class="sq" id="stone-m" aria-label="Un round in meno">−</button><span class="note" id="stone-r"></span><button class="sq" id="rd-p" aria-label="Un round in più">+</button></div></div>
     <div class="dv"><span class="cap">Mente <button type="button" class="info-i" data-dtip="mente" aria-expanded="false" aria-label="Come si calcola la Mente"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z M10 3.6a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8Z M8.3 9h3.4v7.4H8.3Z"/></svg></button></span><b id="mente-v">0</b></div>
   </div>
   <p class="bubble def-tip" id="def-tip" hidden></p>
   <form class="dmgform" id="hitform" novalidate>
-    <div class="dm-row"><div class="dm-f"><span class="dm-l" id="dm-l">Danno</span><div class="stepper" role="group" aria-labelledby="dm-l"><button type="button" id="dm-m" aria-label="Danno meno uno">−</button><output id="dm-n" aria-live="polite">0</output><button type="button" id="dm-p" aria-label="Danno più uno">+</button></div></div>
+    <p class="dm-hint note">Colpo a una zona: tocca la zona sulla figura in alto.</p>
+    <div class="seg" role="group" aria-label="Tipo" id="dm-mode"><button type="button" data-m="fis" aria-pressed="true">Ovunque</button><button type="button" data-m="men" aria-pressed="false">Mentale</button><button type="button" data-m="cur" aria-pressed="false">Cura</button></div>
+    <div class="dm-row"><div class="dm-f"><span class="dm-l" id="dm-l">Danno</span><div class="stepper" role="group" aria-labelledby="dm-l"><button type="button" id="dm-m" aria-label="Meno uno">−</button><output id="dm-n" aria-live="polite">0</output><button type="button" id="dm-p" aria-label="Più uno">+</button></div></div>
       <button type="button" class="cd-btn" id="cd-add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 19H4ZM12 9v5M12 16.5v.5"/></svg>Condizione</button></div>
-    <label>Zona<select id="dm-z">
-      <option value="Ovunque">0 · Ovunque</option><option value="Gamba destra">1-2 · Gamba destra</option><option value="Gamba sinistra">3-4 · Gamba sinistra</option>
-      <option value="Braccio destro">5-6 · Braccio destro</option><option value="Braccio sinistro">7-8 · Braccio sinistro</option>
-      <option value="Torso">9-11 · Torso</option><option value="Testa">12 · Testa</option></select></label>
-    <label class="chk" id="dm-sh-l" hidden><input type="checkbox" id="dm-sh"> <span id="dm-sh-t">Parato con lo scudo</span></label>
-    <label class="chk"><input type="checkbox" id="dm-ign"> <span>Ignora armatura e scudo <small class="note" style="white-space:nowrap">(Mirare, incantesimi)</small></span></label>
-    <button class="pri" type="submit">Calcola danno</button>
+    <div class="qk" id="dm-qk" role="group" aria-label="Valori rapidi"></div>
+    <div class="tgl-row"><label class="tgl" id="dm-sh-l" hidden><input type="checkbox" id="dm-sh"><span id="dm-sh-t">Parato con lo scudo</span></label></div>
+    <p class="dm-pv" id="dm-pv" aria-live="polite"></p>
+    <button class="pri" type="submit" id="dm-go" disabled>Subisci</button>
   </form>
-  <p class="err" id="hit-err"></p>
+  <div class="hits" id="hits" hidden><h3 class="sub-h">Ultimi colpi</h3><ul id="hits-l"></ul></div>
 </section>
 
 <section id="inv-sec" class="sec" hidden>
@@ -843,7 +858,7 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
   <form class="itemform" id="itemform" novalidate hidden>
     <input id="it-name" aria-label="Nome oggetto" placeholder="Nome oggetto" autocomplete="off">
     <input id="it-w" aria-label="Peso" placeholder="Peso" inputmode="decimal" autocomplete="off">
-    <button class="pri" type="submit" id="it-go">Aggiungi</button>
+    <button class="pri" type="submit">Aggiungi</button>
   </form>
   <button type="button" class="it-full pri" id="it-full">+ Aggiungi oggetto</button>
   <p class="err" id="it-err"></p>
@@ -1050,6 +1065,14 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
   <div class="dlg-ft"><button id="cr-cancel">Annulla</button><button class="pri" id="cr-ok">Salva</button></div>
 </dialog>
 
+<dialog id="zpdlg" aria-labelledby="zp-t">
+  <div class="zp-h"><div><h3 id="zp-t"></h3><p class="note" id="zp-p"></p></div><button type="button" class="zp-x" id="zp-x" aria-label="Chiudi">×</button></div>
+  <div class="qk" id="zp-qk" role="group" aria-label="Danni rapidi"></div>
+  <div class="zp-r"><div class="stepper" role="group" aria-label="Danno"><button type="button" id="zp-m" aria-label="Danno meno uno">−</button><output id="zp-n" aria-live="polite">0</output><button type="button" id="zp-pl" aria-label="Danno più uno">+</button></div>
+    <div class="tgl-row"><label class="tgl" id="zp-sh-l"><input type="checkbox" id="zp-sh"><span id="zp-sh-t">Parato</span></label><label class="tgl"><input type="checkbox" id="zp-ign"><span>Ignora armatura</span></label></div></div>
+  <p class="dm-pv" id="zp-pv" aria-live="polite"></p>
+  <button type="button" class="pri" id="zp-go" disabled>Subisci</button>
+</dialog>
 <dialog id="bookdlg" aria-labelledby="lb-t">
   <div class="cs-top"><button type="button" class="cs-x" id="lb-x" aria-label="Indietro">←</button><span class="cs-tt" id="lb-t">Libro</span><span class="lb-n num" id="lb-n"></span></div>
   <div class="cs-body bk-body" id="lb-body"></div>
@@ -1276,7 +1299,7 @@ function loadPreset(key){const pr=PRESETS.find(x=>x.key===key);if(!pr)return;
 /* Un salvataggio o un backup senza configurazione è della scheda di Nefastor: la ricostruisce senza toccare i valori */
 function upgradeLegacy(o){if(o&&typeof o==="object"&&!o.cfg){o.cfg=nefCfg();o.lvl=Object.assign({},NEF_LVL,o.lvl||{});
   if(!Array.isArray(o.items))o.items=NEF_ITEMS.map(([name,w])=>({id:newId(),name,w}));if(o.cu==null)o.cu=296}return o}
-const fresh=()=>({pe:0,cond:[],cfg:emptyCfg(),vig:10,spi:10,cu:0,dtmv:{},lvl:{},stone:{v:0,r:0},fx:[],cronaca:"",inv:"",versa:false,log:[],items:[],people:[]});
+const fresh=()=>({pe:0,cond:[],cfg:emptyCfg(),vig:10,spi:10,cu:0,dtmv:{},lvl:{},stone:{v:0,r:0},fx:[],cronaca:"",inv:"",versa:false,log:[],items:[],people:[],hits:[]});
 
 let S=fresh(),bootRaw=null;
 try{bootRaw=localStorage.getItem(KEY);const s=JSON.parse(bootRaw||"null");if(s&&typeof s==="object")S=Object.assign(S,upgradeLegacy(s))}catch(e){}
@@ -1286,7 +1309,7 @@ function normS(){
   S.cfg.armor=Object.assign(emptyArmor(),S.cfg.armor||{});
   S.cfg.spells.forEach(sp=>{if(!sp.id)sp.id=newId();["name","tipo","gittata","bersagli","durata","attivazione","frequenza","exp","desc","note"].forEach(k=>{if(sp[k]==null)sp[k]=""});sp.self=!!sp.self;sp.locked=!!sp.locked;if(sp.cat!=="cap")sp.cat="inc";
     sp.levels=Array.isArray(sp.levels)?sp.levels.map(l=>({ps:+l.ps||0,label:l.label||"",text:l.text||""})):[];try{normSp(sp)}catch(e){}});
-  S.pe=Number.isFinite(+S.pe)&&S.pe!==null?Math.max(0,Math.round(+S.pe)):0;if(!Array.isArray(S.cond))S.cond=[];S.cond=S.cond.filter(c=>c&&Array.isArray(c.eff));S.dtmv=S.dtmv||{};S.lvl=S.lvl||{};if(!Array.isArray(S.fx))S.fx=[];S.fx=S.fx.filter(f=>f&&Array.isArray(f.bon));S.fx.forEach(f=>{if(!(f.r>0))f.r=null});S.stone=S.stone||{v:0,r:0};S.vigCap=Math.max(0,+S.vigCap||0);S.spiCap=Math.max(0,+S.spiCap||0);if(!Array.isArray(S.log))S.log=[];S.log.forEach(l=>{if(!l.id)l.id=newId()});
+  S.pe=Number.isFinite(+S.pe)&&S.pe!==null?Math.max(0,Math.round(+S.pe)):0;if(!Array.isArray(S.cond))S.cond=[];S.cond=S.cond.filter(c=>c&&Array.isArray(c.eff));S.dtmv=S.dtmv||{};S.lvl=S.lvl||{};if(!Array.isArray(S.fx))S.fx=[];S.fx=S.fx.filter(f=>f&&Array.isArray(f.bon));S.fx.forEach(f=>{if(!(f.r>0))f.r=null});S.stone=S.stone||{v:0,r:0};S.vigCap=Math.max(0,+S.vigCap||0);S.spiCap=Math.max(0,+S.spiCap||0);if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.hits))S.hits=[];S.log.forEach(l=>{if(!l.id)l.id=newId()});
   if(!Array.isArray(S.items))S.items=[];S.items.forEach(normItem);mergeItems();if(S.cu==null)S.cu=0;
   if(!Array.isArray(S.people))S.people=[];S.people.forEach(p=>{if(!p.id)p.id=newId();p.name=p.name||"Senza nome";p.tags=Array.isArray(p.tags)?p.tags:[];p.notes=p.notes||"";p.hasImg=!!p.hasImg});
   {/* qui modFor e lvlBase non esistono ancora (normS gira all'avvio): formula ripetuta in locale */
@@ -1581,7 +1604,7 @@ sdlg.addEventListener("close",()=>{if(stPend){stPend=null;toast(`${stName}: lanc
 let stPend=null;
 /* o: altre protezioni a round con lo stesso schema (Armatura Mentale: Mente +p, solo su di sé) */
 function openStone(p,du,pending,o){stPend=pending||null;
-  o=o||{nm:"Pelle di Pietra",die:{1:8,2:6,3:4}[p],res:"Fisica",apply:(r,why)=>{S.stone={v:p,r};log(`Pelle di Pietra su ${esc(S.cfg.name||"di sé")}: protezione magica +${p} per ${r} round (${why}).`)}};
+  o=o||{nm:"Pelle di Pietra",die:{1:8,2:6,3:4}[p],res:"Fisica",apply:(r,why)=>{S.stone={v:p,r,n:"Pelle di Pietra"};log(`Pelle di Pietra su ${esc(S.cfg.name||"di sé")}: protezione magica +${p} per ${r} round (${why}).`)}};
   stName=o.nm;const die=o.die,c=$("stone-c");
   $("st-t").textContent=`${o.nm} · su chi?`;
   c.innerHTML=`<p>+${p} Resistenza ${o.res} per 1d${die} round.</p><div class="rollrow"><button class="pri" id="st-me">Su di me</button><button id="st-other">Su un altro</button></div>`;
@@ -1891,30 +1914,68 @@ $("zz-x").onclick=()=>closeDlg(zdlg);
 zdlg.addEventListener("close",()=>{if(zz){zz=null;toast("Dormi annullato: nulla è cambiato.")}});
 
 /* ---------- Difesa ---------- */
-$("hitform").onsubmit=e=>{e.preventDefault();
-  const d=dmgV;if(!(d>0)){$("hit-err").textContent="Imposta il danno con + e −.";return}
-  $("hit-err").textContent="";
-  const z=$("dm-z").value,ign=$("dm-ign").checked,ak=(ARMK.find(x=>x[1]===z)||[])[0];
-  /* ERS: prima lo scudo (solo se pari), poi l'armatura della zona, poi la Resistenza Fisica (Corpo), che non si ignora mai */
-  const par=!$("dm-sh-l").hidden&&$("dm-sh").checked,sh=ign||!par?0:armE("scudo");
-  const arm=ign||!ak?0:armE(ak),body=corpoE(),mag=S.stone.v||0,fin=Math.max(0,d-sh-arm-body-mag);
+/* ---- Danni e cure: un solo calcolo per il modulo della sezione e per il pannello della zona ----
+   ERS: danno fisico → prima lo scudo (solo se pari), poi l'armatura della zona, poi la Resistenza Fisica (Corpo, mai ignorata) e la protezione magica.
+   Danno mentale → solo la Resistenza Mentale (Mente). Cura → Vigore fino al massimo */
+const QK=[1,2,3,4,5,6,8,10,12];
+const zName=k=>(ARMK.find(x=>x[0]===k)||[])[1]||"";
+function hitCalc(d,o){if(o.k==="cur"){const g=Math.min(d,MAX.vig-S.vig);return {k:"cur",d,fin:g,txt:`+${g} Vigore${g<d?" (al massimo)":""}`,after:S.vig+g}}
+  if(o.k==="men"){const m=menteE(),fin=Math.max(0,d-m);return {k:"men",d,fin,txt:`${[`${d}`,...(m?[`${m} Mente`]:[])].join(" − ")} = ${fin} ${fin===1?"danno":"danni"}`,after:Math.max(0,S.vig-fin)}}
+  const sh=o.ign||!o.parry?0:armE("scudo"),arm=o.ign||!o.zone?0:armE(o.zone),body=corpoE(),mag=S.stone.v||0,fin=Math.max(0,d-sh-arm-body-mag);
   const parts=[`${d}`];if(sh)parts.push(`${sh} scudo`);if(arm)parts.push(`${arm} armatura`);if(body)parts.push(`${body} Corpo`);if(mag)parts.push(`${mag} Magia`);
-  const calc=`${parts.join(" − ")} = ${fin} ${fin===1?"danno":"danni"}${ign?" (armatura e scudo ignorati)":""}`;
-  const b=S.vig;
-  act(()=>{S.vig=Math.max(0,S.vig-fin);log(`Colpito${z==="Ovunque"?"":` ${/^(Testa|Gamba)/.test(z)?"alla":"al"} ${z.toLowerCase()}`}: ${calc}. Vigore ${b} → ${S.vig}.`)});
-  setDmg(0);$("dm-ign").checked=false;$("dm-sh").checked=false;if(document.activeElement)document.activeElement.blur();
-  if(sh)showZone("scudo",true);
-  if(z==="Ovunque"&&$("schema").querySelector(".zp"))showAllZones();
-  if(ak&&ak!=="scudo"){const zp=$("schema").querySelector(`.zp[data-k="${ak}"]`);if(zp)flashZ(ak);showZone(ak,true)}
-};
-let dmgV=0;
-function setDmg(v){dmgV=Math.max(0,Math.min(99,v));$("dm-n").textContent=dmgV;$("dm-m").disabled=dmgV<=0;$("hitform").querySelector('button[type="submit"]').disabled=dmgV<=0;if(dmgV)$("hit-err").textContent=""}
+  return {k:"fis",d,fin,sh,txt:`${parts.join(" − ")} = ${fin} ${fin===1?"danno":"danni"}${o.ign?" (armatura e scudo ignorati)":""}`,after:Math.max(0,S.vig-fin)}}
+const pvTxt=c=>`${c.txt} <span class="v">· Vigore ${S.vig} → ${c.after}</span>`;
+const goTxt=c=>c.k==="cur"?`Cura ${c.fin} Vigore`:`Subisci ${c.fin} ${c.fin===1?"danno":"danni"}`;
+function applyHit(d,o){const c=hitCalc(d,o),b=S.vig,z=o.zone?zName(o.zone):"";
+  act(()=>{let t;if(c.k==="cur"){S.vig=Math.min(MAX.vig,S.vig+c.fin);t=`Cura: Vigore ${b} → ${S.vig} (+${c.fin}${c.fin<d?`, ${d} richiesti, fermato al massimo`:""}).`}
+    else{S.vig=Math.max(0,S.vig-c.fin);t=c.k==="men"?`Danno mentale: ${c.txt}. Vigore ${b} → ${S.vig}.`:`Colpito${z?` ${/^(Testa|Gamba)/.test(z)?"alla":"al"} ${z.toLowerCase()}`:""}: ${c.txt}. Vigore ${b} → ${S.vig}.`}
+    log(t);S.hits.unshift({id:newId(),k:c.k,zone:o.zone||null,d,parry:!!o.parry,ign:!!o.ign,txt:t,time:new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})});S.hits=S.hits.slice(0,3)});
+  if(c.sh)showZone("scudo",true);
+  if(c.k==="fis"){if(o.zone){if($("schema").querySelector(`.zp[data-k="${o.zone}"]`))flashZ(o.zone);showZone(o.zone,true)}else if($("schema").querySelector(".zp"))showAllZones()}
+  return c}
 function holdRepeat(btn,fn){let t=null,iv=null,n=0;const stop=()=>{clearTimeout(t);clearInterval(iv);t=iv=null};
   btn.addEventListener("pointerdown",e=>{if(btn.disabled)return;e.preventDefault();fn();n=0;t=setTimeout(()=>{iv=setInterval(()=>{n++;fn();if(n===8){clearInterval(iv);iv=setInterval(fn,45)}if(btn.disabled)stop()},110)},420)});
   ["pointerup","pointerleave","pointercancel"].forEach(ev=>btn.addEventListener(ev,stop));
   btn.addEventListener("contextmenu",e=>e.preventDefault());
   btn.addEventListener("click",e=>{if(e.detail===0)fn()})}
-holdRepeat($("dm-m"),()=>setDmg(dmgV-1));holdRepeat($("dm-p"),()=>setDmg(dmgV+1));setDmg(0);
+
+/* modulo della sezione: colpi senza zona (ovunque), danni mentali, cure */
+ui.dm="fis";let dmgV=0;
+$("dm-qk").innerHTML=$("zp-qk").innerHTML=QK.map(n=>`<button type="button" data-q="${n}">${n}</button>`).join("");
+const dmOpt=()=>({k:ui.dm,parry:ui.dm==="fis"&&!$("dm-sh-l").hidden&&$("dm-sh").checked});
+function drawDm(){const c=hitCalc(dmgV,dmOpt());$("dm-n").textContent=dmgV;$("dm-m").disabled=dmgV<=0;
+  $("dm-mode").querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===ui.dm));$("dm-l").textContent=ui.dm==="cur"?"Cura":"Danno";
+  {const sh=armE("scudo");$("dm-sh-l").hidden=!(sh>0)||ui.dm!=="fis";$("dm-sh-t").textContent=`Parato con lo scudo (−${sh})`;if(!(sh>0))$("dm-sh").checked=false}
+  $("dm-pv").innerHTML=dmgV?pvTxt(c):"";$("dm-go").disabled=!dmgV;$("dm-go").textContent=dmgV?goTxt(c):(ui.dm==="cur"?"Cura":"Subisci")}
+function setDmg(v){dmgV=Math.max(0,Math.min(99,v));drawDm()}
+holdRepeat($("dm-m"),()=>setDmg(dmgV-1));holdRepeat($("dm-p"),()=>setDmg(dmgV+1));
+$("dm-qk").onclick=e=>{const b=e.target.closest("[data-q]");if(b)setDmg(+b.dataset.q)};
+$("dm-mode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;ui.dm=b.dataset.m;drawDm()};
+$("dm-sh").onchange=drawDm;
+$("hitform").onsubmit=e=>{e.preventDefault();if(!(dmgV>0))return;applyHit(dmgV,dmOpt());setDmg(0);$("dm-sh").checked=false;drawDm();if(document.activeElement)document.activeElement.blur()};
+/* pannello della zona: si apre toccando una zona sulla figura; la conferma è «Subisci N danni» */
+const zpd=$("zpdlg");let zp=null;ui.zpLast={};
+function openZp(k,pre){const l=pre||ui.zpLast[k]||{};zp={k,d:l.d||0};$("zp-sh").checked=!!l.parry;$("zp-ign").checked=!!l.ign;drawZp();if(!zpd.open){zpd.show();}requestAnimationFrame(()=>$("zp-go").scrollIntoView({block:"nearest"}))}
+function closeZp(){zp=null;if(zpd.open)zpd.close()}
+const zpOpt=()=>({k:"fis",zone:zp.k,parry:!$("zp-sh-l").hidden&&$("zp-sh").checked,ign:$("zp-ign").checked});
+function drawZp(){if(!zp)return;const k=zp.k,a=armE(k),b=corpoE(),m=S.stone.v||0,c=hitCalc(zp.d,zpOpt());
+  $("zp-t").textContent=zName(k);$("zp-p").textContent=`Protezione ${a+b+m}: ${[`armatura ${a}`,`Corpo ${b}`,...(m?[`Magia ${m}`]:[])].join(" + ")}`;
+  $("zp-n").textContent=zp.d;$("zp-m").disabled=zp.d<=0;
+  {const sh=armE("scudo");$("zp-sh-l").hidden=!(sh>0);$("zp-sh-t").textContent=`Scudo −${sh}`}
+  $("zp-pv").innerHTML=zp.d?pvTxt(c):"Imposta il danno ricevuto.";$("zp-go").disabled=!zp.d;$("zp-go").textContent=zp.d?goTxt(c):"Subisci"}
+const setZp=v=>{if(!zp)return;zp.d=Math.max(0,Math.min(99,v));drawZp()};
+holdRepeat($("zp-m"),()=>setZp(zp?zp.d-1:0));holdRepeat($("zp-pl"),()=>setZp(zp?zp.d+1:0));
+$("zp-qk").onclick=e=>{const b=e.target.closest("[data-q]");if(b)setZp(+b.dataset.q)};
+$("zp-sh").onchange=$("zp-ign").onchange=drawZp;
+$("zp-x").onclick=closeZp;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&zpd.open)closeZp()});
+$("zp-go").onclick=()=>{if(!zp||!zp.d)return;const o=zpOpt();ui.zpLast[zp.k]={d:zp.d,parry:o.parry,ign:o.ign};const k=zp.k,d=zp.d;closeZp();applyHit(d,o);toast(`${zName(k)}: colpo registrato.`)};
+/* ultimi colpi: ↻ riapre lo stesso colpo, da confermare di nuovo */
+function drawHits(){const h=S.hits||[];$("hits").hidden=!h.length;$("hits-l").innerHTML=h.map(x=>`<li><span>${x.txt}<br><small>${esc(x.time||"")}</small></span><button type="button" data-rh="${x.id}" aria-label="Ripeti questo colpo">↻ Ripeti</button></li>`).join("")}
+$("hits-l").onclick=e=>{const b=e.target.closest("[data-rh]");if(!b)return;const x=(S.hits||[]).find(h=>h.id===b.dataset.rh);if(!x)return;
+  if(x.zone)return openZp(x.zone,{d:x.d,parry:x.parry,ign:x.ign});
+  ui.dm=x.k;$("dm-sh").checked=x.parry;setDmg(x.d);$("hitform").scrollIntoView({block:"center",behavior:"smooth"})};
+drawDm();
 /* ---------- Schema della difesa: figura per classe e armatura per zona ---------- */
 let schemaKey="";
 function classKind(){const c=(S.cfg.cls||"").toLowerCase();
@@ -1946,7 +2007,6 @@ function schemaSVG(){const ar=S.cfg.armor,F=FIGIMG[figKey()];
     <image href="${F.src}" x="${x0.toFixed(1)}" y="${y0}" width="${W.toFixed(1)}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
     <g transform="translate(${x0.toFixed(2)} ${y0}) scale(${W.toFixed(3)} ${H})">${ARMK.filter(([k])=>F.z&&F.z[k]).map(([k])=>`<path class="zv" data-v="${k}" d="${F.z[k]}"/>`).join("")}${ARMK.filter(([k])=>F.z&&F.z[k]).map(([k,n])=>`<path class="zp" d="${(F.zh&&F.zh[k])||F.z[k]}" data-k="${k}" data-zone="${n}" role="button" tabindex="0" aria-label="${lbl[k]}${k==="torso"?". Tieni premuto per mostrare tutte le zone":""}"/>`).join("")}</g>
     ${C.map(c=>c.box).join("")}${shield}</svg>`}
-function showHit(z){if(![...$("dm-z").options].some(o=>o.value===z))return;$("dm-z").value=z;$("dm-z").classList.add("flash");setTimeout(()=>$("dm-z").classList.remove("flash"),600)}
 ui.shown=new Set();
 function showZone(k,anim){const g=$("schema").querySelector(`.call[data-k="${k}"]`);if(!g)return;ui.shown.add(k);g.classList.remove("hid");
   if(anim){g.classList.remove("anim");void g.getBoundingClientRect();g.classList.add("anim")}}
@@ -1955,7 +2015,7 @@ function showAllZones(){["testa","torso","bd","bs","gd","gs",...(armE("scudo")>0
 function hideZone(k){ui.shown.delete(k);const g=$("schema").querySelector(`.call[data-k="${k}"]`);if(g){g.classList.add("hid");g.classList.remove("anim")}}
 function zvOf(k){return $("schema").querySelector(`.zv[data-v="${k}"]`)}
 function flashZ(k){const v=zvOf(k);if(!v)return;v.classList.remove("flash");void v.getBoundingClientRect();v.classList.add("flash")}
-function tapZone(p){const k=p.dataset.k;try{p.blur()}catch(_){}document.querySelectorAll(".zv.foc").forEach(v=>v.classList.remove("foc"));if(ui.shown.has(k))return hideZone(k);flashZ(k);showZone(k,true);showHit(p.dataset.zone)}
+function tapZone(p){const k=p.dataset.k;try{p.blur()}catch(_){}document.querySelectorAll(".zv.foc").forEach(v=>v.classList.remove("foc"));if(zp&&zp.k===k&&zpd.open){closeZp();return hideZone(k)}flashZ(k);showZone(k,true);if(k!=="scudo")openZp(k)}
 /* ---------- figura sempre visibile ---------- */
 try{new IntersectionObserver(es=>{document.querySelector(".hud").classList.toggle("named",!es[0].isIntersecting);fitCd()},{rootMargin:"-60px 0px 0px 0px"}).observe(document.querySelector("header.who"))}catch(_){}
 const figEl=$("fig-sec"),figSp=$("fig-space"),figBk=$("fig-bk"),hudEl=document.querySelector(".hud");let figH=0;
@@ -1993,8 +2053,7 @@ function drawDefTip(){const t=$("def-tip"),k=ui.dtip;document.querySelectorAll("
   t.innerHTML=`<b>${c?"Resistenza Fisica":"Resistenza Mentale"}</b>: metà della MOD di ${st} (${sign(m)}), arrotondata per eccesso = ${r}`+(adj?`, ${adj>0?"+":"−"}${Math.abs(adj)} dalla scheda del master`:"")+(bo?`, ${bo>0?"+":"−"}${Math.abs(bo)} da ${esc(srcTxt(k))}`:"")+(adj||bo?` → ${tot}`:"")+`. `+
     (c?"Si toglie da ogni danno fisico, anche quando armatura e scudo vengono ignorati.":"Protegge da danni psichici, paura e illusioni.")+(physLock(st)?` In età avanzata la ${st} sale solo con gli oggetti, e il ${c?"Corpo":"valore"} la segue.`:` Sale da sola se alzi la ${st}.`)}
 $("sec-def").addEventListener("click",e=>{const b=e.target.closest("[data-dtip]");if(b){ui.dtip=ui.dtip===b.dataset.dtip?null:b.dataset.dtip;drawDefTip();return}if(ui.dtip&&!e.target.closest("#def-tip")){ui.dtip=null;drawDefTip()}});
-function renderDef(){const st=S.stone,on=st.v>0;drawDefTip();
-  {const sh=armE("scudo");$("dm-sh-l").hidden=!(sh>0);$("dm-sh-t").textContent=`Parato con lo scudo (−${sh})`;if(!(sh>0))$("dm-sh").checked=false}
+function renderDef(){const st=S.stone,on=st.v>0;drawDefTip();drawDm();drawZp();drawHits();
   $("corpo-v").textContent=corpoE();$("mente-v").textContent=menteE();
   [["corpo-v","corpo"],["mente-v","mente"]].forEach(([id,t])=>{const box=$(id).parentNode,b=bonusOf(t);box.classList.toggle("up",b>0);box.title=b?`Base ${S.cfg[t]||0}, ${srcTxt(t)}`:""});
   const sk=JSON.stringify([S.cfg.cls,S.cfg.fig,S.cfg.armor,S.cfg.corpo,S.stone.v,corpoE(),ARMK.map(([k])=>armE(k)),ARMK.map(([k])=>zoneDelta(k))]);const hasCh=!!(S.cfg.name||S.cfg.fig);$("fig-sec").hidden=!hasCh;$("fig-space").hidden=!hasCh;if(!hasCh)$("fig-bk").hidden=true;requestAnimationFrame(placeFig);
@@ -2004,8 +2063,17 @@ function renderDef(){const st=S.stone,on=st.v>0;drawDefTip();
       ch.filter(k=>zv[k]!==0&&(k!=="scudo"||armE("scudo")>0||zv[k]<0)).forEach((k,i)=>setTimeout(()=>showZone(k,true),i*90));ch.filter(k=>zv[k]===0).forEach(hideZone)}
     prevZ={who,v:zv}}
   $("stone-v").textContent=st.v?"+"+st.v:"0";$("stone-box").classList.toggle("on",on);
+  $("stone-ro").textContent=on?"+"+st.v:"0";$("stone-n").textContent=on?`${st.r} round${st.n?` · ${st.n}`:""}`:"non attiva";
   $("stone-r").textContent=on?`${st.r} round`:"non attiva";$("stone-m").hidden=!on;$("rd-p").hidden=!on;$("mg-m").disabled=!on;}
-$("mg-p").onclick=()=>act(()=>{const b=S.stone.v;S.stone.v=Math.min(9,b+1);if(!b)S.stone.r=Math.max(1,S.stone.r);log(`Protezione magica +${b} → +${S.stone.v}.`)});
+/* Magia: si legge e basta; tenendo premuto si regola a mano (protezioni lanciate da altri o decise dal master) */
+{const bx=$("stone-box");let lp=null;
+ const tog=v=>{bx.classList.toggle("edit",v);if(v)try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}};
+ bx.addEventListener("pointerdown",e=>{if(bx.classList.contains("edit"))return;lp={x:e.clientX,y:e.clientY};bx.classList.add("press");lp.t=setTimeout(()=>{bx.classList.remove("press");lp=null;tog(true)},500)});
+ const cancel=()=>{if(lp){clearTimeout(lp.t);lp=null}bx.classList.remove("press")};
+ bx.addEventListener("pointermove",e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)cancel()});["pointerup","pointercancel","pointerleave"].forEach(ev=>bx.addEventListener(ev,cancel));
+ bx.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target===bx){e.preventDefault();tog(!bx.classList.contains("edit"))}});
+ document.addEventListener("pointerdown",e=>{if(bx.classList.contains("edit")&&!bx.contains(e.target))tog(false)},true)}
+$("mg-p").onclick=()=>act(()=>{const b=S.stone.v;S.stone.v=Math.min(9,b+1);if(!b){S.stone.r=Math.max(1,S.stone.r);S.stone.n="a mano"}log(`Protezione magica +${b} → +${S.stone.v}.`)});
 $("mg-m").onclick=()=>{if(S.stone.v<=0)return;act(()=>{S.stone.v--;if(!S.stone.v){S.stone.r=0;log("Protezione magica tornata a 0.")}else log(`Protezione magica ora +${S.stone.v}.`)})};
 $("rd-p").onclick=()=>{if(S.stone.v<=0)return;act(()=>{S.stone.r++;log(`Protezione magica: ${S.stone.r} round.`)})};
 $("stone-m").onclick=()=>{if(S.stone.v<=0)return;act(()=>{S.stone.r--;
