@@ -614,6 +614,14 @@ h2.bag .info-i{align-self:center}
 .trait.used{border-left-color:var(--line)}.trait.used #trait-n{color:var(--muted)}
 /* Configurazione */
 header.who{position:relative;padding-right:42px}
+/* nome e sotto razza · classe a sinistra, Upgrade a destra centrato sulle due righe */
+header.who{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:end}
+header.who>#ch-name{grid-column:1;grid-row:1;margin:0;min-width:0;overflow-wrap:anywhere}
+header.who>#ch-sub{grid-column:1;grid-row:2;align-self:start;justify-self:start}
+header.who>.upg-b{grid-column:2;grid-row:1/3;align-self:center;margin-left:0}
+header.who>.hbrk{display:none}
+header.who>.race-tip{grid-column:1/-1;grid-row:3;margin-top:8px}
+header.who>*:not(#ch-name):not(#ch-sub):not(.upg-b):not(.race-tip):not(.ch-edit){grid-column:1/-1;margin-top:10px}
 .ch-edit{position:absolute;right:0;top:2px;width:36px;height:36px;min-height:36px;padding:6px;border:0;background:transparent;color:var(--bronze)}
 .ch-edit svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .ch-edit:hover{background:var(--bronze-soft)}
