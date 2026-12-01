@@ -354,6 +354,7 @@ ok(await E(()=>!$('stone-box').classList.contains('edit')&&$('stone-n').textCont
  await p.mouse.move(bb.x,bb.y);await p.mouse.down();await p.waitForTimeout(650);await p.mouse.up();
  ok(await E(()=>$('stone-box').classList.contains('edit')),'Magia: tenendo premuto compare la regolazione manuale');
  await click('#mg-p');ok(await E(()=>S.stone.v===1&&S.stone.r===1&&S.stone.n==='a mano'),'regolazione manuale: +1 per 1 round');
+ ok(await E(()=>{const B=$('stone-box').getBoundingClientRect();return [...$('stone-box').querySelectorAll('.sq')].filter(x=>x.getClientRects().length).every(x=>{const r=x.getBoundingClientRect();return r.left>=B.left&&r.right<=B.right&&r.width>=44&&r.height>=44})}),'regolazione Magia: pulsanti dentro il riquadro e grandi almeno 44 px');
  await E(()=>document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})));ok(await E(()=>!$('stone-box').classList.contains('edit')&&$('stone-ro').textContent==='+1'&&/1 round · a mano/.test($('stone-n').textContent)),'tocco altrove: torna in sola lettura e mostra +1 · 1 round');}
 await inv('difesa');
 await inv('sessioni simulate');

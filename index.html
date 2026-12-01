@@ -363,7 +363,14 @@ dialog h3[tabindex="-1"]:focus{outline:none}.dm-l{font-size:13px;color:var(--mut
 .zp-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.zp-h h3{margin:0;font:22px/1.15 var(--f-display)}.zp-h p{margin:2px 0 0}
 .zp-r{display:flex;align-items:center;gap:10px}.zp-r .stepper{flex:none}
 .zp-x{width:40px;min-height:40px;padding:0;font-size:24px;line-height:1;border:0;background:transparent;color:var(--ink)}
-.stone{cursor:default;-webkit-touch-callout:none}.stone .ctl{display:none}.stone.edit .ctl{display:flex}.stone.edit .stone-ro,.stone.edit #stone-n{display:none}
+.stone{cursor:default;-webkit-touch-callout:none}.stone .ctl{display:none}
+/* regolazione manuale: il riquadro Magia si allarga a tutta la riga (sotto Corpo e Mente) e i pulsanti restano grandi da toccare */
+.def-top:has(.stone.edit){grid-template-columns:repeat(2,minmax(0,1fr))}
+.def-top .dv.stone.edit{grid-column:1/-1;order:3;grid-template-columns:minmax(0,1fr);gap:6px;justify-items:stretch}
+.dv.stone.edit>.cap{grid-column:1/-1}
+.stone.edit .ctl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;width:100%;max-width:280px;margin:0 auto}
+.dv.stone.edit .ctl .sq{width:44px;height:44px;min-height:44px;padding:0;font-size:20px}.dv.stone.edit .ctl b{font-size:24px}.dv.stone.edit .ctl .note{font-size:14px;white-space:nowrap;text-align:center}
+.dv.stone.edit .ctl .note{grid-column:2}.stone.edit .stone-ro,.stone.edit #stone-n{display:none}
 .stone-ro{font:36px/1 var(--f-display)}#stone-n{font-size:13px;line-height:1.25}.stone.press{background:var(--bronze-soft)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Registro: voci cancellabili */
