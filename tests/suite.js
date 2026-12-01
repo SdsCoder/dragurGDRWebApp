@@ -326,6 +326,10 @@ ok(await E(()=>{hist.length=0;fut.length=0;updUndo();const e=$('log-n').textCont
  await p.waitForTimeout(900);await E(()=>{localStorage.setItem(KEY,JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(KEY)),{cu:1234})))});await p.reload();await p.waitForTimeout(700);
  ok(await E(()=>S.cu===1234&&hist.length===0),'scheda cambiata altrove: la vecchia cronologia non si applica');}
 ok(await E(()=>{openPerson();$('pe-name').value='';$('personform').requestSubmit();const e=$('pp-err');const r=e.textContent==='Scrivi almeno il nome.'&&!!e.closest('dialog[open]');document.querySelectorAll('dialog[open]').forEach(d=>d.close());return r&&document.querySelectorAll('[id="pe-err"]').length===1}),'personaggi incontrati: l\'errore compare nel loro modulo (id non più doppio)');
+await load('Nefastor');
+ok(await E(()=>{const sb=$('ch-sub');return sb.textContent==='Umano anziano · Mago'&&!/Livello/.test(sb.textContent)&&!$('race-i')&&sb.classList.contains('tap')}),'intestazione: razza e classe, senza Livello e senza la i');
+ok(await E(()=>{$('ch-sub').click();const o=!$('race-tip').hidden&&/Movimento base/.test($('race-tip').textContent);document.body.click();return o&&$('race-tip').hidden}),'tocco sulla riga: compare la descrizione, un altro tocco altrove la chiude');
+ok(await E(()=>{act(()=>{S.spi=0;S.spiOut=true});document.querySelector('[data-cmd="sleep"]').click();const t=$('cmd-l').textContent;$('cmd-no').click();return /Spirito esaurito: recuperi solo la MOD più alta/.test(t)&&!$('rest-slow')}),'Spirito esaurito: avviso nell\'anteprima di Dormi, non più nelle caratteristiche');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
@@ -342,7 +346,7 @@ for(const W of [390,320]){cur='Testi lunghi '+W+'px';await p.setViewportSize({wi
    if(e.closest('svg,.arc,.arc-bg,.gbar,#hud-fx-t'))return;const r=e.getBoundingClientRect();if(!r.width)return;
    if(r.right>vw+1||r.left<-1){const h=e.closest('[id]');out.add((h?'#'+h.id+' ':'')+e.tagName.toLowerCase()+` ${Math.round(r.left)}..${Math.round(r.right)}/${vw}`)}});
   if(document.documentElement.scrollWidth>vw)out.add('pagina larga '+document.documentElement.scrollWidth);return [...out].slice(0,6)});
- const steps=[['tutte le sezioni',()=>{['sec-spells','sec-stats','sec-def','inv-sec','pp-sec'].forEach(id=>{if(!openSecs.includes(id))document.querySelector(`.dk[data-sec="${id}"]`).click()});$('race-i').click()}],
+ const steps=[['tutte le sezioni',()=>{['sec-spells','sec-stats','sec-def','inv-sec','pp-sec'].forEach(id=>{if(!openSecs.includes(id))document.querySelector(`.dk[data-sec="${id}"]`).click()});$('ch-sub').click()}],
   ['incantesimo aperto',()=>{ui.open=S.cfg.spells[0].id;render()}],
   ['effetti: elenco',()=>{ui.cdMore=true;ui.cdTip=null;renderConds()}],['effetti: Difesa',()=>{ui.cdMore=false;ui.cdTip='Difesa';renderConds()}],
   ['dialogo oggetto',()=>{ui.cdTip=null;renderConds();openItem('L1')}],['dialogo condizione',()=>openCond('LC')],

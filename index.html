@@ -202,7 +202,7 @@ ul.bl{margin:2px 0 8px;padding-left:1.15em;list-style:none}ul.bl li{position:rel
 
 /* Caratteristiche */
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}
-body.nochar .hud,body.nochar .dock,body.nochar .secs,body.nochar #cron-sec,body.nochar #upg-b,body.nochar #ch-sub,body.nochar #ch-trait,body.nochar #race-i{display:none!important}
+body.nochar .hud,body.nochar .dock,body.nochar .secs,body.nochar #cron-sec,body.nochar #upg-b,body.nochar #ch-sub,body.nochar #ch-trait{display:none!important}
 .linkb{border:0;background:transparent;padding:0;min-height:0;color:var(--bronze);text-decoration:underline;font:inherit}
 .hbrk{flex-basis:100%;height:0}
 body.app header.who{padding-right:0}
@@ -597,7 +597,8 @@ h2.bag .info-i{align-self:center}
 .sel i[data-h="ne"]{right:0;top:0;border-left:0;border-bottom:0;cursor:nesw-resize}
 .sel i[data-h="sw"]{left:0;bottom:0;border-right:0;border-top:0;cursor:nesw-resize}
 .sel i[data-h="se"]{right:0;bottom:0;border-left:0;border-top:0;cursor:nwse-resize}
-#race-i{align-self:center}
+.warn-t{color:var(--danger)}
+#ch-sub.tap{cursor:pointer;text-decoration:underline dotted color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:5px;-webkit-tap-highlight-color:transparent}
 .race-tip{flex-basis:100%;margin:2px 0 0}
 .race-tip::before{left:var(--ax,20px)}
 .trait{flex-basis:100%;display:grid;gap:2px;border-left:3px solid var(--bronze);padding-left:10px;margin-top:2px}
@@ -720,7 +721,7 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 
 <div class="wrap">
 <header class="who">
-  <h1 id="ch-name">Nuovo personaggio</h1><button class="upg-b" id="upg-b" aria-label="Upgrade: spendi i punti esperienza"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 L14.5 8.5 H10.5 V14.5 H5.5 V8.5 H1.5 Z"/></svg>Upgrade<span id="upg-pe" class="num"></span></button><span class="hbrk" aria-hidden="true"></span><span class="sub" id="ch-sub"></span><button class="info-i" id="race-i" aria-expanded="false" aria-controls="race-tip" aria-label="Informazioni sulla razza"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z M10 3.6a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8Z M8.3 9h3.4v7.4H8.3Z"/></svg></button>
+  <h1 id="ch-name">Nuovo personaggio</h1><button class="upg-b" id="upg-b" aria-label="Upgrade: spendi i punti esperienza"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 L14.5 8.5 H10.5 V14.5 H5.5 V8.5 H1.5 Z"/></svg>Upgrade<span id="upg-pe" class="num"></span></button><span class="hbrk" aria-hidden="true"></span><span class="sub" id="ch-sub"></span>
   <button class="ch-edit" id="ch-edit" aria-label="Modifica il personaggio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z M14 6l3 3"/></svg></button>
   <div class="bubble race-tip" id="race-tip" hidden></div>
   <div class="trait" id="ch-trait" hidden>
@@ -791,7 +792,7 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
     <button id="rest" hidden>Riposo</button>
     <button id="sleep" hidden>Dormi</button>
   </div>
-  <p class="note" id="rest-slow" style="color:var(--danger);margin-top:8px" hidden></p>
+  
 </section>
 
 <section id="sec-def" class="sec" hidden>
@@ -1473,7 +1474,7 @@ const CMD={
   rest(){const v=Math.min(MAX.vig,S.vig+1),p=Math.min(MAX.spi,S.spi+1);
     cmdOpen("Riposo breve","Regolamento: +1 Vigore e +1 Spirito; i DTM non si recuperano.",[`Vigore ${S.vig} → ${v}`,`Spirito ${S.spi} → ${p}`],()=>$("rest").onclick())},
   sleep(){const v=Math.min(MAX.vig,S.vig+gV()),p=Math.min(MAX.spi,S.spi+(S.spiOut?gSlow():gS())),sp=STATN.filter(n=>dtmSt(n)>0);
-    cmdOpen("Dormi · riposo lungo","Regolamento: Vigore + MOD Tenacia, Spirito + MOD chiave; DTM con 1d4"+(isYoung()?"+1":"")+".",[`Vigore ${S.vig} → ${v}`,`Spirito ${S.spi} → ${p}${S.spiOut?" (recupero lento)":""}`,sp.length?`DTM spesi in ${sp.join(", ")}: dopo la conferma tiri il d4 e li assegni`:{m:"Nessun DTM speso da recuperare."}],()=>$("sleep").onclick())},
+    cmdOpen("Dormi · riposo lungo","Regolamento: Vigore + MOD Tenacia, Spirito + MOD chiave; DTM con 1d4"+(isYoung()?"+1":"")+".",[`Vigore ${S.vig} → ${v}`,`Spirito ${S.spi} → ${p}`,...(S.spiOut?[`<span class="warn-t">Spirito esaurito: recuperi solo la MOD più alta tra ${gKeys().join(" e ")} (+${gSlow()}), non la somma.</span>`]:[]),sp.length?`DTM spesi in ${sp.join(", ")}: dopo la conferma tiri il d4 e li assegni`:{m:"Nessun DTM speso da recuperare."}],()=>$("sleep").onclick())},
   session(){const tr=S.cfg.trait,L=[];if(tr)L.push(S.versa?`Tratto «${esc(tr)}»: di nuovo disponibile`:{m:`Tratto «${esc(tr)}»: già disponibile`});
     L.push({m:"Le capacità «1 volta per sessione» si ricaricano al tavolo: l'app non ne tiene il conto."});
     cmdOpen("Nuova sessione","Si ricarica ciò che vale una volta per sessione.",L,()=>act(()=>{const was=S.versa;S.versa=false;log(`Nuova sessione${tr&&was?`: tratto «${esc(tr)}» di nuovo disponibile`:""}.`)}))}};
@@ -1646,7 +1647,7 @@ function renderBars(){
 })();
 
 /* ---------- Caratteristiche ---------- */
-function renderStats(){{const k=gKeys();$("rest-slow").hidden=!S.spiOut;$("rest-slow").textContent=`Spirito esaurito: al prossimo Dormi recuperi solo la MOD più alta tra ${k[0]} e ${k[1]} (+${gSlow()}).`}
+function renderStats(){
   $("stats").innerHTML=STATS.map(([n])=>{
     const p=pipsOf(n),d=dtmOf(n),free=p-d,mod=modOf(n);
     let pips="";for(let i=0;i<free;i++)pips+=`<button class="pip" data-n="${n}" data-a="to" aria-label="${n}: sposta un punto MOD in DTM"></button>`;
@@ -2124,12 +2125,13 @@ $("itemedit").onsubmit=e=>{e.preventDefault();const isNew=editing==="__new";cons
     log(`Modificato: ${esc(on)}${on!==name?` → ${esc(name)}`:""}${ow!==w?`, peso ${ow==null?"—":fmt(ow)} → ${w==null?"—":fmt(w)}. Peso ${fmt(weight())} / ${maxWE()}`:""}.`)});
   editing=null;closeDlg(idlg);
 };
-$("race-i").onclick=e=>{e.stopPropagation();const t=$("race-tip"),b=$("race-i");t.hidden=!t.hidden;b.setAttribute("aria-expanded",!t.hidden);
-  if(!t.hidden)t.style.setProperty("--ax",Math.max(8,b.offsetLeft-t.offsetLeft+b.offsetWidth/2-6)+"px")};
+{const tog=e=>{if(!S.cfg.info)return;e.stopPropagation();const t=$("race-tip"),b=$("ch-sub");t.hidden=!t.hidden;b.setAttribute("aria-expanded",!t.hidden);
+  if(!t.hidden)t.style.setProperty("--ax",Math.max(8,b.offsetLeft-t.offsetLeft+Math.min(b.offsetWidth/2,60)-6)+"px")};
+ $("ch-sub").addEventListener("click",tog);$("ch-sub").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tog(e)}})}
 $("trait-i").onclick=e=>{e.stopPropagation();e.preventDefault();const t=$("trait-d"),b=$("trait-i");t.hidden=!t.hidden;b.setAttribute("aria-expanded",!t.hidden);
   if(!t.hidden)t.style.setProperty("--ax",Math.max(8,b.offsetLeft-t.offsetLeft+b.offsetWidth/2-6)+"px")};
 document.addEventListener("click",e=>{const t=$("trait-d");if(!t.hidden&&!t.contains(e.target)){t.hidden=true;$("trait-i").setAttribute("aria-expanded","false")}});
-document.addEventListener("click",e=>{const t=$("race-tip");if(!t.hidden&&!t.contains(e.target)){t.hidden=true;$("race-i").setAttribute("aria-expanded","false")}});
+document.addEventListener("click",e=>{const t=$("race-tip");if(!t.hidden&&!t.contains(e.target)){t.hidden=true;$("ch-sub").setAttribute("aria-expanded","false")}});
 $("coin-i").onclick=e=>{e.stopPropagation();const t=$("coin-tip");t.hidden=!t.hidden;$("coin-i").setAttribute("aria-expanded",!t.hidden)};
 document.addEventListener("click",e=>{const t=$("coin-tip");if(!t.hidden&&!t.contains(e.target)){t.hidden=true;$("coin-i").setAttribute("aria-expanded","false")}});
 $("itemform").onsubmit=e=>{e.preventDefault();
@@ -2443,8 +2445,10 @@ $("bk-imp").onclick=async()=>{let raw=null;try{raw=JSON.parse($("bk-in").value)}
 /* ---------- Intestazione ---------- */
 function renderHead(){const c=S.cfg;
   $("ch-name").textContent=c.name||"Nuovo personaggio";$("hud-name").textContent=c.name||"";
-  $("ch-sub").innerHTML=[c.race,c.cls].filter(Boolean).map(esc).concat(c.name?[`Livello <span class="num">${esc(c.level||1)}</span>`]:[]).join(" · ");
-  $("race-i").hidden=!c.info;$("race-tip").textContent=c.info||"";if(!c.info)$("race-tip").hidden=true;
+  /* razza e classe; se c'è una descrizione, si legge toccando la riga (niente "i" fissa) */
+  {const sb=$("ch-sub");sb.textContent=[c.race,c.cls].filter(Boolean).join(" · ");sb.classList.toggle("tap",!!c.info);
+   if(c.info){sb.setAttribute("role","button");sb.tabIndex=0;sb.setAttribute("aria-expanded",!$("race-tip").hidden);sb.setAttribute("aria-label",sb.textContent+": tocca per i dettagli")}else{sb.removeAttribute("role");sb.removeAttribute("tabindex");sb.removeAttribute("aria-expanded");sb.removeAttribute("aria-label")}}
+  $("race-tip").textContent=c.info||"";if(!c.info)$("race-tip").hidden=true;
   $("ch-trait").hidden=!c.trait;$("trait-n").textContent=c.trait||"";$("trait-u").textContent="";$("trait-u").hidden=true;
   $("versa").hidden=true;$("ch-trait").querySelector(".tr-row").classList.toggle("passive",!c.traitUse);$("versa-st").hidden=!c.traitUse;const tdx=!!(c.traitDesc||c.traitUse);$("trait-d").innerHTML=(c.traitUse?`<b class="tu">${esc(c.traitUse[0].toUpperCase()+c.traitUse.slice(1))}</b>`:"")+(c.traitDesc?`<span>${esc(c.traitDesc)}</span>`:"");$("trait-i").hidden=!tdx;if(!tdx){$("trait-d").hidden=true;$("trait-i").setAttribute("aria-expanded","false")}
   $("ch-edit").hidden=!c.name||IS_APP;document.body.classList.toggle("app",IS_APP);
