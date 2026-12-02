@@ -1463,7 +1463,7 @@ function buildSpells(){
   [[caps,"Capacità di classe"],[incs,"Incantesimi"]].forEach(([arr,title])=>{if(!arr.length)return;
     if(caps.length&&incs.length)list.insertAdjacentHTML("beforeend",`<h3 class="sp-grp">${title}</h3>`);
     arr.forEach(sp=>{const w=spCard(sp);list.appendChild(w);spEl[sp.id]=w})});
-  const lab=abilityLabel();$("sec-spells").querySelector("h2").firstChild.textContent=lab+" ";
+  const lab=abilityLabel(),l0=spellsOf();$("sec-spells").querySelector("h2").firstChild.textContent=(lab==="Incantesimi"&&l0.some(x=>x.cat==="cap")&&l0.some(x=>x.cat!=="cap")?"Incantesimi e capacità":lab)+" ";
   const db=document.querySelector('.dk[data-sec="sec-spells"]'),gk=lab==="Capacità"?"fist":"spells";
   if(db&&db.dataset.ico!==gk){db.dataset.ico=gk;const ic=db.querySelector("svg.ico");if(ic)ic.outerHTML=glyph(gk)}
   const dk=document.querySelector('.dk[data-sec="sec-spells"] small');if(dk)dk.textContent=lab;

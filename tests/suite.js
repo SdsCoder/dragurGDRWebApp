@@ -409,6 +409,8 @@ await load('Dûrgrim');
 ok(await p.evaluate(async()=>{const vis=()=>[...document.querySelectorAll('#schema .call:not(.hid)')].map(g=>g.dataset.k);tapZone(document.querySelector('.zp[data-k="bs"]'));await new Promise(r=>setTimeout(r,200));const a=vis();tapZone(document.querySelector('.zp[data-k="gd"]'));await new Promise(r=>setTimeout(r,200));const b=vis();closeZp();await new Promise(r=>setTimeout(r,200));showAllZones();await new Promise(r=>setTimeout(r,900));const c=vis();return a.join()==='bs'&&b.join()==='gd'&&c.length>=6}),'una zona alla volta; la pressione lunga sul torso mostra ancora tutte');
 await load('Morkalia');
 ok(await E(()=>{const cap=spellsOf().find(s=>s.cat==='cap'),inc=spellsOf().find(s=>s.cat!=='cap');openCast(cap.id);const a=[...document.querySelectorAll('#cs-sel [data-cs]')].map(b=>spellsOf().find(s=>s.id===b.dataset.cs).cat);closeDlg(castdlg);openCast(inc.id);const b=[...document.querySelectorAll('#cs-sel [data-cs]')].map(b=>spellsOf().find(s=>s.id===b.dataset.cs).cat);closeDlg(castdlg);return a.length&&a.every(c=>c==='cap')&&b.length&&b.every(c=>c!=='cap')}),'schermata di lancio: le capacità scorrono tra capacità, gli incantesimi tra incantesimi');
+await load('Morkalia');ok(await E(()=>$('sec-spells').querySelector('h2').textContent.trim()==='Incantesimi e capacità'),'titolo della sezione con incantesimi e capacità: «Incantesimi e capacità»');
+await load('Dûrgrim');ok(await E(()=>$('sec-spells').querySelector('h2').textContent.trim()==='Capacità'),'solo capacità: «Capacità»');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
