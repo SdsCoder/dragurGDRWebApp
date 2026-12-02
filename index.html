@@ -1406,11 +1406,13 @@ const spellsOf=()=>S.cfg.spells;
 const lvOf=sp=>[...new Set(sp.levels.map(l=>+l.ps).filter(n=>n>0))].sort((a,b)=>a-b);
 let spEl={};
 const spFreq=sp=>{const f=(sp.frequenza||"").toLowerCase();if(!f||/nessun limite/.test(f))return "";return /round/.test(f)?"1/round":/combattimento/.test(f)?"1/combatt.":/sessione/.test(f)?"1/sessione":/scena/.test(f)?"1/scena":""};
-const castdlg=$("castdlg");let castArm=null,castKey="";
+const castdlg=$("castdlg");
+/* nel selettore e scorrendo col dito restano solo le voci dello stesso tipo: capacità con capacità, incantesimi (e rituali) con incantesimi */
+const castList=()=>{const all=spellsOf().filter(s=>!s.locked),cur=all.find(s=>s.id===ui.open);return cur?all.filter(s=>(s.cat==="cap")===(cur.cat==="cap")):all};let castArm=null,castKey="";
 function disarm(){clearTimeout(castArm);castArm=null;$("cast").classList.remove("arm")}
 function openCast(id){ui.open=id;ui.ext=[0,0,0,0];disarm();openDlg(castdlg);render();
   requestAnimationFrame(()=>{const c=$("cs-sel").querySelector('[aria-selected="true"]');if(c)c.scrollIntoView({inline:"center",block:"nearest"});$("cs-body").scrollTop=0})}
-function drawCast(){if(!castdlg.open)return;const list=spellsOf().filter(s=>!s.locked),sp=list.find(s=>s.id===ui.open)||list[0];if(!sp){closeDlg(castdlg);return}if(ui.open!==sp.id)ui.open=sp.id;
+function drawCast(){if(!castdlg.open)return;const list=castList(),sp=list.find(s=>s.id===ui.open)||list[0];if(!sp){closeDlg(castdlg);return}if(ui.open!==sp.id)ui.open=sp.id;
   const spi=S.spi,sig=list.map(s=>s.id).join();
   if($("cs-sel").dataset.sig!==sig){$("cs-sel").dataset.sig=sig;$("cs-sel").innerHTML=list.map(s=>`<button type="button" role="tab" data-cs="${s.id}">${spIco(s)}<span>${esc(s.name)}</span></button>`).join("")}
   $("cs-sel").querySelectorAll("[data-cs]").forEach(b=>{const s=list.find(x=>x.id===b.dataset.cs),mn=Math.min(...s.levels.map(l=>+l.ps).filter(n=>n>0));b.setAttribute("aria-selected",b.dataset.cs===sp.id);b.classList.toggle("low",isFinite(mn)&&mn>spi)});
@@ -1435,7 +1437,7 @@ $("cs-desc").onclick=e=>{if(e.target.id==="cs-more"){$("cs-desc").classList.add(
 /* scorrendo a destra o a sinistra si passa alla voce vicina */
 {let sx=null,sy=0;const bd=$("cs-body");bd.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  bd.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)<70||Math.abs(dy)>45)return;
-  const l=spellsOf().filter(s=>!s.locked),i=l.findIndex(s=>s.id===ui.open),n=l[i+(dx<0?1:-1)];if(n){ui.open=n.id;ui.ext=[0,0,0,0];render();const c=$("cs-sel").querySelector(`[data-cs="${n.id}"]`);if(c)c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}},{passive:true})}
+  const l=castList(),i=l.findIndex(s=>s.id===ui.open),n=l[i+(dx<0?1:-1)];if(n){ui.open=n.id;ui.ext=[0,0,0,0];render();const c=$("cs-sel").querySelector(`[data-cs="${n.id}"]`);if(c)c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}},{passive:true})}
 /* tipo dell'incantesimo dal campo Tipo: icona e riga breve sotto il nome */
 const SP_ICO={off:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2-4.6.3 1.6 1 2.6 2 3.1C11 9 11 6 12 3z"/>',dif:'<path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z"/>',per:'<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>',cur:'<path d="M12 20s-7.5-4.6-7.5-10.2A4 4 0 0 1 12 7.2a4 4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',mal:'<path d="M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3zM9.5 11h.01M14.5 11h.01M10 19v2M14 19v2"/>',uti:'<path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/>'};
 /* tipo dal campo Tipo, in ordine di priorità: cura, offensivo, difesa/protezione, controllo, percezione, utilità/supporto, potenziamento, combattimento */
