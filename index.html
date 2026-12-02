@@ -201,7 +201,6 @@ ul.bl{margin:2px 0 8px;padding-left:1.15em;list-style:none}ul.bl li{position:rel
 .rl-tot{margin:8px 0 0;text-align:center;font:18px var(--f-num);min-height:34px;line-height:34px}.rl-tot b{font-size:24px;color:var(--bronze)}
 
 /* Caratteristiche */
-.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}
 body.nochar .hud,body.nochar .dock,body.nochar .secs,body.nochar #cron-sec,body.nochar #upg-b,body.nochar #ch-sub,body.nochar #ch-trait{display:none!important}
 .linkb{border:0;background:transparent;padding:0;min-height:0;color:var(--bronze);text-decoration:underline;font:inherit}
 .hbrk{flex-basis:100%;height:0}
@@ -256,21 +255,8 @@ dialog.page::backdrop{background:var(--sheet)}
 .pe-v b{font:500 26px/1 var(--f-num)}
 .buy{min-height:32px;padding:2px 10px;font:13px var(--f-num);border-color:var(--bronze);color:var(--ink)}
 .buy:disabled{border-color:var(--line);color:var(--muted)}
-.legend span{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
-.st{display:grid;grid-template-columns:minmax(7.5em,auto) auto 1fr;gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .st:first-child{border-top:0}
-.st-n{display:grid}
-.st-n b{font:20px var(--f-display);font-weight:400}
-.st-l{display:flex;align-items:center;gap:6px}
 .lvln{min-width:1.8em;text-align:center;font-size:16px}
-.st-p{display:flex;gap:6px;flex-wrap:wrap}
-@media(max-width:520px){.st{grid-template-columns:1fr auto}.st-p{grid-column:1/-1}}
-.pip{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid var(--bronze);background:var(--bronze)}
-.pip.dtm{border-radius:3px;transform:rotate(45deg) scale(.82);border-color:var(--ink);background:var(--ink)}
-.pip:hover{background:var(--bronze-soft)}
-.pip.dtm:hover{background:var(--line)}
-.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--bronze)}
-.dot.dtm{border-radius:2px;transform:rotate(45deg) scale(.85);background:var(--ink)}
 #editlvl[aria-pressed="true"]{background:var(--bronze-soft);border-color:var(--bronze)}
 
 /* Difesa */
@@ -424,21 +410,15 @@ dialog h3[tabindex="-1"]:focus{outline:none}.dm-l{font-size:13px;color:var(--mut
 .it.unworn .it-n small{color:var(--muted)}
 .dv.up{background:var(--bronze-soft);border-color:var(--bronze)}
 .dv.up b{color:var(--bronze)}
-.lvln.bo{color:var(--bronze);font-weight:600}
-.lvln.ma{color:var(--danger);font-weight:600;position:relative;display:inline-grid;place-items:center;width:30px;height:30px;min-width:0;border:2px solid var(--danger);border-radius:50%;box-sizing:border-box}
-.lvln.ma::after{content:"";position:absolute;inset:-2px;border:1.5px solid var(--danger);border-radius:50%;animation:mpulse 1.8s ease-out infinite;pointer-events:none}
 @keyframes mpulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.55);opacity:0}}
 .schema .call.dn .bub>circle:not(.pls){stroke:var(--danger)}
 .schema .call.dn .cv{fill:var(--danger)}.schema .call.dn .shp{stroke:var(--danger)}
 .schema .pls{fill:none;stroke:var(--danger);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:mpulse 1.8s ease-out infinite}
-@media (prefers-reduced-motion:reduce){.lvln.ma::after,.schema .pls{animation:none;opacity:.4;transform:scale(1.25)}}
-.st-n .mal{color:var(--danger);font-size:13px}
-.st-n .zero{color:var(--danger);font-size:13px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.schema .pls{animation:none;opacity:.4;transform:scale(1.25)}}
 .cd{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-left:3px solid var(--danger);background:var(--paper);padding:8px 10px;min-height:0}
 .cd.pos{border-left-color:var(--bronze)}
 .cd-t{flex:1;min-width:0;display:grid;gap:2px}.cd-t b{font:18px var(--f-display);font-weight:400}
 .cd-t small{font-size:13px;color:var(--muted)}
-.st-n .bon{color:var(--bronze);font-size:13px}
 .bon-l{display:grid;gap:6px}
 .bon-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px;border:1px solid var(--line);background:var(--paper)}
 .it-full{width:100%;margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 8px;border-style:dashed;border-color:var(--bronze);color:var(--ink);background:transparent;min-height:44px}
@@ -677,6 +657,23 @@ header.who>*:not(#ch-name):not(#ch-sub):not(.upg-b):not(.race-tip):not(.ch-edit)
 .armor{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-top:10px;font-size:14px;color:var(--muted)}
 .armor .ar b{color:var(--ink);font-family:var(--f-num);font-weight:500}
 .armor .ar.zero{opacity:.55}
+/* ---- Caratteristiche: schede in due colonne, le chiave della classe in una fascia in cima; d10 = punti Determinazione ---- */
+.st-i{vertical-align:3px;margin-left:4px}.st-tip{margin:0 0 10px}
+.st-sum{margin:0 0 10px;font-size:13px;color:var(--muted)}.st-sum b{color:var(--ink);font-weight:600}
+#stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.st-band{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 8px 8px;background:color-mix(in srgb,var(--bronze) 12%,transparent);border:1px solid color-mix(in srgb,var(--bronze) 55%,var(--line))}
+.st-band>small{grid-column:1/-1;font:11px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--bronze)}
+.st{border:1px solid var(--line);padding:7px 9px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:0 10px;background:var(--sheet);min-width:0}
+.st-band .st{border-color:color-mix(in srgb,var(--bronze) 45%,var(--line))}
+.st-n{font:15px var(--f-display);font-variant:small-caps;display:flex;gap:4px;align-items:center;white-space:nowrap;min-width:0}.st-n .t{min-width:0;overflow:hidden;text-overflow:ellipsis}.st-n>span:not(.t){flex:none}
+@media (max-width:360px){.st-n{font-size:14px}.st{padding:7px 8px 8px;column-gap:8px}}
+.st-n svg{width:12px;height:12px;flex:none}.st-n .lk{color:var(--muted);display:inline-flex}
+.st-lv{grid-row:1/3;grid-column:2;font:600 24px/1 var(--f-num);text-align:right}.st-lv.ma{color:var(--danger)}.st-lv.bo{color:var(--bronze)}
+.st-e{grid-column:1;font-size:12px;line-height:1.3;color:var(--danger);overflow-wrap:anywhere}.st-e.pos{color:var(--bronze)}.st-e.mu{color:var(--muted)}.st-e.zero{font-weight:600}
+.st-d{grid-column:1/-1;display:flex;gap:3px;flex-wrap:wrap;margin-top:6px;min-height:26px}
+.st .pip{width:23px;height:26px;min-height:0;padding:0;border:0;background:transparent;color:var(--ink);-webkit-tap-highlight-color:transparent}.st .pip svg{display:block;width:100%;height:100%}
+.st .pip:active{transform:scale(.9)}
+.st .ctl{grid-row:1/3;grid-column:2}
 .sp-grp{font:13px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
 .sp-grp:first-child{border-top:0;margin-top:0;padding-top:0}
 .trait #trait-d{margin:4px 0 0}
@@ -825,8 +822,9 @@ svg.ndie{color:var(--ink)}.schema .call.dn svg.ndie{color:var(--danger)}.schema 
 </section>
 
 <section id="sec-stats" class="sec" hidden>
-  <h2>Caratteristiche <small>tocca: MOD ⇄ DTM</small></h2>
-  <div class="legend"><span><i class="dot"></i>MOD disponibile</span><span><i class="dot dtm"></i>DTM</span></div>
+  <h2>Caratteristiche <button type="button" class="info-i st-i" id="st-i" aria-expanded="false" aria-controls="st-tip" aria-label="Come leggere le caratteristiche"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20Z M10 3.6a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 1 0 0-3.8Z M8.3 9h3.4v7.4H8.3Z"/></svg></button></h2>
+  <div class="bubble st-tip" id="st-tip" hidden><b>LVL</b> è la soglia del test: tiri 3d10 e la somma dei 2 più bassi deve essere minore o uguale. I <b>d10</b> sono i punti Determinazione (tanti quanti la MOD): pieni se disponibili, tratteggiati se spesi. Tocca un d10 pieno per spenderlo, uno tratteggiato per riaverlo. Si recuperano con Dormi (1d4). In cima, nella fascia, le caratteristiche chiave della classe; 🔒 bloccata dall'età avanzata.</div>
+  <p class="st-sum" id="st-sum"></p>
   <div id="stats"></div>
   <div class="rollrow" style="margin-top:10px">
     <button id="editlvl" aria-pressed="false" hidden>Modifica livelli</button>
@@ -1721,21 +1719,28 @@ function renderBars(){
 })();
 
 /* ---------- Caratteristiche ---------- */
-function renderStats(){
-  $("stats").innerHTML=STATS.map(([n])=>{
-    const p=pipsOf(n),d=dtmOf(n),free=p-d,mod=modOf(n);
-    let pips="";for(let i=0;i<free;i++)pips+=`<button class="pip" data-n="${n}" data-a="to" aria-label="${n}: sposta un punto MOD in DTM"></button>`;
-    for(let i=0;i<d;i++)pips+=`<button class="pip dtm" data-n="${n}" data-a="back" aria-label="${n}: riporta un punto DTM in MOD"></button>`;
-    if(!p)pips=`<span class="note">nessun punto MOD</span>`;
-    const bl=bonusOf("lvl:"+n),bm=bonusOf("mod:"+n),bt=[srcTxt("lvl:"+n)&&`LVL: ${srcTxt("lvl:"+n)}`,srcTxt("mod:"+n)&&`MOD: ${srcTxt("mod:"+n)}`].filter(Boolean).join(" · ");
-    const c=lvCost(n);
-    const neg=bl<0,zero=lvlOf(n)<=0,cap=lvlBase(n)+bl>LVMAX;
-    const lv=ui.editLvl?`<span class="ctl"><button class="sq" data-n="${n}" data-a="lv-" ${lvlBase(n)<=1?"disabled":""} aria-label="${n}: livello base meno uno">−</button><span class="lvln num">${lvlBase(n)}</span><button class="sq" data-n="${n}" data-a="lv+" aria-label="${n}: livello base più uno">+</button></span>`:`<span class="lvln num${bl>0?" bo":neg?" ma":""}"${bl?` title="Base ${lvlBase(n)}, ${esc(srcTxt("lvl:"+n))}"`:""}>${numH(lvlOf(n))}</span>`;
-    return `<div class="st"><div class="st-n"><b>${n}</b><span class="note num">${mod>0?`MOD ${free}/${mod} · DTM ${d}`:`MOD ${sign(mod)}`}</span>${bt?`<span class="${neg?"mal":"bon"}">${esc(bt)}${cap?" (fermato a 18)":""}</span>`:""}${zero?`<span class="zero">A 0: va ripristinata entro 1d4 round, poi conseguenze permanenti</span>`:""}</div><div class="st-l"><span class="cap">LVL</span>${lv}</div><div class="st-p">${pips}</div></div>`}).join("");
+/* d10 della Determinazione: pieno = disponibile, tratteggiato = speso */
+const D10ON='<svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="24,2 44,20 24,46 4,20" fill="var(--bronze)" stroke="var(--bronze)" stroke-width="2" stroke-linejoin="round"/><polygon points="24,9 37,20 24,38 11,20" fill="none" stroke="var(--sheet)" stroke-width="1.4" stroke-opacity=".7"/><path d="M4 20 24 26 44 20M24 26V46" stroke="var(--sheet)" stroke-width="1.4" stroke-opacity=".55" fill="none"/></svg>';
+const D10OFF='<svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="24,2 44,20 24,46 4,20" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2.2" stroke-dasharray="4 3" stroke-linejoin="round"/></svg>';
+const ST_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function renderStats(){const key=keySt()||[],spent=STATN.reduce((a,n)=>a+dtmOf(n),0);
+  $("st-sum").innerHTML=spent?`Determinazione spesa: <b>${spent}</b> · torna con Dormi (1d4${isYoung()?"+1":""})`:"Nessuna Determinazione spesa";
+  const card=n=>{const p=pipsOf(n),d=dtmOf(n),free=p-d,l=lvlOf(n),bl=bonusOf("lvl:"+n),bm=bonusOf("mod:"+n),lk=physLock(n),k=key.includes(n),zero=l<=0,cap=lvlBase(n)+bl>LVMAX;
+    const src=[srcTxt("lvl:"+n),bm?"MOD "+srcTxt("mod:"+n):""].filter(Boolean).join(" · ");
+    const ef=zero?`<span class="st-e zero">A 0: va ripristinata entro 1d4 round, poi conseguenze permanenti</span>`:bl||bm?`<span class="st-e${bl>0||(!bl&&bm>0)?" pos":""}">${bl?`${lvlBase(n)} → ${l}${cap?" (max 18)":""} · `:""}${esc(src)}</span>`:lk?`<span class="st-e mu">età avanzata</span>`:"";
+    const lv=ui.editLvl?`<span class="ctl"><button class="sq" data-n="${n}" data-a="lv-" ${lvlBase(n)<=1?"disabled":""} aria-label="${n}: livello base meno uno">−</button><span class="lvln num">${lvlBase(n)}</span><button class="sq" data-n="${n}" data-a="lv+" aria-label="${n}: livello base più uno">+</button></span>`
+      :`<span class="st-lv${bl>0?" bo":bl<0?" ma":""}" aria-label="LVL ${l}">${numH(l)}</span>`;
+    let dd="";for(let i=0;i<free;i++)dd+=`<button class="pip" data-n="${n}" data-a="to" aria-label="${n}: spendi un punto Determinazione (${free} disponibili)">${D10ON}</button>`;
+    for(let i=0;i<d;i++)dd+=`<button class="pip dtm" data-n="${n}" data-a="back" aria-label="${n}: riprendi un punto Determinazione speso">${D10OFF}</button>`;
+    return `<div class="st${k?" key":""}"><span class="st-n"><span class="t">${n}</span>${lk?`<span class="lk" title="Età avanzata: sale solo con oggetti">${ST_LOCK}</span>`:""}</span>${lv}${ef}<span class="st-d">${dd}</span></div>`};
+  const ks=STATN.filter(n=>key.includes(n)),rest=STATN.filter(n=>!key.includes(n));
+  $("stats").innerHTML=(ks.length?`<div class="st-band"><small>Chiave della classe · decidono lo Spirito</small>${ks.map(card).join("")}</div>`:"")+rest.map(card).join("");
 }
+$("st-i").onclick=e=>{e.stopPropagation();const t=$("st-tip");t.hidden=!t.hidden;$("st-i").setAttribute("aria-expanded",!t.hidden)};
+document.addEventListener("click",e=>{const t=$("st-tip");if(t&&!t.hidden&&!t.contains(e.target)&&e.target!==$("st-i")){t.hidden=true;$("st-i").setAttribute("aria-expanded","false")}});
 $("stats").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;const n=b.dataset.n,a=b.dataset.a;
-  if(a==="to"&&dtmOf(n)<pipsOf(n))act(()=>{S.dtmv[n]=dtmSt(n)+1;log(`${n}: 1 punto MOD → DTM (MOD ${pipsOf(n)-dtmOf(n)}/${pipsOf(n)}, DTM ${dtmOf(n)})`)});
-  if(a==="back"&&dtmOf(n)>0)act(()=>{S.dtmv[n]=dtmSt(n)-1;log(`${n}: 1 punto DTM → MOD (MOD ${pipsOf(n)-dtmOf(n)}/${pipsOf(n)}, DTM ${dtmOf(n)})`)});
+  if(a==="to"&&dtmOf(n)<pipsOf(n))act(()=>{S.dtmv[n]=dtmSt(n)+1;log(`${n}: speso 1 punto Determinazione (disponibili ${pipsOf(n)-dtmOf(n)} su ${pipsOf(n)}).`)});
+  if(a==="back"&&dtmOf(n)>0)act(()=>{S.dtmv[n]=dtmSt(n)-1;log(`${n}: ripreso 1 punto Determinazione (disponibili ${pipsOf(n)-dtmOf(n)} su ${pipsOf(n)}).`)});
   if(a==="lv+"||a==="lv-")act(()=>{const o=lvlBase(n),om=modOf(n);const st=dtmSt(n);S.lvl[n]=o+(a==="lv+"?1:-1);S.dtmv[n]=Math.min(st,pipsTop(n));log(`${n}: LVL base ${o} → ${lvlBase(n)} (MOD ${sign(om)} → ${sign(modOf(n))})`)});
 };
 const upg=$("upg");ui.upgTab="stat";ui.lockOpen=null;ui.spSub="inc";

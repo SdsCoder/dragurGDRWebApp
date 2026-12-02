@@ -382,6 +382,15 @@ cur='Vigore e Spirito';await load('Dûrgrim');
 ok(await E(()=>{act(()=>{S.vig=13});const t=$('t-vig').textContent;return t==='13Vigore'&&!$('gauge-vig').classList.contains('lo')&&!$('gauge-vig').classList.contains('cr')&&/13 su 13/.test($('gauge-vig').getAttribute('aria-label'))}),'Vigore pieno: solo il numero (il massimo resta per lo screen reader)');
 ok(await E(()=>{act(()=>{S.vig=6});return $('gauge-vig').classList.contains('lo')&&!$('gauge-vig').classList.contains('cr')}),'sotto la metà: tonalità più scura');
 ok(await E(()=>{act(()=>{S.vig=3});return $('gauge-vig').classList.contains('cr')&&!$('gauge-vig').classList.contains('lo')}),'sotto un quarto: tonalità critica');
+cur='Caratteristiche';await load('Nefastor');await E(()=>document.querySelector('.dk[data-sec="sec-stats"]').click());
+ok(await E(()=>{const b=[...document.querySelectorAll('#stats .st-band .st-n .t')].map(x=>x.textContent);return b.join()==='Intelletto,Volontà'&&document.querySelectorAll('#stats>.st').length===5}),'fascia in cima con le caratteristiche chiave (Mago: Intelletto, Volontà), le altre 5 sotto');
+ok(await E(()=>['Forza','Agilità','Tenacia'].every(n=>[...document.querySelectorAll('#stats .st')].find(x=>x.querySelector('.st-n .t').textContent===n).querySelector('.lk'))&&!document.querySelector('#stats .st-band .lk')),'lucchetto dell\'età avanzata su FOR, AGI, TEN');
+ok(await E(()=>{const v=[...document.querySelectorAll('#stats .st')].find(x=>x.querySelector('.st-n .t').textContent==='Volontà');const n0=v.querySelectorAll('.pip:not(.dtm)').length;v.querySelector('.pip[data-a="to"]').click();const v2=[...document.querySelectorAll('#stats .st')].find(x=>x.querySelector('.st-n .t').textContent==='Volontà');return n0===5&&v2.querySelectorAll('.pip.dtm').length===1&&/Determinazione spesa: 1/.test($('st-sum').textContent)&&/speso 1 punto Determinazione/.test(S.log[0].t)}),'tocco su un d10 pieno: speso, riepilogo e registro aggiornati');
+ok(await E(()=>{document.querySelector('#stats .pip.dtm').click();return dtmOf('Volontà')===0&&/Nessuna/.test($('st-sum').textContent)}),'tocco su un d10 tratteggiato: ripreso');
+ok(await E(()=>{act(()=>S.cond.push({id:'fb',name:'Febbre',eff:[{n:'Tenacia',v:-2}],note:''}));const t=[...document.querySelectorAll('#stats .st')].find(x=>x.querySelector('.st-n .t').textContent==='Tenacia');return /7 → 5 · Febbre -2/.test(t.querySelector('.st-e').textContent)&&t.querySelector('.st-lv').classList.contains('ma')}),'effetto mostrato come «7 → 5 · Febbre −2», LVL in rosso');
+ok(await E(()=>{$('st-i').click();const o=!$('st-tip').hidden;document.body.click();return o&&$('st-tip').hidden}),'la «i» apre e chiude la spiegazione');
+ok(await E(()=>{ui.editLvl=true;renderStats();const n=document.querySelectorAll('#stats [data-a="lv+"]').length;ui.editLvl=false;renderStats();return n===7}),'Modifica livelli: i comandi + e − ci sono ancora');
+await inv('caratteristiche');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
