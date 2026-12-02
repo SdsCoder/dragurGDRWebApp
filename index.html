@@ -353,6 +353,8 @@ dialog h3[tabindex="-1"]:focus{outline:none}.dm-l{font-size:13px;color:var(--mut
 .hits li button{flex:none;min-height:34px;padding:0 10px;font-size:14px}
 #zpdlg{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(600px,100vw);max-height:70vh;overflow:auto;z-index:60;display:none;gap:8px;border:0;border-top:2px solid var(--bronze);box-shadow:0 -10px 30px rgba(0,0,0,.35);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
 #zpdlg[open]{display:grid}
+html.zp-focus header.who,html.zp-focus #setup,html.zp-focus .hud,html.zp-focus .cmdbar,html.zp-focus .gbar,html.zp-focus .secs,html.zp-focus #cron-sec,html.zp-focus #fig-bk,html.zp-focus #arc,html.zp-focus #arc-bg,html.zp-focus .toast{display:none!important}
+html.zp-focus body{padding-bottom:0}
 .zp-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.zp-h h3{margin:0;font:22px/1.15 var(--f-display)}.zp-h p{margin:2px 0 0}
 .zp-r{display:flex;align-items:center;gap:10px}.zp-r .stepper{flex:none}
 .zp-x{width:40px;min-height:40px;padding:0;font-size:24px;line-height:1;border:0;background:transparent;color:var(--ink)}
@@ -2033,8 +2035,16 @@ $("dm-sh").onchange=drawDm;
 $("hitform").onsubmit=e=>{e.preventDefault();if(!(dmgV>0))return;applyHit(dmgV,dmOpt());setDmg(0);$("dm-sh").checked=false;drawDm();if(document.activeElement)document.activeElement.blur()};
 /* pannello della zona: si apre toccando una zona sulla figura; la conferma è «Subisci N danni» */
 const zpd=$("zpdlg");let zp=null;ui.zpLast={};
-function openZp(k,pre){const l=pre||ui.zpLast[k]||{};zp={k,d:l.d||0};$("zp-sh").checked=!!l.parry;$("zp-ign").checked=!!l.ign;drawZp();if(!zpd.open){zpd.show();}requestAnimationFrame(()=>$("zp-go").scrollIntoView({block:"nearest"}))}
-function closeZp(){zp=null;if(zpd.open)zpd.close()}
+function openZp(k,pre){const l=pre||ui.zpLast[k]||{};zp={k,d:l.d||0};$("zp-sh").checked=!!l.parry;$("zp-ign").checked=!!l.ign;drawZp();if(!zpd.open){zpd.show();}zpFocus(true)}
+/* mentre il pannello del danno è aperto resta solo la figura: il resto della scheda sparisce, così ci si concentra sul colpo
+   e non si tocca altro per sbaglio. Si esce con ×, con Esc o col gesto indietro; la pagina torna dov'era */
+let zpY=null,zpHist=false;try{history.scrollRestoration="manual"}catch(_){}
+function zpFocus(on){const de=document.documentElement;if(on===de.classList.contains("zp-focus"))return;
+  if(on){zpY=scrollY;try{history.pushState({zp:1},"");zpHist=true}catch(_){zpHist=false}de.classList.add("zp-focus");scrollTo(0,0)}
+  else{de.classList.remove("zp-focus");const y=zpY;zpY=null;if(y!=null){scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))}}
+  requestAnimationFrame(()=>{placeFig();requestAnimationFrame(placeFig)})}
+addEventListener("popstate",()=>{if(zpHist){zpHist=false;closeZp(true)}});
+function closeZp(fromBack){zp=null;if(zpd.open)zpd.close();zpFocus(false);if(!fromBack&&zpHist){zpHist=false;try{history.back()}catch(_){}}}
 const zpOpt=()=>({k:"fis",zone:zp.k,parry:!$("zp-sh-l").hidden&&$("zp-sh").checked,ign:$("zp-ign").checked});
 function drawZp(){if(!zp)return;const k=zp.k,a=armE(k),b=corpoE(),m=S.stone.v||0,c=hitCalc(zp.d,zpOpt());
   $("zp-t").textContent=zName(k);$("zp-p").textContent=`Protezione ${a+b+m}: ${[`armatura ${a}`,`Corpo ${b}`,...(m?[`Magia ${m}`]:[])].join(" + ")}`;
@@ -2044,7 +2054,7 @@ function drawZp(){if(!zp)return;const k=zp.k,a=armE(k),b=corpoE(),m=S.stone.v||0
 const setZp=v=>{if(!zp)return;zp.d=Math.max(0,Math.min(99,v));drawZp()};
 holdRepeat($("zp-m"),()=>setZp(zp?zp.d-1:0));holdRepeat($("zp-pl"),()=>setZp(zp?zp.d+1:0));
 $("zp-sh").onchange=$("zp-ign").onchange=drawZp;
-$("zp-x").onclick=closeZp;
+$("zp-x").onclick=()=>closeZp();
 addEventListener("keydown",e=>{if(e.key==="Escape"&&zpd.open)closeZp()});
 $("zp-go").onclick=()=>{if(!zp||!zp.d)return;const o=zpOpt();ui.zpLast[zp.k]={d:zp.d,parry:o.parry,ign:o.ign};const k=zp.k,d=zp.d;closeZp();applyHit(d,o);toast(`${zName(k)}: colpo registrato.`)};
 /* ultimi colpi: ↻ riapre lo stesso colpo, da confermare di nuovo */

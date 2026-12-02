@@ -391,6 +391,18 @@ ok(await E(()=>{act(()=>S.cond.push({id:'fb',name:'Febbre',eff:[{n:'Tenacia',v:-
 ok(await E(()=>{$('st-i').click();const o=!$('st-tip').hidden;document.body.click();return o&&$('st-tip').hidden}),'la «i» apre e chiude la spiegazione');
 ok(await E(()=>{ui.editLvl=true;renderStats();const n=document.querySelectorAll('#stats [data-a="lv+"]').length;ui.editLvl=false;renderStats();return n===7}),'Modifica livelli: i comandi + e − ci sono ancora');
 await inv('caratteristiche');
+cur='Pannello del danno';await load('Xylïa');await p.setViewportSize({width:390,height:640});
+{await E(()=>{document.querySelector('.dk[data-sec="sec-stats"]').click();scrollTo(0,120)});await p.waitForTimeout(300);
+ const y0=await E(()=>scrollY);
+ const r=await p.evaluate(async()=>{tapZone(document.querySelector('.zp[data-k="gd"]'));await new Promise(r=>setTimeout(r,400));const c=document.querySelector('.call[data-k="gd"] .bub').getBoundingClientRect(),z=$('zpdlg').getBoundingClientRect(),f=$('fig-sec').getBoundingClientRect();
+  return {focus:document.documentElement.classList.contains('zp-focus'),hud:getComputedStyle(document.querySelector('.hud')).display,cmd:getComputedStyle($('cmdbar')).display,secs:getComputedStyle(document.querySelector('.secs')).display,cb:c.bottom,zt:z.top,ft:f.top,mini:$('fig-sec').classList.contains('mini')}});
+ ok(r.focus&&r.hud==='none'&&r.cmd==='none'&&r.secs==='none','pannello del danno aperto: resta solo la figura, il resto della scheda è nascosto');
+ ok(r.cb<=r.zt&&r.ft>=0&&!r.mini,'la zona toccata (gamba destra) è visibile sopra il pannello '+JSON.stringify(r));
+ await click('#zp-x');await p.waitForTimeout(300);
+ ok(await E(y=>!document.documentElement.classList.contains('zp-focus')&&getComputedStyle(document.querySelector('.hud')).display!=='none'&&Math.abs(scrollY-y)<2,y0),'× chiude: la scheda ricompare e la pagina torna dov\'era');
+ await E(()=>tapZone(document.querySelector('.zp[data-k="torso"]')));await p.waitForTimeout(200);await p.goBack();await p.waitForTimeout(400);
+ ok(await E(()=>!$('zpdlg').open&&!document.documentElement.classList.contains('zp-focus')),'il gesto indietro chiude il pannello senza registrare nulla');}
+await p.setViewportSize({width:390,height:844});
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)
