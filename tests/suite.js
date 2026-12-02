@@ -403,6 +403,8 @@ cur='Pannello del danno';await load('Xylïa');await p.setViewportSize({width:390
  await E(()=>tapZone(document.querySelector('.zp[data-k="torso"]')));await p.waitForTimeout(200);await p.goBack();await p.waitForTimeout(400);
  ok(await E(()=>!$('zpdlg').open&&!document.documentElement.classList.contains('zp-focus')),'il gesto indietro chiude il pannello senza registrare nulla');}
 await p.setViewportSize({width:390,height:844});
+await load('Xylïa');
+ok(await p.evaluate(async()=>{const d=()=>Math.abs($('fig-sec').getBoundingClientRect().top-$('fig-space').getBoundingClientRect().top);$('ch-sub').click();await new Promise(r=>setTimeout(r,300));const a=d();$('trait-i').click();await new Promise(r=>setTimeout(r,300));const b=d();document.body.click();await new Promise(r=>setTimeout(r,300));return a<2&&b<2&&d()<2}),'aprendo la descrizione della razza o del tratto la figura scende insieme al resto');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)

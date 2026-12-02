@@ -2113,7 +2113,8 @@ function placeFig(){if(figEl.hidden)return;const h=figEl.offsetHeight;if(h&&Math
   const mini=k<0.999;figEl.classList.toggle("mini",mini);figEl.setAttribute("aria-label",mini?"Protezione per zona del corpo, ridotta: tocca per ingrandire":"Protezione per zona del corpo");
   document.documentElement.style.setProperty("--stick",Math.round(hudEl.offsetHeight+figH*kmin)+"px");figBk.hidden=!(r.top<hb);if(!figBk.hidden){figBk.style.top=hb+"px";figBk.style.left=r.left+"px";figBk.style.width=r.width+"px";figBk.style.height=(figH*k)+"px"}}
 addEventListener("scroll",()=>requestAnimationFrame(placeFig),{passive:true});addEventListener("resize",()=>requestAnimationFrame(placeFig));
-try{new ResizeObserver(()=>requestAnimationFrame(placeFig)).observe(figEl)}catch(_){}
+/* la figura è fissata sullo schermo: se cambia l'altezza di ciò che le sta sopra (intestazione, descrizione della razza, tratto, barra) si riposiziona */
+try{const ro=new ResizeObserver(()=>requestAnimationFrame(placeFig));[figEl,document.querySelector("header.who"),hudEl,$("setup")].forEach(el=>{if(el)ro.observe(el)})}catch(_){}
 /* da piccola non si interagisce: un tocco riporta su e la figura si riespande */
 const figUp=()=>{const hb=hudEl.getBoundingClientRect().bottom,r=figSp.getBoundingClientRect();scrollBy({top:r.top-hb,behavior:"smooth"})};
 ["pointerdown","click","contextmenu"].forEach(ev=>figEl.addEventListener(ev,e=>{if(!figEl.classList.contains("mini"))return;e.stopPropagation();e.preventDefault();if(ev==="click")figUp()},true));
