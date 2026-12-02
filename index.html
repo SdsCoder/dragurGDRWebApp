@@ -355,6 +355,7 @@ dialog h3[tabindex="-1"]:focus{outline:none}.dm-l{font-size:13px;color:var(--mut
 #zpdlg[open]{display:grid}
 html.zp-focus header.who,html.zp-focus #setup,html.zp-focus .hud,html.zp-focus .cmdbar,html.zp-focus .gbar,html.zp-focus .secs,html.zp-focus #cron-sec,html.zp-focus #fig-bk,html.zp-focus #arc,html.zp-focus #arc-bg,html.zp-focus .toast{display:none!important}
 html.zp-focus body{padding-bottom:0}
+html.zp-focus .fig-sec{background:transparent;border-color:transparent;box-shadow:none}
 .zp-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.zp-h h3{margin:0;font:22px/1.15 var(--f-display)}.zp-h p{margin:2px 0 0}
 .zp-r{display:flex;align-items:center;gap:10px}.zp-r .stepper{flex:none}
 .zp-x{width:40px;min-height:40px;padding:0;font-size:24px;line-height:1;border:0;background:transparent;color:var(--ink)}
@@ -2107,6 +2108,10 @@ function tapZone(p){const k=p.dataset.k;try{p.blur()}catch(_){}document.querySel
 try{new IntersectionObserver(es=>{document.querySelector(".hud").classList.toggle("named",!es[0].isIntersecting);fitCd()},{rootMargin:"-60px 0px 0px 0px"}).observe(document.querySelector("header.who"))}catch(_){}
 const figEl=$("fig-sec"),figSp=$("fig-space"),figBk=$("fig-bk"),hudEl=document.querySelector(".hud");let figH=0;
 function placeFig(){if(figEl.hidden)return;const h=figEl.offsetHeight;if(h&&Math.abs(h-figH)>1){figH=h;figSp.style.height=h+"px"}if(!figH)return;
+  /* pannello del danno aperto: la figura occupa lo spazio libero sopra il pannello, centrata e ingrandita fino a 1,6 volte */
+  if(document.documentElement.classList.contains("zp-focus")){const sp=figSp.getBoundingClientRect(),zt=zpd.open?zpd.getBoundingClientRect().top:innerHeight,av=zt-16,
+      k=Math.max(.6,Math.min(1.6,av/figH,(innerWidth-8)/Math.max(1,sp.width)));
+    figEl.style.left=sp.left+"px";figEl.style.width=sp.width+"px";figEl.style.top=Math.max(8,(zt-figH*k)/2)+"px";figEl.style.transform=`scale(${k.toFixed(4)})`;figEl.classList.remove("mini");figBk.hidden=true;return}
   const hb=hudEl.getBoundingClientRect().bottom,r=figSp.getBoundingClientRect(),kmin=Math.min(1,Math.max(120,Math.min(190,innerHeight*.24))/figH);
   let top,k;if(r.top>=hb){top=r.top;k=1}else{top=hb;k=Math.max(kmin,(r.bottom-hb)/figH)}
   figEl.style.left=r.left+"px";figEl.style.width=r.width+"px";figEl.style.top=top+"px";figEl.style.transform=k<1?`scale(${k.toFixed(4)})`:"";
