@@ -405,6 +405,8 @@ cur='Pannello del danno';await load('Xylïa');await p.setViewportSize({width:390
 await p.setViewportSize({width:390,height:844});
 await load('Xylïa');
 ok(await p.evaluate(async()=>{const d=()=>Math.abs($('fig-sec').getBoundingClientRect().top-$('fig-space').getBoundingClientRect().top);$('ch-sub').click();await new Promise(r=>setTimeout(r,300));const a=d();$('trait-i').click();await new Promise(r=>setTimeout(r,300));const b=d();document.body.click();await new Promise(r=>setTimeout(r,300));return a<2&&b<2&&d()<2}),'aprendo la descrizione della razza o del tratto la figura scende insieme al resto');
+await load('Dûrgrim');
+ok(await p.evaluate(async()=>{const vis=()=>[...document.querySelectorAll('#schema .call:not(.hid)')].map(g=>g.dataset.k);tapZone(document.querySelector('.zp[data-k="bs"]'));await new Promise(r=>setTimeout(r,200));const a=vis();tapZone(document.querySelector('.zp[data-k="gd"]'));await new Promise(r=>setTimeout(r,200));const b=vis();closeZp();await new Promise(r=>setTimeout(r,200));showAllZones();await new Promise(r=>setTimeout(r,900));const c=vis();return a.join()==='bs'&&b.join()==='gd'&&c.length>=6}),'una zona alla volta; la pressione lunga sul torso mostra ancora tutte');
 await inv('sessioni simulate');
 
 // 9. testi lunghi senza spazi: nulla deve uscire dallo schermo (390 e 320 px)

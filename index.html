@@ -2103,7 +2103,9 @@ function showAllZones(){["testa","torso","bd","bs","gd","gs",...(armE("scudo")>0
 function hideZone(k){ui.shown.delete(k);const g=$("schema").querySelector(`.call[data-k="${k}"]`);if(g){g.classList.add("hid");g.classList.remove("anim")}}
 function zvOf(k){return $("schema").querySelector(`.zv[data-v="${k}"]`)}
 function flashZ(k){const v=zvOf(k);if(!v)return;v.classList.remove("flash");void v.getBoundingClientRect();v.classList.add("flash")}
-function tapZone(p){const k=p.dataset.k;try{p.blur()}catch(_){}document.querySelectorAll(".zv.foc").forEach(v=>v.classList.remove("foc"));if(zp&&zp.k===k&&zpd.open){closeZp();return hideZone(k)}flashZ(k);showZone(k,true);if(k!=="scudo")openZp(k)}
+function tapZone(p){const k=p.dataset.k;try{p.blur()}catch(_){}document.querySelectorAll(".zv.foc").forEach(v=>v.classList.remove("foc"));if(zp&&zp.k===k&&zpd.open){closeZp();return hideZone(k)}
+  /* una zona alla volta: il colpo va su una sola; per vederle tutte resta la pressione lunga sul torso */
+  [...ui.shown].forEach(z=>{if(z!==k)hideZone(z)});flashZ(k);showZone(k,true);if(k!=="scudo")openZp(k)}
 /* ---------- figura sempre visibile ---------- */
 try{new IntersectionObserver(es=>{document.querySelector(".hud").classList.toggle("named",!es[0].isIntersecting);fitCd()},{rootMargin:"-60px 0px 0px 0px"}).observe(document.querySelector("header.who"))}catch(_){}
 const figEl=$("fig-sec"),figSp=$("fig-space"),figBk=$("fig-bk"),hudEl=document.querySelector(".hud");let figH=0;
